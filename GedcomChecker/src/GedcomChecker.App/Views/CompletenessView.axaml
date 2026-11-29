@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:GedcomChecker.App.ViewModels" x:Class="GedcomChecker.App.Views.CompletenessView" x:DataType="vm:WorkspaceViewModel">
+  <Grid ColumnDefinitions="178,*,300">
+    <Border Classes="sidebar">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="14">
+          <StackPanel Spacing="3">
+            <TextBlock Classes="section" Text="{Binding Texts[People]}"/>
+            <ListBox Classes="filters" ItemsSource="{Binding ScoreFilters}" SelectedIndex="{Binding ScoreFilter}"
+                     AutomationProperties.Name="{Binding Texts[People]}"/>
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock Classes="section" Text="{Binding Texts[ScoreIncludes]}"/>
+            <ItemsControl ItemsSource="{Binding ScoreToggles}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ScoreToggle">
+                  <CheckBox IsChecked="{Binding Enabled}">
+                    <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
+                  </CheckBox>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*">
+      <ItemsControl ItemsSource="{Binding ScoreMetrics}" Margin="12">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Columns="4" ColumnSpacing="8"/></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+      <TextBox Grid.Row="1" Text="{Binding Search}" PlaceholderText="{Binding Texts[SearchPerson]}"
+               AutomationProperties.Name="{Binding Texts[SearchPerson]}" Margin="12,0,12,10"/>
+      <Border Grid.Row="2" Classes="tableHeader">
+        <Grid ColumnDefinitions="1.25*,88,100,1.05*" ColumnSpacing="9">
+          <TextBlock Text="{Binding Texts[Person]}" Classes="small" FontWeight="SemiBold"/>
+          <TextBlock Grid.Column="1" Text="{Binding Texts[Life]}" Classes="small" FontWeight="SemiBold"/>
+          <TextBlock Grid.Column="2" Text="{Binding Texts[Score]}" Classes="small" FontWeight="SemiBold"/>
+          <TextBlock Grid.Column="3" Text="{Binding Texts[Missing]}" Classes="small" FontWeight="SemiBold"/>
+        </Grid>
+      </Border>
+      <ListBox Grid.Row="3" Classes="rows" ItemsSource="{Binding People}" SelectedItem="{Binding SelectedPerson}"
+               AutomationProperties.Name="{Binding Texts[People]}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:ScoreRow">
+            <Border Classes="tableRow">
+              <Grid ColumnDefinitions="1.25*,88,100,1.05*" ColumnSpacing="9">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Xref}" Classes="mono small" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding Life}" VerticalAlignment="Center"/>
+                <Grid Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                  <ProgressBar Classes="score" Value="{Binding Progress}" AutomationProperties.Name="{Binding Score}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Score}" Classes="small" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </Grid>
+                <TextBlock Grid.Column="3" Text="{Binding Missing}" Classes="small" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Grid.Row="3" Margin="18" Text="{Binding PeoplePrompt}" Classes="small" TextWrapping="Wrap"
+                 IsVisible="{Binding PeopleEmpty}" IsHitTestVisible="False"/>
+    </Grid>
+
+    <Border Grid.Column="2" Classes="inspector">
+      <Grid>
+        <TextBlock Classes="small" Text="{Binding Texts[SelectPerson]}" TextWrapping="Wrap" IsVisible="{Binding !HasPersonSelection}"/>
+        <ScrollViewer IsVisible="{Binding HasPersonSelection}" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="5">
+              <TextBlock Classes="mono" Text="{Binding SelectedPerson.Xref}"/>
+              <TextBlock Classes="heading" Text="{Binding SelectedPerson.Name}"/>
+              <TextBlock FontSize="23" FontWeight="SemiBold" Text="{Binding SelectedPerson.Detail}"/>
+              <ProgressBar Classes="score" Value="{Binding SelectedPerson.Progress}" AutomationProperties.Name="{Binding SelectedPerson.Detail}"/>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding SelectedPerson.Parts}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ScorePartRow">
+                  <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,8">
+                    <StackPanel Spacing="3">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <Border Grid.Column="1" Classes="chip" Tag="{Binding Tone}" VerticalAlignment="Top">
+                          <TextBlock Text="{Binding Status}" FontSize="12" FontWeight="SemiBold"/>
+                        </Border>
+                      </Grid>
+                      <TextBlock Classes="small" Text="{Binding Explanation}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

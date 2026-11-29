@@ -1,0 +1,438 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using GedcomChecker.Core;
+
+namespace GedcomChecker.App.ViewModels;
+
+public sealed partial class WorkspaceViewModel : ObservableObject
+{
+    private static readonly string[] FindingLabels = ["AllFindings", "Syntax", "Semantic"];
+    private static readonly string[] SeverityLabels = ["AllFindings", "Errors", "Warnings", "Tips"];
+    private static readonly string[] AdviceLabels = ["AllAdvice", "TopicCensus", "TopicEvents", "TopicPlaces", "TopicSources", "TopicNames"];
+    private static readonly string[] ScoreLabels = ["AllPeople", "Under50", "Middle", "High", "Skipped"];
+    private readonly IWorkspaceFiles files;
+    private readonly Validator validator = new();
+    private readonly Dictionary<AdvisorGroup, AdvisorVariant> choices = [];
+    private IReadOnlyList<FindingRow> findingRows = [];
+    private IReadOnlyList<AdviceRow> adviceRows = [];
+    private IReadOnlyList<ScoreRow> scoreRows = [];
+    private Analysis? analysis;
+    private string? path;
+    private string? statusKey;
+    private object[] statusArguments = [];
+    private CancellationTokenSource? currentAnalysis;
+
+    public WorkspaceViewModel(IWorkspaceFiles files)
+    {
+        this.files = files;
+        ScoreToggles = Enum.GetValues<ScoreCategory>().Select(category => new ScoreToggle(category, CalculateScores)).ToArray();
+        Refresh();
+    }
+
+    [ObservableProperty] private Texts texts = new();
+    [ObservableProperty] private bool busy;
+    [ObservableProperty] private int activeTab;
+    [ObservableProperty] private int versionIndex;
+    [ObservableProperty] private int findingFilter;
+    [ObservableProperty] private int severityFilter;
+    [ObservableProperty] private int topicFilter;
+    [ObservableProperty] private int scoreFilter;
+    [ObservableProperty] private int strictnessIndex = 1;
+    [ObservableProperty] private bool syntaxEnabled = true;
+    [ObservableProperty] private bool semanticEnabled = true;
+    [ObservableProperty] private bool warningsEnabled = true;
+    [ObservableProperty] private string search = "";
+    [ObservableProperty] private IReadOnlyList<FindingRow> findings = [];
+    [ObservableProperty] private IReadOnlyList<AdviceRow> advice = [];
+    [ObservableProperty] private IReadOnlyList<ScoreRow> people = [];
+    [ObservableProperty] private FindingRow? selectedFinding;
+    [ObservableProperty] private AdviceRow? selectedAdvice;
+    [ObservableProperty] private ScoreRow? selectedPerson;
+    [ObservableProperty] private IReadOnlyList<VariantRow> variants = [];
+    [ObservableProperty] private VariantRow? selectedVariant;
+    [ObservableProperty] private AffectedRow? selectedRecord;
+    [ObservableProperty] private IReadOnlyList<AffectedRow> affectedRecords = [];
+
+    public IReadOnlyList<string> Versions { get; } = ["5.5.1", "5.5", "7.0"];
+    public IReadOnlyList<ScoreToggle> ScoreToggles { get; }
+    public IReadOnlyList<FilterRow> StrictnessOptions { get; } = CreateOptions(3);
+    public IReadOnlyList<FilterRow> FindingFilters { get; } = CreateOptions(FindingLabels.Length);
+    public IReadOnlyList<FilterRow> SeverityFilters { get; } = CreateOptions(SeverityLabels.Length);
+    public IReadOnlyList<FilterRow> TopicFilters { get; } = CreateOptions(AdviceLabels.Length);
+    public IReadOnlyList<FilterRow> ScoreFilters { get; } = CreateOptions(ScoreLabels.Length);
+    public IReadOnlyList<Metric> ValidationMetrics => [
+        new(Texts["People"], Number(analysis?.PersonCount)), new(Texts["Families"], Number(analysis?.FamilyCount)),
+        new(Texts["Errors"], Number(findingRows.Count(row => row.Finding.Severity == Severity.Error)), "error"),
+        new(Texts["Warnings"], Number(findingRows.Count(row => row.Finding.Severity == Severity.Warning)), "warning")
+    ];
+    public IReadOnlyList<Metric> ScoreMetrics
+    {
+        get
+        {
+            var scored = scoreRows.Where(row => row.Value.HasValue).ToArray();
+            var average = scored.Length == 0 ? Texts["Unavailable"] :
+                Texts.Get("ScoreLabel", Math.Round(scored.Average(row => row.Value!.Value)));
+            return [new(Texts["Average"], average), new(Texts["Under50"], Number(scored.Count(row => row.Value < 50)), "warning"),
+                new(Texts["WithoutSources"], Number(scoreRows.Count(row => !row.Person.HasSources))),
+                new(Texts["WithoutMedia"], Number(scoreRows.Count(row => !row.Person.HasMedia)))];
+        }
+    }
+
+    public string Status
+    {
+        get
+        {
+            if (analysis is null || path is null)
+                return Texts["StatusEmpty"];
+            var sourceVersion = analysis.Document.DeclaredVersion;
+            var profile = Versions[(int)analysis.Version];
+            return Texts.Get(sourceVersion == profile ? "StatusFile" : "StatusFileProfile", Path.GetFileName(path),
+                analysis.Document.Lines.Count, analysis.Document.Encoding, sourceVersion ?? Texts["Undeclared"], profile);
+        }
+    }
+
+    public string StatusNote => statusKey is not null ? Texts.Get(statusKey, statusArguments) : "";
+    public bool HasAnalysis => analysis is not null;
+    public bool CanWork => !Busy;
+    public bool English => Texts.Culture.Name == "en";
+    public bool Danish => !English;
+    public bool ShowValidation => ActiveTab == 0;
+    public bool ShowAdvice => ActiveTab == 1;
+    public bool ShowCompleteness => ActiveTab == 2;
+    public bool FindingsEmpty => Findings.Count == 0;
+    public bool AdviceEmpty => Advice.Count == 0;
+    public bool PeopleEmpty => People.Count == 0;
+    public bool HasFindingSelection => SelectedFinding is not null;
+    public bool HasAdviceSelection => SelectedAdvice is not null;
+    public bool HasPersonSelection => SelectedPerson is not null;
+    public string FindingPrompt => Texts[HasAnalysis ? "EmptyFindings" : "EmptyOpen"];
+    public string AdvicePrompt => Texts[HasAnalysis ? "EmptyAdvice" : "EmptyOpen"];
+    public string PeoplePrompt => Texts[HasAnalysis ? "EmptyPeople" : "EmptyOpen"];
+    public string TeacherComment => Texts[adviceRows.Count == 0 ? "TeacherClear" : "TeacherReview"];
+    public string Recommendation => SelectedVariant is { Variant: var variant }
+        ? Texts.Get("Recommended", Texts.Variant(variant)) : "";
+
+    [RelayCommand(CanExecute = nameof(CanWork))]
+    private async Task OpenAsync()
+    {
+        try
+        {
+            if (await files.OpenAsync(Texts) is { } chosen)
+                await LoadAsync(chosen);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            SetStatus("ReadFailed");
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanExport))]
+    private Task RecheckAsync() => path is null ? Task.CompletedTask : LoadAsync(path);
+
+    [RelayCommand] private void SwitchDanish() => SetLanguage(false);
+    [RelayCommand] private void SwitchEnglish() => SetLanguage(true);
+    [RelayCommand] private void SelectValidation() => ActiveTab = 0;
+    [RelayCommand] private void SelectAdvice() => ActiveTab = 1;
+    [RelayCommand] private void SelectCompleteness() => ActiveTab = 2;
+
+    [RelayCommand(CanExecute = nameof(CanExport))]
+    private Task ExportMarkdownAsync() => ExportAsync(ExportFormat.Markdown, false);
+    [RelayCommand(CanExecute = nameof(CanExport))]
+    private Task ExportJsonAsync() => ExportAsync(ExportFormat.Json, false);
+    [RelayCommand(CanExecute = nameof(CanSaveChecklist))]
+    private Task ChecklistMarkdownAsync() => ExportAsync(ExportFormat.Markdown, true);
+    [RelayCommand(CanExecute = nameof(CanSaveChecklist))]
+    private Task ChecklistCsvAsync() => ExportAsync(ExportFormat.Csv, true);
+
+    [RelayCommand]
+    private async Task ShowInFileAsync()
+    {
+        if (analysis is not null && path is not null && SelectedFinding?.Finding.Line is { } line)
+            await files.ShowDocumentAsync(Texts, analysis.Document, Path.GetFileName(path), line);
+    }
+
+    [RelayCommand]
+    private async Task ShowExampleAsync()
+    {
+        if (analysis is not null && path is not null && SelectedRecord is { } row)
+            await files.ShowDocumentAsync(Texts, analysis.Document, Path.GetFileName(path), row.Record.Line);
+    }
+
+    [RelayCommand]
+    private async Task CopyReferenceAsync()
+    {
+        if (SelectedFinding is { } row)
+        {
+            await files.CopyAsync(Texts.Get("Reference", Path.GetFileName(path) ?? "", row.Line, row.Xref));
+            SetStatus("Copied");
+        }
+    }
+
+    [RelayCommand]
+    private async Task CopyRecordsAsync()
+    {
+        var ids = AffectedRecords.Select(item => item.Record.Xref).OfType<string>().Distinct();
+        await files.CopyAsync(string.Join(Environment.NewLine, ids));
+        SetStatus("Copied");
+    }
+
+    public async Task LoadAsync(string filePath)
+    {
+        var previous = currentAnalysis;
+        previous?.Cancel();
+        using var cancellation = new CancellationTokenSource();
+        currentAnalysis = cancellation;
+        Busy = true;
+        SetStatus("Busy", Path.GetFileName(filePath));
+        try
+        {
+            var result = await validator.AnalyzeAsync(filePath, (GedcomVersion)Math.Max(0, VersionIndex), cancellation.Token);
+            if (currentAnalysis != cancellation)
+                return;
+            analysis = result;
+            path = filePath;
+            choices.Clear();
+            SetStatus(null);
+            Refresh();
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            if (currentAnalysis == cancellation)
+                SetStatus("ReadFailed");
+        }
+        finally
+        {
+            if (currentAnalysis == cancellation)
+            {
+                currentAnalysis = null;
+                Busy = false;
+            }
+        }
+    }
+
+    private bool CanExport() => CanWork && HasAnalysis;
+    private bool CanSaveChecklist() => CanExport() && Advice.Count > 0;
+
+    private async Task ExportAsync(ExportFormat format, bool checklist)
+    {
+        if (analysis is null || path is null)
+            return;
+        var snapshot = analysis;
+        var selectedGroups = Advice.Select(row => row.Group).ToArray();
+        var selectedChoices = new Dictionary<AdvisorGroup, AdvisorVariant>(choices);
+        var language = Texts;
+        var name = Path.GetFileName(path);
+        var extension = format switch { ExportFormat.Json => ".json", ExportFormat.Csv => ".csv", _ => ".md" };
+        var heading = checklist ? Texts["Checklist"] : Texts["ReportTitle"];
+        Busy = true;
+        try
+        {
+            var destination = await files.SaveAsync(Texts, heading,
+                Path.GetFileNameWithoutExtension(name) + " - " + heading + extension, format);
+            if (destination is null)
+                return;
+            SetStatus("ExportBusy");
+            await Task.Run(async () =>
+            {
+                var content = checklist
+                    ? ReportWriter.Checklist(selectedGroups, selectedChoices, format, language)
+                    : ReportWriter.Report(snapshot, name, format, language);
+                await ReportWriter.SaveNewAsync(destination, content);
+            });
+            SetStatus("Saved", Path.GetFileName(destination));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            SetStatus("SaveFailed");
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private void SetLanguage(bool english)
+    {
+        if (English == english)
+            return;
+        Texts = new Texts(english);
+        Refresh();
+        OnPropertyChanged(nameof(English));
+        OnPropertyChanged(nameof(Danish));
+    }
+
+    private void Refresh()
+    {
+        foreach (var toggle in ScoreToggles)
+            toggle.Label = Texts[toggle.Category.ToString()];
+
+        findingRows = analysis?.Findings.Where(finding => finding.Category != Category.Advisor)
+            .Select(finding => new FindingRow(finding, Texts)).ToArray() ?? [];
+        adviceRows = analysis?.Advice.Select(group => new AdviceRow(group, Texts)).ToArray() ?? [];
+        CalculateScores();
+        FilterFindings();
+        FilterAdvice();
+        SetOptions(FindingFilters, FindingLabels, index => findingRows.Count(row => MatchCategory(row, index)));
+        SetOptions(SeverityFilters, SeverityLabels, index => findingRows.Count(row => MatchSeverity(row, index)));
+        SetOptions(StrictnessOptions, ["Mild", "Normal", "Pedantic"]);
+        RefreshTopicCounts();
+        NotifyOptions(nameof(ValidationMetrics), nameof(HasAnalysis), nameof(FindingPrompt), nameof(AdvicePrompt),
+            nameof(PeoplePrompt), nameof(TeacherComment), nameof(Status), nameof(StatusNote));
+        NotifyCommands();
+    }
+
+    private void CalculateScores()
+    {
+        var enabled = ScoreToggles.Where(toggle => toggle.Enabled).Select(toggle => toggle.Category).ToHashSet();
+        scoreRows = analysis?.People.Select(person => new ScoreRow(person, person.Calculate(enabled), enabled, Texts)).ToArray() ?? [];
+        FilterPeople();
+        SetOptions(ScoreFilters, ScoreLabels, index => scoreRows.Count(row => MatchScore(row, index)));
+        OnPropertyChanged(nameof(ScoreMetrics));
+    }
+
+    private void FilterFindings()
+    {
+        var selected = SelectedFinding?.Finding;
+        Findings = findingRows.Where(row => MatchCategory(row, FindingFilter) && MatchSeverity(row, SeverityFilter) &&
+            (row.Finding.Category == Category.Syntax ? SyntaxEnabled : SemanticEnabled) &&
+            (WarningsEnabled || row.Finding.Severity != Severity.Warning)).ToArray();
+        SelectedFinding = Findings.FirstOrDefault(row => row.Finding == selected) ?? Findings.FirstOrDefault();
+        OnPropertyChanged(nameof(FindingsEmpty));
+    }
+
+    private void FilterAdvice()
+    {
+        var selected = SelectedAdvice?.Group;
+        var selectedRecord = SelectedRecord?.Record;
+        Advice = adviceRows.Where(row => Visible(row) && (TopicFilter <= 0 || Topic(row) == TopicFilter)).ToArray();
+        SelectedAdvice = Advice.FirstOrDefault(row => row.Group == selected) ?? Advice.FirstOrDefault();
+        if (SelectedAdvice?.Group == selected && selectedRecord is not null)
+            SelectedRecord = AffectedRecords.FirstOrDefault(row => row.Record == selectedRecord) ?? SelectedRecord;
+        OnPropertyChanged(nameof(AdviceEmpty));
+        ChecklistMarkdownCommand.NotifyCanExecuteChanged();
+        ChecklistCsvCommand.NotifyCanExecuteChanged();
+    }
+
+    private void FilterPeople()
+    {
+        var selected = SelectedPerson?.Person;
+        var term = Search.Trim();
+        People = scoreRows.Where(row => MatchScore(row, ScoreFilter) && (term.Length == 0 ||
+            Texts.Culture.CompareInfo.IndexOf(row.Name, term, System.Globalization.CompareOptions.IgnoreCase) >= 0 ||
+            row.Xref.Contains(term, StringComparison.OrdinalIgnoreCase))).ToArray();
+        SelectedPerson = People.FirstOrDefault(row => row.Person == selected) ?? People.FirstOrDefault();
+        OnPropertyChanged(nameof(PeopleEmpty));
+    }
+
+    private void NotifyOptions(params string[] properties)
+    {
+        foreach (var property in properties)
+            OnPropertyChanged(property);
+    }
+
+    private static FilterRow[] CreateOptions(int count) =>
+        Enumerable.Range(0, count).Select(_ => new FilterRow()).ToArray();
+
+    private void SetOptions(IReadOnlyList<FilterRow> options, string[] labels, Func<int, int>? count = null)
+    {
+        for (var index = 0; index < options.Count; index++)
+        {
+            options[index].Label = Texts[labels[index]];
+            options[index].Count = count is null ? "" : Number(count(index));
+        }
+    }
+
+    private void RefreshTopicCounts() => SetOptions(TopicFilters, AdviceLabels,
+        index => adviceRows.Count(row => Visible(row) && (index == 0 || Topic(row) == index)));
+
+    private string Number(int? number) => analysis is null ? Texts["Unavailable"] : number?.ToString("N0", Texts.Culture) ?? "";
+    private static bool MatchCategory(FindingRow row, int index) => index <= 0 || (int)row.Finding.Category == index - 1;
+    private static bool MatchSeverity(FindingRow row, int index) => index <= 0 || (int)row.Finding.Severity == index - 1;
+    private bool Visible(AdviceRow row) => row.Group.IsVisible((Strictness)Math.Max(0, StrictnessIndex));
+    private static int Topic(AdviceRow row) => row.Rule switch
+    {
+        "RÅD-001" => 1, "RÅD-004" or "RÅD-005" => 3, "RÅD-006" or "RÅD-010" => 4, "RÅD-009" => 5, _ => 2
+    };
+    private static bool MatchScore(ScoreRow row, int index) => index switch
+    {
+        1 => row.Value < 50, 2 => row.Value is >= 50 and < 80, 3 => row.Value >= 80, 4 => row.Value is null, _ => true
+    };
+
+    private void SetStatus(string? key, params object[] arguments)
+    {
+        statusKey = key;
+        statusArguments = arguments;
+        OnPropertyChanged(nameof(StatusNote));
+    }
+
+    private void NotifyCommands()
+    {
+        OpenCommand.NotifyCanExecuteChanged();
+        RecheckCommand.NotifyCanExecuteChanged();
+        ExportMarkdownCommand.NotifyCanExecuteChanged();
+        ExportJsonCommand.NotifyCanExecuteChanged();
+        ChecklistMarkdownCommand.NotifyCanExecuteChanged();
+        ChecklistCsvCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnBusyChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanWork));
+        NotifyCommands();
+    }
+    partial void OnActiveTabChanged(int value) => NotifyOptions(nameof(ShowValidation), nameof(ShowAdvice), nameof(ShowCompleteness));
+    partial void OnVersionIndexChanged(int value)
+    {
+        if (value >= 0 && path is not null && CanWork)
+            _ = LoadAsync(path);
+    }
+
+    partial void OnFindingFilterChanged(int value) => FilterFindings();
+    partial void OnSeverityFilterChanged(int value) => FilterFindings();
+    partial void OnSyntaxEnabledChanged(bool value) => FilterFindings();
+    partial void OnSemanticEnabledChanged(bool value) => FilterFindings();
+    partial void OnWarningsEnabledChanged(bool value) => FilterFindings();
+    partial void OnTopicFilterChanged(int value) => FilterAdvice();
+    partial void OnStrictnessIndexChanged(int value)
+    {
+        FilterAdvice();
+        RefreshTopicCounts();
+    }
+    partial void OnScoreFilterChanged(int value) => FilterPeople();
+    partial void OnSearchChanged(string value) => FilterPeople();
+    partial void OnSelectedFindingChanged(FindingRow? value) => OnPropertyChanged(nameof(HasFindingSelection));
+    partial void OnSelectedPersonChanged(ScoreRow? value) => OnPropertyChanged(nameof(HasPersonSelection));
+    partial void OnSelectedAdviceChanged(AdviceRow? value)
+    {
+        OnPropertyChanged(nameof(HasAdviceSelection));
+        if (value is null)
+        {
+            Variants = [];
+            SelectedVariant = null;
+        }
+        else
+        {
+            var group = value.Group;
+            var chosen = choices.GetValueOrDefault(group, group.Recommended);
+            Variants = group.Variants.Select(variant =>
+                new VariantRow(variant, Texts.Variant(variant), Texts.Get("VariantCount", variant.Count, (double)variant.Count / group.Count),
+                    100.0 * variant.Count / group.Count)).ToArray();
+            SelectedVariant = Variants.First(row => row.Variant == chosen);
+        }
+
+        var oldRecord = SelectedRecord?.Record;
+        AffectedRecords = value?.Group.Variants.SelectMany(variant => variant.Records
+            .Select(record => new AffectedRow(record, Texts.Variant(variant), Texts))).ToArray() ?? [];
+        SelectedRecord = AffectedRecords.FirstOrDefault(row => row.Record == oldRecord) ?? AffectedRecords.FirstOrDefault();
+    }
+
+    partial void OnSelectedVariantChanged(VariantRow? value)
+    {
+        if (SelectedAdvice is { } row && value is not null)
+            choices[row.Group] = value.Variant;
+        OnPropertyChanged(nameof(Recommendation));
+    }
+}

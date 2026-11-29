@@ -1,0 +1,66 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:GedcomChecker.App.ViewModels" xmlns:views="using:GedcomChecker.App.Views"
+        x:Class="GedcomChecker.App.Views.MainWindow" x:DataType="vm:WorkspaceViewModel"
+        Title="{Binding Texts[Title]}" Width="1260" Height="790" MinWidth="1000" MinHeight="650"
+        Icon="/Assets/GedcomValidator.ico" WindowStartupLocation="CenterScreen">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Alt+1" Command="{Binding SelectValidationCommand}"/>
+    <KeyBinding Gesture="Alt+2" Command="{Binding SelectAdviceCommand}"/>
+    <KeyBinding Gesture="Alt+3" Command="{Binding SelectCompletenessCommand}"/>
+  </Window.KeyBindings>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Background="{StaticResource Chrome}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="14,9">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+          <Button x:Name="OpenButton" Classes="primary" Content="{Binding Texts[Open]}" Command="{Binding OpenCommand}"/>
+          <Button x:Name="RecheckButton" Content="{Binding Texts[Recheck]}" Command="{Binding RecheckCommand}"/>
+        </StackPanel>
+        <Border Grid.Column="1" Background="#E1E6EE" CornerRadius="8" Padding="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <views:SegmentButton x:Name="ValidationTab" Classes="segment" IsChecked="{Binding ShowValidation, Mode=OneWay}" Command="{Binding SelectValidationCommand}"
+                          Content="{Binding Texts[Validation]}" AutomationProperties.Name="{Binding Texts[Validation]}"/>
+            <views:SegmentButton x:Name="AdvisorTab" Classes="segment" IsChecked="{Binding ShowAdvice, Mode=OneWay}" Command="{Binding SelectAdviceCommand}"
+                          Content="{Binding Texts[Advisor]}" AutomationProperties.Name="{Binding Texts[Advisor]}"/>
+            <views:SegmentButton x:Name="CompletenessTab" Classes="segment" IsChecked="{Binding ShowCompleteness, Mode=OneWay}" Command="{Binding SelectCompletenessCommand}"
+                          Content="{Binding Texts[Completeness]}" AutomationProperties.Name="{Binding Texts[Completeness]}"/>
+          </StackPanel>
+        </Border>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Border Classes="chip" Tag="complete" VerticalAlignment="Center" Padding="8,4">
+            <TextBlock Text="{Binding Texts[ReadOnly]}" FontSize="12" FontWeight="SemiBold"/>
+          </Border>
+          <Border Background="#E1E6EE" CornerRadius="7" Padding="2">
+            <StackPanel Orientation="Horizontal">
+              <views:SegmentButton Classes="segment" Padding="7,4" Command="{Binding SwitchDanishCommand}" IsChecked="{Binding Danish, Mode=OneWay}"
+                            Content="{Binding Texts[CodeDa]}" AutomationProperties.Name="{Binding Texts[Danish]}"/>
+              <views:SegmentButton x:Name="EnglishButton" Classes="segment" Padding="7,4" Command="{Binding SwitchEnglishCommand}" IsChecked="{Binding English, Mode=OneWay}"
+                            Content="{Binding Texts[CodeEn]}" AutomationProperties.Name="{Binding Texts[English]}"/>
+            </StackPanel>
+          </Border>
+          <Button x:Name="ExportButton" Content="{Binding Texts[ExportReport]}" IsEnabled="{Binding HasAnalysis}">
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="{Binding Texts[Markdown]}" Command="{Binding ExportMarkdownCommand}"/>
+                <MenuItem Header="{Binding Texts[Json]}" Command="{Binding ExportJsonCommand}"/>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1">
+      <views:ValidationView IsVisible="{Binding ShowValidation}"/>
+      <views:AdvisorView IsVisible="{Binding ShowAdvice}"/>
+      <views:CompletenessView IsVisible="{Binding ShowCompleteness}"/>
+    </Grid>
+
+    <Border Grid.Row="2" Background="{StaticResource Chrome}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="12,6">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
+        <TextBlock Classes="small" Text="{Binding Status}" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock Grid.Column="1" Classes="small" Text="{Binding StatusNote}" AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock Grid.Column="2" Classes="small" Text="{Binding Texts[StatusPrivacy]}"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

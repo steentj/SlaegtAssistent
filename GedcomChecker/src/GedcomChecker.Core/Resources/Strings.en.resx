@@ -1,0 +1,894 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>GedCom Validator</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open…</value>
+  </data>
+  <data name="Recheck" xml:space="preserve">
+    <value>Validate again</value>
+  </data>
+  <data name="Validation" xml:space="preserve">
+    <value>Validation</value>
+  </data>
+  <data name="Advisor" xml:space="preserve">
+    <value>Advisor</value>
+  </data>
+  <data name="Completeness" xml:space="preserve">
+    <value>Completeness</value>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Read-only</value>
+  </data>
+  <data name="ExportReport" xml:space="preserve">
+    <value>Export report…</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>GEDCOM validation report</value>
+  </data>
+  <data name="Checklist" xml:space="preserve">
+    <value>Checklist</value>
+  </data>
+  <data name="SaveChecklist" xml:space="preserve">
+    <value>Save checklist…</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Previous lines</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next lines</value>
+  </data>
+  <data name="PageRange" xml:space="preserve">
+    <value>Lines {0:N0}–{1:N0} of {2:N0}</value>
+  </data>
+  <data name="StatusEmpty" xml:space="preserve">
+    <value>No file open</value>
+  </data>
+  <data name="StatusFile" xml:space="preserve">
+    <value>{0} · {1:N0} lines · {2} · GEDCOM {3}</value>
+  </data>
+  <data name="StatusFileProfile" xml:space="preserve">
+    <value>{0} · {1:N0} lines · {2} · GEDCOM {3} (checked as {4})</value>
+  </data>
+  <data name="StatusPrivacy" xml:space="preserve">
+    <value>The original file is never changed</value>
+  </data>
+  <data name="Busy" xml:space="preserve">
+    <value>Validating {0}…</value>
+  </data>
+  <data name="ExportBusy" xml:space="preserve">
+    <value>Saving export…</value>
+  </data>
+  <data name="ReadFailed" xml:space="preserve">
+    <value>The file could not be opened. Check that it exists and can be read.</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>The export could not be saved. Choose a new file in a location you can access.</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved as {0}</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copied to the clipboard</value>
+  </data>
+  <data name="GedcomFile" xml:space="preserve">
+    <value>GEDCOM files</value>
+  </data>
+  <data name="Markdown" xml:space="preserve">
+    <value>Markdown report (.md)</value>
+  </data>
+  <data name="Json" xml:space="preserve">
+    <value>JSON report (.json)</value>
+  </data>
+  <data name="Csv" xml:space="preserve">
+    <value>CSV checklist (.csv)</value>
+  </data>
+  <data name="Danish" xml:space="preserve">
+    <value>Danish</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="CodeDa" xml:space="preserve">
+    <value>DA</value>
+  </data>
+  <data name="CodeEn" xml:space="preserve">
+    <value>EN</value>
+  </data>
+  <data name="Results" xml:space="preserve">
+    <value>Results</value>
+  </data>
+  <data name="AllFindings" xml:space="preserve">
+    <value>All findings</value>
+  </data>
+  <data name="Syntax" xml:space="preserve">
+    <value>Syntax</value>
+  </data>
+  <data name="Semantic" xml:space="preserve">
+    <value>Semantic</value>
+  </data>
+  <data name="Severity" xml:space="preserve">
+    <value>Severity</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Errors" xml:space="preserve">
+    <value>Errors</value>
+  </data>
+  <data name="Warning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Warnings" xml:space="preserve">
+    <value>Warnings</value>
+  </data>
+  <data name="Tip" xml:space="preserve">
+    <value>Tip</value>
+  </data>
+  <data name="Tips" xml:space="preserve">
+    <value>Tips</value>
+  </data>
+  <data name="Checks" xml:space="preserve">
+    <value>Checks</value>
+  </data>
+  <data name="Check" xml:space="preserve">
+    <value>Check</value>
+  </data>
+  <data name="SyntaxCheck" xml:space="preserve">
+    <value>Syntax validation</value>
+  </data>
+  <data name="SemanticCheck" xml:space="preserve">
+    <value>Semantic validation</value>
+  </data>
+  <data name="ShowWarnings" xml:space="preserve">
+    <value>Show warnings</value>
+  </data>
+  <data name="GedcomVersion" xml:space="preserve">
+    <value>GEDCOM version</value>
+  </data>
+  <data name="Rule" xml:space="preserve">
+    <value>Rule</value>
+  </data>
+  <data name="Line" xml:space="preserve">
+    <value>Line</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Record" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="People" xml:space="preserve">
+    <value>Individuals</value>
+  </data>
+  <data name="Families" xml:space="preserve">
+    <value>Families</value>
+  </data>
+  <data name="FileContext" xml:space="preserve">
+    <value>Lines in the file</value>
+  </data>
+  <data name="Fix" xml:space="preserve">
+    <value>What to correct</value>
+  </data>
+  <data name="ShowInFile" xml:space="preserve">
+    <value>Show in file</value>
+  </data>
+  <data name="CopyReference" xml:space="preserve">
+    <value>Copy reference</value>
+  </data>
+  <data name="Reference" xml:space="preserve">
+    <value>{0}, line {1}, {2}</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="EmptyOpen" xml:space="preserve">
+    <value>Open a GEDCOM file to get started.</value>
+  </data>
+  <data name="EmptyFindings" xml:space="preserve">
+    <value>No findings match the filters.</value>
+  </data>
+  <data name="EmptyAdvice" xml:space="preserve">
+    <value>No observations match the filters.</value>
+  </data>
+  <data name="EmptyPeople" xml:space="preserve">
+    <value>No individuals match the filters.</value>
+  </data>
+  <data name="SelectFinding" xml:space="preserve">
+    <value>Select a finding to see its context and guidance.</value>
+  </data>
+  <data name="SelectAdvice" xml:space="preserve">
+    <value>Select an observation to see the distribution and examples.</value>
+  </data>
+  <data name="SelectPerson" xml:space="preserve">
+    <value>Select a person to see what is documented.</value>
+  </data>
+  <data name="Topics" xml:space="preserve">
+    <value>Topics</value>
+  </data>
+  <data name="AllAdvice" xml:space="preserve">
+    <value>All observations</value>
+  </data>
+  <data name="TopicCensus" xml:space="preserve">
+    <value>Census and residence</value>
+  </data>
+  <data name="TopicEvents" xml:space="preserve">
+    <value>Events and occupations</value>
+  </data>
+  <data name="TopicPlaces" xml:space="preserve">
+    <value>Places and dates</value>
+  </data>
+  <data name="TopicSources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="TopicNames" xml:space="preserve">
+    <value>Names</value>
+  </data>
+  <data name="Strictness" xml:space="preserve">
+    <value>Strictness</value>
+  </data>
+  <data name="Mild" xml:space="preserve">
+    <value>Mild</value>
+  </data>
+  <data name="Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Pedantic" xml:space="preserve">
+    <value>Pedantic</value>
+  </data>
+  <data name="StrictnessHelp" xml:space="preserve">
+    <value>Mild shows more than 20 records. Normal shows more than 5. Pedantic shows all.</value>
+  </data>
+  <data name="TeacherTitle" xml:space="preserve">
+    <value>Teacher’s note</value>
+  </data>
+  <data name="TeacherClear" xml:space="preserve">
+    <value>I found no inconsistent patterns in the file.</value>
+  </data>
+  <data name="TeacherReview" xml:space="preserve">
+    <value>You store the same kind of information in several ways. Pick one variant and use it consistently.</value>
+  </data>
+  <data name="Variants" xml:space="preserve">
+    <value>Variants in use</value>
+  </data>
+  <data name="Variant" xml:space="preserve">
+    <value>Variant</value>
+  </data>
+  <data name="Recommendation" xml:space="preserve">
+    <value>Recommendation</value>
+  </data>
+  <data name="Recommended" xml:space="preserve">
+    <value>Use {0} going forward.</value>
+  </data>
+  <data name="ChooseVariant" xml:space="preserve">
+    <value>Choose the recommended variant</value>
+  </data>
+  <data name="Example" xml:space="preserve">
+    <value>Example</value>
+  </data>
+  <data name="Affected" xml:space="preserve">
+    <value>Affected records</value>
+  </data>
+  <data name="CopyRecords" xml:space="preserve">
+    <value>Copy records</value>
+  </data>
+  <data name="ObservationCount" xml:space="preserve">
+    <value>{0:N0} records</value>
+  </data>
+  <data name="LineNumber" xml:space="preserve">
+    <value>line {0:N0}</value>
+  </data>
+  <data name="VariantCount" xml:space="preserve">
+    <value>{0:N0} ({1:P0})</value>
+  </data>
+  <data name="AllPeople" xml:space="preserve">
+    <value>All individuals</value>
+  </data>
+  <data name="Under50" xml:space="preserve">
+    <value>Below 50%</value>
+  </data>
+  <data name="Middle" xml:space="preserve">
+    <value>50–79%</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>80% or higher</value>
+  </data>
+  <data name="ScoreIncludes" xml:space="preserve">
+    <value>Included in the score</value>
+  </data>
+  <data name="Average" xml:space="preserve">
+    <value>Average score</value>
+  </data>
+  <data name="WithoutSources" xml:space="preserve">
+    <value>Without sources</value>
+  </data>
+  <data name="WithoutMedia" xml:space="preserve">
+    <value>Without media</value>
+  </data>
+  <data name="Person" xml:space="preserve">
+    <value>Individual</value>
+  </data>
+  <data name="Life" xml:space="preserve">
+    <value>Born–died</value>
+  </data>
+  <data name="Score" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="Missing" xml:space="preserve">
+    <value>Missing</value>
+  </data>
+  <data name="MissingItems" xml:space="preserve">
+    <value>Missing {0}</value>
+  </data>
+  <data name="GivenName" xml:space="preserve">
+    <value>given name</value>
+  </data>
+  <data name="Surname" xml:space="preserve">
+    <value>surname</value>
+  </data>
+  <data name="Sex" xml:space="preserve">
+    <value>sex</value>
+  </data>
+  <data name="BirthDate" xml:space="preserve">
+    <value>birth date</value>
+  </data>
+  <data name="BirthPlace" xml:space="preserve">
+    <value>birth place</value>
+  </data>
+  <data name="DeathDate" xml:space="preserve">
+    <value>death date</value>
+  </data>
+  <data name="DeathPlace" xml:space="preserve">
+    <value>death place</value>
+  </data>
+  <data name="Burial" xml:space="preserve">
+    <value>burial</value>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="Partial" xml:space="preserve">
+    <value>Partial</value>
+  </data>
+  <data name="Identity" xml:space="preserve">
+    <value>Name and sex</value>
+  </data>
+  <data name="Birth" xml:space="preserve">
+    <value>Birth</value>
+  </data>
+  <data name="Death" xml:space="preserve">
+    <value>Death and burial</value>
+  </data>
+  <data name="Parents" xml:space="preserve">
+    <value>Parents</value>
+  </data>
+  <data name="Family" xml:space="preserve">
+    <value>Marriage and children</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Sources for facts</value>
+  </data>
+  <data name="Census" xml:space="preserve">
+    <value>Census</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="Probate" xml:space="preserve">
+    <value>Probate and wills</value>
+  </data>
+  <data name="Military" xml:space="preserve">
+    <value>Military and conscription</value>
+  </data>
+  <data name="Identity.Help" xml:space="preserve">
+    <value>Given name, surname and sex</value>
+  </data>
+  <data name="Birth.Help" xml:space="preserve">
+    <value>Birth date and place</value>
+  </data>
+  <data name="Death.Help" xml:space="preserve">
+    <value>Death date, death place and burial</value>
+  </data>
+  <data name="Parents.Help" xml:space="preserve">
+    <value>Link to a family with both parents</value>
+  </data>
+  <data name="Family.Help" xml:space="preserve">
+    <value>Marriage date, marriage place and recorded children</value>
+  </data>
+  <data name="Sources.Help" xml:space="preserve">
+    <value>Cited facts out of all recorded facts ({0})</value>
+  </data>
+  <data name="Census.Help" xml:space="preserve">
+    <value>Found/eligible censuses. Any years shown are missing. {0}</value>
+  </data>
+  <data name="Media.Help" xml:space="preserve">
+    <value>At least one image or document</value>
+  </data>
+  <data name="Probate.Help" xml:space="preserve">
+    <value>Probate or will</value>
+  </data>
+  <data name="Military.Help" xml:space="preserve">
+    <value>Military service or conscription record</value>
+  </data>
+  <data name="Unnamed" xml:space="preserve">
+    <value>Unknown name</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Undeclared" xml:space="preserve">
+    <value>unknown</value>
+  </data>
+  <data name="ScoreLabel" xml:space="preserve">
+    <value>{0:N0}%</value>
+  </data>
+  <data name="CompleteLabel" xml:space="preserve">
+    <value>{0:N0}% complete</value>
+  </data>
+  <data name="NoScore" xml:space="preserve">
+    <value>No categories in the score</value>
+  </data>
+  <data name="EmptyMissing" xml:space="preserve">
+    <value>No gaps in the selected categories</value>
+  </data>
+  <data name="Skipped" xml:space="preserve">
+    <value>Unscored</value>
+  </data>
+  <data name="SearchPerson" xml:space="preserve">
+    <value>Search by name or xref</value>
+  </data>
+  <data name="Variant.CensusEvent" xml:space="preserve">
+    <value>EVEN + TYPE</value>
+  </data>
+  <data name="Variant.CensusResidence" xml:space="preserve">
+    <value>RESI + census citation</value>
+  </data>
+  <data name="Variant.TypedEvent" xml:space="preserve">
+    <value>EVEN + TYPE ({0})</value>
+  </data>
+  <data name="Variant.WithPage" xml:space="preserve">
+    <value>SOUR with PAGE</value>
+  </data>
+  <data name="Variant.WithoutPage" xml:space="preserve">
+    <value>SOUR without PAGE</value>
+  </data>
+  <data name="Variant.WithSlash" xml:space="preserve">
+    <value>Surname in /…/</value>
+  </data>
+  <data name="Variant.WithoutSlash" xml:space="preserve">
+    <value>Name without /…/</value>
+  </data>
+  <data name="Variant.BothPieces" xml:space="preserve">
+    <value>Both GIVN and SURN</value>
+  </data>
+  <data name="Variant.GivenOnly" xml:space="preserve">
+    <value>GIVN only</value>
+  </data>
+  <data name="Variant.SurnameOnly" xml:space="preserve">
+    <value>SURN only</value>
+  </data>
+  <data name="Variant.NoPieces" xml:space="preserve">
+    <value>Neither GIVN nor SURN</value>
+  </data>
+  <data name="Variant.PlaceVariant" xml:space="preserve">
+    <value>Place name</value>
+  </data>
+  <data name="Variant.CENS" xml:space="preserve">
+    <value>CENS</value>
+  </data>
+  <data name="Variant.CHR" xml:space="preserve">
+    <value>CHR</value>
+  </data>
+  <data name="Variant.BAPM" xml:space="preserve">
+    <value>BAPM</value>
+  </data>
+  <data name="Variant.BURI" xml:space="preserve">
+    <value>BURI</value>
+  </data>
+  <data name="Variant.OCCU" xml:space="preserve">
+    <value>OCCU</value>
+  </data>
+  <data name="Variant.NOTE" xml:space="preserve">
+    <value>NOTE</value>
+  </data>
+  <data name="Variant.SNOTE" xml:space="preserve">
+    <value>SNOTE</value>
+  </data>
+  <data name="Variant.DEAT" xml:space="preserve">
+    <value>DEAT</value>
+  </data>
+  <data name="Variant.ABT" xml:space="preserve">
+    <value>ABT</value>
+  </data>
+  <data name="Variant.EST" xml:space="preserve">
+    <value>EST</value>
+  </data>
+  <data name="Variant.CAL" xml:space="preserve">
+    <value>CAL</value>
+  </data>
+  <data name="Variant.CA." xml:space="preserve">
+    <value>CA.</value>
+  </data>
+  <data name="Variant.CA" xml:space="preserve">
+    <value>CA</value>
+  </data>
+  <data name="Variant.CIRCA" xml:space="preserve">
+    <value>CIRCA</value>
+  </data>
+  <data name="Variant.?" xml:space="preserve">
+    <value>?</value>
+  </data>
+  <data name="Variant.SOUR" xml:space="preserve">
+    <value>SOUR</value>
+  </data>
+  <data name="Variant.CONF" xml:space="preserve">
+    <value>CONF</value>
+  </data>
+  <data name="Variant.MARR" xml:space="preserve">
+    <value>MARR</value>
+  </data>
+  <data name="Variant.BIRT" xml:space="preserve">
+    <value>BIRT</value>
+  </data>
+  <data name="Variant.PROB" xml:space="preserve">
+    <value>PROB</value>
+  </data>
+  <data name="Variant.WILL" xml:space="preserve">
+    <value>WILL</value>
+  </data>
+  <data name="Variant.IMMI" xml:space="preserve">
+    <value>IMMI</value>
+  </data>
+  <data name="Variant.EMIG" xml:space="preserve">
+    <value>EMIG</value>
+  </data>
+  <data name="Variant.RESI" xml:space="preserve">
+    <value>RESI</value>
+  </data>
+  <data name="Variant.BLES" xml:space="preserve">
+    <value>BLES</value>
+  </data>
+  <data name="Variant.CREM" xml:space="preserve">
+    <value>CREM</value>
+  </data>
+  <data name="Variant.ENGA" xml:space="preserve">
+    <value>ENGA</value>
+  </data>
+  <data name="Variant.DIV" xml:space="preserve">
+    <value>DIV</value>
+  </data>
+  <data name="Variant.ADOP" xml:space="preserve">
+    <value>ADOP</value>
+  </data>
+  <data name="Variant.EDUC" xml:space="preserve">
+    <value>EDUC</value>
+  </data>
+  <data name="Variant.GRAD" xml:space="preserve">
+    <value>GRAD</value>
+  </data>
+  <data name="Variant.NATU" xml:space="preserve">
+    <value>NATU</value>
+  </data>
+  <data name="Variant.RETI" xml:space="preserve">
+    <value>RETI</value>
+  </data>
+  <data name="Variant.ORDN" xml:space="preserve">
+    <value>ORDN</value>
+  </data>
+  <data name="Variant.FCOM" xml:space="preserve">
+    <value>FCOM</value>
+  </data>
+  <data name="SYN-001" xml:space="preserve">
+    <value>The line does not follow the format level, optional xref, tag and optional value.</value>
+  </data>
+  <data name="SYN-002.Level" xml:space="preserve">
+    <value>Level {0} is invalid.</value>
+  </data>
+  <data name="SYN-002.Jump" xml:space="preserve">
+    <value>The level jumps from {0} to {1}. It may only increase by one.</value>
+  </data>
+  <data name="SYN-003.Xref" xml:space="preserve">
+    <value>Cross-reference ID {0} is invalid here.</value>
+  </data>
+  <data name="SYN-003.Duplicate" xml:space="preserve">
+    <value>Cross-reference ID {0} is already in use.</value>
+  </data>
+  <data name="SYN-003.Missing" xml:space="preserve">
+    <value>The {0} record has no cross-reference ID.</value>
+  </data>
+  <data name="SYN-003.Length" xml:space="preserve">
+    <value>The line has {0} characters. The limit is 255.</value>
+  </data>
+  <data name="SYN-004.Head" xml:space="preserve">
+    <value>The file must start with 0 HEAD.</value>
+  </data>
+  <data name="SYN-004.Trailer" xml:space="preserve">
+    <value>The file must end with 0 TRLR.</value>
+  </data>
+  <data name="SYN-004.Repeated" xml:space="preserve">
+    <value>The file has more than one {0} record.</value>
+  </data>
+  <data name="SYN-005.Missing" xml:space="preserve">
+    <value>{0} is missing the required field {1}.</value>
+  </data>
+  <data name="SYN-005.Version" xml:space="preserve">
+    <value>The file declares GEDCOM {0}, while validation is set to {1}.</value>
+  </data>
+  <data name="SYN-006.Context" xml:space="preserve">
+    <value>{0} cannot appear under {1} in GEDCOM {2}.</value>
+  </data>
+  <data name="SYN-006.Extension" xml:space="preserve">
+    <value>{0} is a custom extension.</value>
+  </data>
+  <data name="SYN-007" xml:space="preserve">
+    <value>{0} must be directly below the text it continues.</value>
+  </data>
+  <data name="SYN-008" xml:space="preserve">
+    <value>The date “{0}” does not follow the GEDCOM format.</value>
+  </data>
+  <data name="SYN-009" xml:space="preserve">
+    <value>“{1}” is not a valid value for {0}.</value>
+  </data>
+  <data name="SYN-010.Legacy" xml:space="preserve">
+    <value>The file was read as {0}. UTF-8 offers better compatibility.</value>
+  </data>
+  <data name="SYN-010.Mismatch" xml:space="preserve">
+    <value>The file expects {0}, but was read as {1} or has an encoding declaration that this version does not use.</value>
+  </data>
+  <data name="SYN-011.Expected" xml:space="preserve">
+    <value>{0} must reference a {1} record using a valid pointer.</value>
+  </data>
+  <data name="SYN-011.Forbidden" xml:space="preserve">
+    <value>{0} does not allow the pointer value {1}.</value>
+  </data>
+  <data name="SEM-001.Missing" xml:space="preserve">
+    <value>{0} points to {1}, which does not exist.</value>
+  </data>
+  <data name="SEM-001.Type" xml:space="preserve">
+    <value>{0} points to {1}, which is a {2} record. A {3} record is required here.</value>
+  </data>
+  <data name="SEM-002.Person" xml:space="preserve">
+    <value>{0} points to {2} through {1}, but the family has no matching {3} link.</value>
+  </data>
+  <data name="SEM-002.Family" xml:space="preserve">
+    <value>{0} points to {2} through {1}, but the individual has no matching {3} link.</value>
+  </data>
+  <data name="SEM-003" xml:space="preserve">
+    <value>{0} appears as their own ancestor.</value>
+  </data>
+  <data name="SEM-004" xml:space="preserve">
+    <value>Death is recorded before birth for {0}.</value>
+  </data>
+  <data name="SEM-005" xml:space="preserve">
+    <value>{0} was about {2} years old at the birth of {1}. The expected range is {3}–{4} years.</value>
+  </data>
+  <data name="SEM-006.Mother" xml:space="preserve">
+    <value>{0} was born after the death of their mother ({1}).</value>
+  </data>
+  <data name="SEM-006.Father" xml:space="preserve">
+    <value>{0} was born more than nine months after the death of their father ({1}).</value>
+  </data>
+  <data name="SEM-007" xml:space="preserve">
+    <value>The marriage falls outside the recorded lifespan of {0}.</value>
+  </data>
+  <data name="SEM-008" xml:space="preserve">
+    <value>{0} does not appear in a family as a child or partner.</value>
+  </data>
+  <data name="SEM-009" xml:space="preserve">
+    <value>Family {0} has fewer than two recorded members.</value>
+  </data>
+  <data name="SEM-010" xml:space="preserve">
+    <value>{0} appears as both HUSB and WIFE in {1}.</value>
+  </data>
+  <data name="SEM-011" xml:space="preserve">
+    <value>{0} points to {1}, whose sex is {2}. Check whether this is intentional.</value>
+  </data>
+  <data name="SEM-012" xml:space="preserve">
+    <value>{0} ({1}) resembles {2} ({3}).</value>
+  </data>
+  <data name="SEM-013" xml:space="preserve">
+    <value>Source record {0} is not cited.</value>
+  </data>
+  <data name="SEM-014" xml:space="preserve">
+    <value>{0} has several child-family links, and the link to {1} lacks PEDI.</value>
+  </data>
+  <data name="SEM-015" xml:space="preserve">
+    <value>{0} would be about {1} years old and has no recorded death date.</value>
+  </data>
+  <data name="RÅD-001" xml:space="preserve">
+    <value>Census entries are stored in several ways.</value>
+  </data>
+  <data name="RÅD-002" xml:space="preserve">
+    <value>Baptisms are recorded as both CHR and BAPM.</value>
+  </data>
+  <data name="RÅD-003" xml:space="preserve">
+    <value>Burials are recorded inconsistently.</value>
+  </data>
+  <data name="RÅD-004" xml:space="preserve">
+    <value>The place “{0}” has several spellings or place hierarchies.</value>
+  </data>
+  <data name="RÅD-005" xml:space="preserve">
+    <value>Uncertain dates are marked in several ways.</value>
+  </data>
+  <data name="RÅD-006" xml:space="preserve">
+    <value>Source details appear in both notes and citations.</value>
+  </data>
+  <data name="RÅD-007" xml:space="preserve">
+    <value>EVEN is used for an event with the standard tag {0}.</value>
+  </data>
+  <data name="RÅD-008" xml:space="preserve">
+    <value>Occupations appear in both notes and occupation fields.</value>
+  </data>
+  <data name="RÅD-009.Slash" xml:space="preserve">
+    <value>Surnames are marked with slashes inconsistently.</value>
+  </data>
+  <data name="RÅD-009.Pieces" xml:space="preserve">
+    <value>GIVN and SURN are used inconsistently.</value>
+  </data>
+  <data name="RÅD-010" xml:space="preserve">
+    <value>Some citations lack a location within the source (PAGE).</value>
+  </data>
+  <data name="SYN-001.Guidance" xml:space="preserve">
+    <value>Check this field in your genealogy program and export a fresh file. Each GEDCOM line starts with a level and a tag.</value>
+  </data>
+  <data name="SYN-002.Guidance" xml:space="preserve">
+    <value>Check that the field belongs to the correct parent. Use a whole-number level without a sign or leading zero.</value>
+  </data>
+  <data name="SYN-003.Guidance" xml:space="preserve">
+    <value>Find the record in your genealogy program. Use a unique ID enclosed in @ and split long text using continuation lines in GEDCOM 5.x.</value>
+  </data>
+  <data name="SYN-004.Guidance" xml:space="preserve">
+    <value>Export the entire file again from your genealogy program. Check that it starts with HEAD and ends with TRLR.</value>
+  </data>
+  <data name="SYN-005.Guidance" xml:space="preserve">
+    <value>Choose the version the file was exported for, or export again with the required header fields.</value>
+  </data>
+  <data name="SYN-006.Guidance" xml:space="preserve">
+    <value>Check whether the field can be moved to an appropriate parent, or whether your program is using a custom export format.</value>
+  </data>
+  <data name="SYN-007.Guidance" xml:space="preserve">
+    <value>Check the multiline text. The continuation lines belong together one level below the original text.</value>
+  </data>
+  <data name="SYN-008.Guidance" xml:space="preserve">
+    <value>Use a GEDCOM date in your genealogy program, such as 14 MAR 1887, ABT 1887 or BET 1880 AND 1890.</value>
+  </data>
+  <data name="SYN-009.Guidance" xml:space="preserve">
+    <value>Choose one of the allowed values for this field in your genealogy program.</value>
+  </data>
+  <data name="SYN-010.Guidance" xml:space="preserve">
+    <value>Export again with UTF-8 selected, and check accented letters and other special characters.</value>
+  </data>
+  <data name="SYN-011.Guidance" xml:space="preserve">
+    <value>Check whether the field should contain text or link to another record. Links must use the correct cross-reference ID.</value>
+  </data>
+  <data name="SEM-001.Guidance" xml:space="preserve">
+    <value>Open the record and link an existing record of the right type in your genealogy program.</value>
+  </data>
+  <data name="SEM-002.Guidance" xml:space="preserve">
+    <value>Compare the individual’s and the family’s links. Recreate the relationship in your genealogy program so both records reference each other.</value>
+  </data>
+  <data name="SEM-003.Guidance" xml:space="preserve">
+    <value>Follow the parent links from the family shown and correct the one that leads back to the same individual.</value>
+  </data>
+  <data name="SEM-004.Guidance" xml:space="preserve">
+    <value>Compare the birth and death dates against their sources and correct the field entered in error.</value>
+  </data>
+  <data name="SEM-005.Guidance" xml:space="preserve">
+    <value>Compare the birth dates against their sources and check whether the relationship is biological or of another kind.</value>
+  </data>
+  <data name="SEM-006.Guidance" xml:space="preserve">
+    <value>Check the death date, birth date and the child’s relationship to the parent against the sources.</value>
+  </data>
+  <data name="SEM-007.Guidance" xml:space="preserve">
+    <value>Compare the marriage date with the partner’s birth and death dates.</value>
+  </data>
+  <data name="SEM-008.Guidance" xml:space="preserve">
+    <value>Find the individual in your genealogy program and add their documented family relationships.</value>
+  </data>
+  <data name="SEM-009.Guidance" xml:space="preserve">
+    <value>Check whether the family includes all known members.</value>
+  </data>
+  <data name="SEM-010.Guidance" xml:space="preserve">
+    <value>Check the individual’s role in the family and remove or correct the duplicate link.</value>
+  </data>
+  <data name="SEM-011.Guidance" xml:space="preserve">
+    <value>Check that the family roles match what you intend to export.</value>
+  </data>
+  <data name="SEM-012.Guidance" xml:space="preserve">
+    <value>Compare birthplaces, family and sources before deciding whether to merge the individuals.</value>
+  </data>
+  <data name="SEM-013.Guidance" xml:space="preserve">
+    <value>Cite the source from the fact it supports if it is still relevant.</value>
+  </data>
+  <data name="SEM-014.Guidance" xml:space="preserve">
+    <value>Specify the relationship to each family, such as birth, adoption or foster care.</value>
+  </data>
+  <data name="SEM-015.Guidance" xml:space="preserve">
+    <value>Look for evidence of the death and record a sourced death date if you find one.</value>
+  </data>
+  <data name="RÅD-001.Guidance" xml:space="preserve">
+    <value>When the source is a census, similar facts should be easy to find under one tag. Ordinary residence can still be recorded separately.</value>
+  </data>
+  <data name="RÅD-002.Guidance" xml:space="preserve">
+    <value>Compare what the parish registers describe and use the same field for the same kind of baptism.</value>
+  </data>
+  <data name="RÅD-003.Guidance" xml:space="preserve">
+    <value>Compare the dates and places in the text with the separate burial entries.</value>
+  </data>
+  <data name="RÅD-004.Guidance" xml:space="preserve">
+    <value>Verify that the records refer to the same place, then adopt consistent spelling and ordering of jurisdictions.</value>
+  </data>
+  <data name="RÅD-005.Guidance" xml:space="preserve">
+    <value>Use GEDCOM’s qualifiers and preserve the distinction between estimates, calculations and bounded ranges.</value>
+  </data>
+  <data name="RÅD-006.Guidance" xml:space="preserve">
+    <value>Keep the source description in one source record and cite it wherever a fact uses it.</value>
+  </data>
+  <data name="RÅD-007.Guidance" xml:space="preserve">
+    <value>Check the meaning of TYPE. Use the corresponding standard tag when it describes the same event.</value>
+  </data>
+  <data name="RÅD-008.Guidance" xml:space="preserve">
+    <value>Keep comparable occupation facts in the same field so they can be found together.</value>
+  </data>
+  <data name="RÅD-009.Guidance" xml:space="preserve">
+    <value>Choose a consistent way to record surnames and individual name parts.</value>
+  </data>
+  <data name="RÅD-010.Guidance" xml:space="preserve">
+    <value>Record the page, image or entry number so someone else can locate the cited fact.</value>
+  </data>
+  <data name="FileMenu" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="MenuOpenGedcom" xml:space="preserve">
+    <value>Open GEDCOM…</value>
+  </data>
+  <data name="HelpMenu" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="HelpIntro" xml:space="preserve">
+    <value>Introduction</value>
+  </data>
+  <data name="IntroTitle" xml:space="preserve">
+    <value>Getting started with GedCom Validator</value>
+  </data>
+  <data name="IntroGedcomTitle" xml:space="preserve">
+    <value>What is a GEDCOM file?</value>
+  </data>
+  <data name="IntroGedcomBody" xml:space="preserve">
+    <value>GEDCOM is a file format for exchanging family trees. A GEDCOM file can contain people, relationships, dates and source references. The filename usually ends in .ged.</value>
+  </data>
+  <data name="IntroOpenTitle" xml:space="preserve">
+    <value>Open your family tree</value>
+  </data>
+  <data name="IntroOpenBody" xml:space="preserve">
+    <value>Export your family tree as GEDCOM from your genealogy program. Then choose File → Open GEDCOM… and select the exported file. Validation starts as soon as you choose the file. The app checks it locally and opens it in read-only mode.</value>
+  </data>
+  <data name="IntroValidationBody" xml:space="preserve">
+    <value>Review file format errors or inconsistencies in the family tree. Select a finding to see the explanation, the lines around the problem and a suggested correction.</value>
+  </data>
+  <data name="IntroAdvisorBody" xml:space="preserve">
+    <value>See whether similar facts have been recorded in different ways, such as census entries saved as both residence and census events. You can compare the variants and save a checklist.</value>
+  </data>
+  <data name="IntroCompletenessBody" xml:space="preserve">
+    <value>See which details are recorded for each person, such as birthplace and sources. Choose categories in the sidebar to decide what the score includes.</value>
+  </data>
+  <data name="IntroCorrectTitle" xml:space="preserve">
+    <value>Make corrections in your genealogy program</value>
+  </data>
+  <data name="IntroCorrectBody" xml:space="preserve">
+    <value>Use the name or record ID, such as @I23@, to find the person in your genealogy program. Correct the information there and export a new GEDCOM file. Use Validate again if you saved the new export in the same place. Use Open… if the file has a different name or location.</value>
+  </data>
+</root>

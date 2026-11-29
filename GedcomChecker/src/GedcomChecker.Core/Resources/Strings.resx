@@ -1,0 +1,894 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>GedCom Validator</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Åbn…</value>
+  </data>
+  <data name="Recheck" xml:space="preserve">
+    <value>Valider igen</value>
+  </data>
+  <data name="Validation" xml:space="preserve">
+    <value>Validering</value>
+  </data>
+  <data name="Advisor" xml:space="preserve">
+    <value>Rådgiver</value>
+  </data>
+  <data name="Completeness" xml:space="preserve">
+    <value>Fuldstændighed</value>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Skrivebeskyttet</value>
+  </data>
+  <data name="ExportReport" xml:space="preserve">
+    <value>Eksportér rapport…</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>GEDCOM-valideringsrapport</value>
+  </data>
+  <data name="Checklist" xml:space="preserve">
+    <value>Huskeliste</value>
+  </data>
+  <data name="SaveChecklist" xml:space="preserve">
+    <value>Gem som huskeliste…</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Forrige linjer</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Næste linjer</value>
+  </data>
+  <data name="PageRange" xml:space="preserve">
+    <value>Linje {0:N0}–{1:N0} af {2:N0}</value>
+  </data>
+  <data name="StatusEmpty" xml:space="preserve">
+    <value>Ingen fil åben</value>
+  </data>
+  <data name="StatusFile" xml:space="preserve">
+    <value>{0} · {1:N0} linjer · {2} · GEDCOM {3}</value>
+  </data>
+  <data name="StatusFileProfile" xml:space="preserve">
+    <value>{0} · {1:N0} linjer · {2} · GEDCOM {3} (kontrolleret som {4})</value>
+  </data>
+  <data name="StatusPrivacy" xml:space="preserve">
+    <value>Originalfilen ændres aldrig</value>
+  </data>
+  <data name="Busy" xml:space="preserve">
+    <value>Validerer {0}…</value>
+  </data>
+  <data name="ExportBusy" xml:space="preserve">
+    <value>Gemmer eksport…</value>
+  </data>
+  <data name="ReadFailed" xml:space="preserve">
+    <value>Filen kunne ikke åbnes. Kontrollér, at den findes og kan læses.</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>Eksporten kunne ikke gemmes. Vælg en ny fil på en placering, du har adgang til.</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Gemt som {0}</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Kopieret til udklipsholderen</value>
+  </data>
+  <data name="GedcomFile" xml:space="preserve">
+    <value>GEDCOM-filer</value>
+  </data>
+  <data name="Markdown" xml:space="preserve">
+    <value>Markdown-rapport (.md)</value>
+  </data>
+  <data name="Json" xml:space="preserve">
+    <value>JSON-rapport (.json)</value>
+  </data>
+  <data name="Csv" xml:space="preserve">
+    <value>CSV-huskeliste (.csv)</value>
+  </data>
+  <data name="Danish" xml:space="preserve">
+    <value>Dansk</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>Engelsk</value>
+  </data>
+  <data name="CodeDa" xml:space="preserve">
+    <value>DA</value>
+  </data>
+  <data name="CodeEn" xml:space="preserve">
+    <value>EN</value>
+  </data>
+  <data name="Results" xml:space="preserve">
+    <value>Resultater</value>
+  </data>
+  <data name="AllFindings" xml:space="preserve">
+    <value>Alle fund</value>
+  </data>
+  <data name="Syntax" xml:space="preserve">
+    <value>Syntaks</value>
+  </data>
+  <data name="Semantic" xml:space="preserve">
+    <value>Semantik</value>
+  </data>
+  <data name="Severity" xml:space="preserve">
+    <value>Alvorlighed</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Fejl</value>
+  </data>
+  <data name="Errors" xml:space="preserve">
+    <value>Fejl</value>
+  </data>
+  <data name="Warning" xml:space="preserve">
+    <value>Advarsel</value>
+  </data>
+  <data name="Warnings" xml:space="preserve">
+    <value>Advarsler</value>
+  </data>
+  <data name="Tip" xml:space="preserve">
+    <value>Tip</value>
+  </data>
+  <data name="Tips" xml:space="preserve">
+    <value>Tip</value>
+  </data>
+  <data name="Checks" xml:space="preserve">
+    <value>Kontroller</value>
+  </data>
+  <data name="Check" xml:space="preserve">
+    <value>Kontrol</value>
+  </data>
+  <data name="SyntaxCheck" xml:space="preserve">
+    <value>Syntaktisk validering</value>
+  </data>
+  <data name="SemanticCheck" xml:space="preserve">
+    <value>Semantisk validering</value>
+  </data>
+  <data name="ShowWarnings" xml:space="preserve">
+    <value>Vis advarsler</value>
+  </data>
+  <data name="GedcomVersion" xml:space="preserve">
+    <value>GEDCOM-version</value>
+  </data>
+  <data name="Rule" xml:space="preserve">
+    <value>Regel</value>
+  </data>
+  <data name="Line" xml:space="preserve">
+    <value>Linje</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Besked</value>
+  </data>
+  <data name="Record" xml:space="preserve">
+    <value>Post</value>
+  </data>
+  <data name="People" xml:space="preserve">
+    <value>Personer</value>
+  </data>
+  <data name="Families" xml:space="preserve">
+    <value>Familier</value>
+  </data>
+  <data name="FileContext" xml:space="preserve">
+    <value>Linjer i filen</value>
+  </data>
+  <data name="Fix" xml:space="preserve">
+    <value>Sådan retter du</value>
+  </data>
+  <data name="ShowInFile" xml:space="preserve">
+    <value>Vis i filen</value>
+  </data>
+  <data name="CopyReference" xml:space="preserve">
+    <value>Kopiér reference</value>
+  </data>
+  <data name="Reference" xml:space="preserve">
+    <value>{0}, linje {1}, {2}</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Luk</value>
+  </data>
+  <data name="EmptyOpen" xml:space="preserve">
+    <value>Åbn en GEDCOM-fil for at komme i gang.</value>
+  </data>
+  <data name="EmptyFindings" xml:space="preserve">
+    <value>Ingen fund matcher filtrene.</value>
+  </data>
+  <data name="EmptyAdvice" xml:space="preserve">
+    <value>Ingen observationer matcher filtrene.</value>
+  </data>
+  <data name="EmptyPeople" xml:space="preserve">
+    <value>Ingen personer matcher filtrene.</value>
+  </data>
+  <data name="SelectFinding" xml:space="preserve">
+    <value>Vælg et fund for at se linjer og rettevejledning.</value>
+  </data>
+  <data name="SelectAdvice" xml:space="preserve">
+    <value>Vælg en observation for at se fordelingen og eksemplerne.</value>
+  </data>
+  <data name="SelectPerson" xml:space="preserve">
+    <value>Vælg en person for at se, hvad der er dokumenteret.</value>
+  </data>
+  <data name="Topics" xml:space="preserve">
+    <value>Emner</value>
+  </data>
+  <data name="AllAdvice" xml:space="preserve">
+    <value>Alle observationer</value>
+  </data>
+  <data name="TopicCensus" xml:space="preserve">
+    <value>Folketælling og bopæl</value>
+  </data>
+  <data name="TopicEvents" xml:space="preserve">
+    <value>Begivenheder og erhverv</value>
+  </data>
+  <data name="TopicPlaces" xml:space="preserve">
+    <value>Steder og datoer</value>
+  </data>
+  <data name="TopicSources" xml:space="preserve">
+    <value>Kilder</value>
+  </data>
+  <data name="TopicNames" xml:space="preserve">
+    <value>Navne</value>
+  </data>
+  <data name="Strictness" xml:space="preserve">
+    <value>Strenghed</value>
+  </data>
+  <data name="Mild" xml:space="preserve">
+    <value>Mild</value>
+  </data>
+  <data name="Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Pedantic" xml:space="preserve">
+    <value>Pedantisk</value>
+  </data>
+  <data name="StrictnessHelp" xml:space="preserve">
+    <value>Mild viser over 20 poster. Normal viser over 5. Pedantisk viser alle.</value>
+  </data>
+  <data name="TeacherTitle" xml:space="preserve">
+    <value>Lærerens bemærkning</value>
+  </data>
+  <data name="TeacherClear" xml:space="preserve">
+    <value>Jeg finder ingen uensartede mønstre i filen.</value>
+  </data>
+  <data name="TeacherReview" xml:space="preserve">
+    <value>Du bruger flere måder at gemme samme slags oplysninger på. Vælg én variant, og hold dig til den.</value>
+  </data>
+  <data name="Variants" xml:space="preserve">
+    <value>Brugte varianter</value>
+  </data>
+  <data name="Variant" xml:space="preserve">
+    <value>Variant</value>
+  </data>
+  <data name="Recommendation" xml:space="preserve">
+    <value>Anbefaling</value>
+  </data>
+  <data name="Recommended" xml:space="preserve">
+    <value>Brug {0} fremover.</value>
+  </data>
+  <data name="ChooseVariant" xml:space="preserve">
+    <value>Vælg anbefalet variant</value>
+  </data>
+  <data name="Example" xml:space="preserve">
+    <value>Eksempel</value>
+  </data>
+  <data name="Affected" xml:space="preserve">
+    <value>Berørte poster</value>
+  </data>
+  <data name="CopyRecords" xml:space="preserve">
+    <value>Kopiér poster</value>
+  </data>
+  <data name="ObservationCount" xml:space="preserve">
+    <value>{0:N0} poster</value>
+  </data>
+  <data name="LineNumber" xml:space="preserve">
+    <value>linje {0:N0}</value>
+  </data>
+  <data name="VariantCount" xml:space="preserve">
+    <value>{0:N0} ({1:P0})</value>
+  </data>
+  <data name="AllPeople" xml:space="preserve">
+    <value>Alle personer</value>
+  </data>
+  <data name="Under50" xml:space="preserve">
+    <value>Under 50 %</value>
+  </data>
+  <data name="Middle" xml:space="preserve">
+    <value>50–79 %</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>80 % eller mere</value>
+  </data>
+  <data name="ScoreIncludes" xml:space="preserve">
+    <value>Indgår i scoren</value>
+  </data>
+  <data name="Average" xml:space="preserve">
+    <value>Gennemsnitlig score</value>
+  </data>
+  <data name="WithoutSources" xml:space="preserve">
+    <value>Uden kilder</value>
+  </data>
+  <data name="WithoutMedia" xml:space="preserve">
+    <value>Uden medier</value>
+  </data>
+  <data name="Person" xml:space="preserve">
+    <value>Person</value>
+  </data>
+  <data name="Life" xml:space="preserve">
+    <value>Født–død</value>
+  </data>
+  <data name="Score" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="Missing" xml:space="preserve">
+    <value>Mangler</value>
+  </data>
+  <data name="MissingItems" xml:space="preserve">
+    <value>Mangler {0}</value>
+  </data>
+  <data name="GivenName" xml:space="preserve">
+    <value>fornavn</value>
+  </data>
+  <data name="Surname" xml:space="preserve">
+    <value>efternavn</value>
+  </data>
+  <data name="Sex" xml:space="preserve">
+    <value>køn</value>
+  </data>
+  <data name="BirthDate" xml:space="preserve">
+    <value>fødselsdato</value>
+  </data>
+  <data name="BirthPlace" xml:space="preserve">
+    <value>fødested</value>
+  </data>
+  <data name="DeathDate" xml:space="preserve">
+    <value>dødsdato</value>
+  </data>
+  <data name="DeathPlace" xml:space="preserve">
+    <value>dødssted</value>
+  </data>
+  <data name="Burial" xml:space="preserve">
+    <value>begravelse</value>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Komplet</value>
+  </data>
+  <data name="Partial" xml:space="preserve">
+    <value>Delvist</value>
+  </data>
+  <data name="Identity" xml:space="preserve">
+    <value>Navn og køn</value>
+  </data>
+  <data name="Birth" xml:space="preserve">
+    <value>Fødsel</value>
+  </data>
+  <data name="Death" xml:space="preserve">
+    <value>Død og begravelse</value>
+  </data>
+  <data name="Parents" xml:space="preserve">
+    <value>Forældre</value>
+  </data>
+  <data name="Family" xml:space="preserve">
+    <value>Ægteskab og børn</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Kilder til oplysninger</value>
+  </data>
+  <data name="Census" xml:space="preserve">
+    <value>Folketælling</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>Medier</value>
+  </data>
+  <data name="Probate" xml:space="preserve">
+    <value>Skifte og testamente</value>
+  </data>
+  <data name="Military" xml:space="preserve">
+    <value>Militær og lægdsrulle</value>
+  </data>
+  <data name="Identity.Help" xml:space="preserve">
+    <value>Fornavn, efternavn og køn</value>
+  </data>
+  <data name="Birth.Help" xml:space="preserve">
+    <value>Fødselsdato og fødested</value>
+  </data>
+  <data name="Death.Help" xml:space="preserve">
+    <value>Dødsdato, dødssted og begravelse</value>
+  </data>
+  <data name="Parents.Help" xml:space="preserve">
+    <value>Tilknytning til en familie med begge forældre</value>
+  </data>
+  <data name="Family.Help" xml:space="preserve">
+    <value>Vielsesdato, vielsessted og registrerede børn</value>
+  </data>
+  <data name="Sources.Help" xml:space="preserve">
+    <value>Citerede oplysninger i forhold til alle oplysninger ({0})</value>
+  </data>
+  <data name="Census.Help" xml:space="preserve">
+    <value>Fundne/mulige folketællinger. Eventuelle årstal mangler. {0}</value>
+  </data>
+  <data name="Media.Help" xml:space="preserve">
+    <value>Mindst ét billede eller dokument</value>
+  </data>
+  <data name="Probate.Help" xml:space="preserve">
+    <value>Skifte eller testamente</value>
+  </data>
+  <data name="Military.Help" xml:space="preserve">
+    <value>Militærtjeneste, lægdsrulle eller session</value>
+  </data>
+  <data name="Unnamed" xml:space="preserve">
+    <value>Ukendt navn</value>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="Undeclared" xml:space="preserve">
+    <value>ukendt</value>
+  </data>
+  <data name="ScoreLabel" xml:space="preserve">
+    <value>{0:N0} %</value>
+  </data>
+  <data name="CompleteLabel" xml:space="preserve">
+    <value>{0:N0} % fuldstændig</value>
+  </data>
+  <data name="NoScore" xml:space="preserve">
+    <value>Ingen kategorier i scoren</value>
+  </data>
+  <data name="EmptyMissing" xml:space="preserve">
+    <value>Ingen mangler i de valgte kategorier</value>
+  </data>
+  <data name="Skipped" xml:space="preserve">
+    <value>Uden score</value>
+  </data>
+  <data name="SearchPerson" xml:space="preserve">
+    <value>Søg efter navn eller xref</value>
+  </data>
+  <data name="Variant.CensusEvent" xml:space="preserve">
+    <value>EVEN + TYPE</value>
+  </data>
+  <data name="Variant.CensusResidence" xml:space="preserve">
+    <value>RESI + folketællingskilde</value>
+  </data>
+  <data name="Variant.TypedEvent" xml:space="preserve">
+    <value>EVEN + TYPE ({0})</value>
+  </data>
+  <data name="Variant.WithPage" xml:space="preserve">
+    <value>SOUR med PAGE</value>
+  </data>
+  <data name="Variant.WithoutPage" xml:space="preserve">
+    <value>SOUR uden PAGE</value>
+  </data>
+  <data name="Variant.WithSlash" xml:space="preserve">
+    <value>Efternavn i /…/</value>
+  </data>
+  <data name="Variant.WithoutSlash" xml:space="preserve">
+    <value>Navn uden /…/</value>
+  </data>
+  <data name="Variant.BothPieces" xml:space="preserve">
+    <value>Både GIVN og SURN</value>
+  </data>
+  <data name="Variant.GivenOnly" xml:space="preserve">
+    <value>Kun GIVN</value>
+  </data>
+  <data name="Variant.SurnameOnly" xml:space="preserve">
+    <value>Kun SURN</value>
+  </data>
+  <data name="Variant.NoPieces" xml:space="preserve">
+    <value>Uden GIVN eller SURN</value>
+  </data>
+  <data name="Variant.PlaceVariant" xml:space="preserve">
+    <value>Stednavn</value>
+  </data>
+  <data name="Variant.CENS" xml:space="preserve">
+    <value>CENS</value>
+  </data>
+  <data name="Variant.CHR" xml:space="preserve">
+    <value>CHR</value>
+  </data>
+  <data name="Variant.BAPM" xml:space="preserve">
+    <value>BAPM</value>
+  </data>
+  <data name="Variant.BURI" xml:space="preserve">
+    <value>BURI</value>
+  </data>
+  <data name="Variant.OCCU" xml:space="preserve">
+    <value>OCCU</value>
+  </data>
+  <data name="Variant.NOTE" xml:space="preserve">
+    <value>NOTE</value>
+  </data>
+  <data name="Variant.SNOTE" xml:space="preserve">
+    <value>SNOTE</value>
+  </data>
+  <data name="Variant.DEAT" xml:space="preserve">
+    <value>DEAT</value>
+  </data>
+  <data name="Variant.ABT" xml:space="preserve">
+    <value>ABT</value>
+  </data>
+  <data name="Variant.EST" xml:space="preserve">
+    <value>EST</value>
+  </data>
+  <data name="Variant.CAL" xml:space="preserve">
+    <value>CAL</value>
+  </data>
+  <data name="Variant.CA." xml:space="preserve">
+    <value>CA.</value>
+  </data>
+  <data name="Variant.CA" xml:space="preserve">
+    <value>CA</value>
+  </data>
+  <data name="Variant.CIRCA" xml:space="preserve">
+    <value>CIRCA</value>
+  </data>
+  <data name="Variant.?" xml:space="preserve">
+    <value>?</value>
+  </data>
+  <data name="Variant.SOUR" xml:space="preserve">
+    <value>SOUR</value>
+  </data>
+  <data name="Variant.CONF" xml:space="preserve">
+    <value>CONF</value>
+  </data>
+  <data name="Variant.MARR" xml:space="preserve">
+    <value>MARR</value>
+  </data>
+  <data name="Variant.BIRT" xml:space="preserve">
+    <value>BIRT</value>
+  </data>
+  <data name="Variant.PROB" xml:space="preserve">
+    <value>PROB</value>
+  </data>
+  <data name="Variant.WILL" xml:space="preserve">
+    <value>WILL</value>
+  </data>
+  <data name="Variant.IMMI" xml:space="preserve">
+    <value>IMMI</value>
+  </data>
+  <data name="Variant.EMIG" xml:space="preserve">
+    <value>EMIG</value>
+  </data>
+  <data name="Variant.RESI" xml:space="preserve">
+    <value>RESI</value>
+  </data>
+  <data name="Variant.BLES" xml:space="preserve">
+    <value>BLES</value>
+  </data>
+  <data name="Variant.CREM" xml:space="preserve">
+    <value>CREM</value>
+  </data>
+  <data name="Variant.ENGA" xml:space="preserve">
+    <value>ENGA</value>
+  </data>
+  <data name="Variant.DIV" xml:space="preserve">
+    <value>DIV</value>
+  </data>
+  <data name="Variant.ADOP" xml:space="preserve">
+    <value>ADOP</value>
+  </data>
+  <data name="Variant.EDUC" xml:space="preserve">
+    <value>EDUC</value>
+  </data>
+  <data name="Variant.GRAD" xml:space="preserve">
+    <value>GRAD</value>
+  </data>
+  <data name="Variant.NATU" xml:space="preserve">
+    <value>NATU</value>
+  </data>
+  <data name="Variant.RETI" xml:space="preserve">
+    <value>RETI</value>
+  </data>
+  <data name="Variant.ORDN" xml:space="preserve">
+    <value>ORDN</value>
+  </data>
+  <data name="Variant.FCOM" xml:space="preserve">
+    <value>FCOM</value>
+  </data>
+  <data name="SYN-001" xml:space="preserve">
+    <value>Linjen følger ikke formen niveau, eventuelt xref, tag og eventuel værdi.</value>
+  </data>
+  <data name="SYN-002.Level" xml:space="preserve">
+    <value>Niveauet {0} er ugyldigt.</value>
+  </data>
+  <data name="SYN-002.Jump" xml:space="preserve">
+    <value>Niveauet springer fra {0} til {1}. Det må højst stige ét trin.</value>
+  </data>
+  <data name="SYN-003.Xref" xml:space="preserve">
+    <value>Krydshenvisnings-id'et {0} er ugyldigt her.</value>
+  </data>
+  <data name="SYN-003.Duplicate" xml:space="preserve">
+    <value>Krydshenvisnings-id'et {0} findes allerede.</value>
+  </data>
+  <data name="SYN-003.Missing" xml:space="preserve">
+    <value>Posten {0} mangler et krydshenvisnings-id.</value>
+  </data>
+  <data name="SYN-003.Length" xml:space="preserve">
+    <value>Linjen har {0} tegn. Grænsen er 255.</value>
+  </data>
+  <data name="SYN-004.Head" xml:space="preserve">
+    <value>Filen skal begynde med 0 HEAD.</value>
+  </data>
+  <data name="SYN-004.Trailer" xml:space="preserve">
+    <value>Filen skal slutte med 0 TRLR.</value>
+  </data>
+  <data name="SYN-004.Repeated" xml:space="preserve">
+    <value>Filen har mere end én {0}-post.</value>
+  </data>
+  <data name="SYN-005.Missing" xml:space="preserve">
+    <value>{0} mangler det obligatoriske felt {1}.</value>
+  </data>
+  <data name="SYN-005.Version" xml:space="preserve">
+    <value>Filen angiver GEDCOM {0}, mens kontrollen er indstillet til {1}.</value>
+  </data>
+  <data name="SYN-006.Context" xml:space="preserve">
+    <value>{0} kan ikke stå under {1} i GEDCOM {2}.</value>
+  </data>
+  <data name="SYN-006.Extension" xml:space="preserve">
+    <value>{0} er en brugerdefineret udvidelse.</value>
+  </data>
+  <data name="SYN-007" xml:space="preserve">
+    <value>{0} skal stå direkte under den tekst, som linjen fortsætter.</value>
+  </data>
+  <data name="SYN-008" xml:space="preserve">
+    <value>Datoen »{0}« følger ikke GEDCOM-formatet.</value>
+  </data>
+  <data name="SYN-009" xml:space="preserve">
+    <value>»{1}« er ikke en gyldig værdi for {0}.</value>
+  </data>
+  <data name="SYN-010.Legacy" xml:space="preserve">
+    <value>Filen er læst som {0}. UTF-8 giver bedre kompatibilitet.</value>
+  </data>
+  <data name="SYN-010.Mismatch" xml:space="preserve">
+    <value>Filen forventer {0}, men er læst som {1} eller har en tegnsætsdeklaration, som versionen ikke bruger.</value>
+  </data>
+  <data name="SYN-011.Expected" xml:space="preserve">
+    <value>{0} skal pege på en {1}-post med en gyldig krydshenvisning.</value>
+  </data>
+  <data name="SYN-011.Forbidden" xml:space="preserve">
+    <value>{0} tillader ikke pointerværdien {1}.</value>
+  </data>
+  <data name="SEM-001.Missing" xml:space="preserve">
+    <value>{0} peger på {1}, som ikke findes.</value>
+  </data>
+  <data name="SEM-001.Type" xml:space="preserve">
+    <value>{0} peger på {1} af typen {2}. Her kræves typen {3}.</value>
+  </data>
+  <data name="SEM-002.Person" xml:space="preserve">
+    <value>{0} peger via {1} på {2}, som mangler et modsvarende {3}-link.</value>
+  </data>
+  <data name="SEM-002.Family" xml:space="preserve">
+    <value>{0} peger via {1} på {2}, som mangler et modsvarende {3}-link.</value>
+  </data>
+  <data name="SEM-003" xml:space="preserve">
+    <value>{0} optræder som sin egen forfader.</value>
+  </data>
+  <data name="SEM-004" xml:space="preserve">
+    <value>Døden er registreret før fødslen for {0}.</value>
+  </data>
+  <data name="SEM-005" xml:space="preserve">
+    <value>{0} var ca. {2} år ved {1}s fødsel. Den forventede alder er {3}–{4} år.</value>
+  </data>
+  <data name="SEM-006.Mother" xml:space="preserve">
+    <value>{0} er født efter moderens død ({1}).</value>
+  </data>
+  <data name="SEM-006.Father" xml:space="preserve">
+    <value>{0} er født mere end ni måneder efter faderens død ({1}).</value>
+  </data>
+  <data name="SEM-007" xml:space="preserve">
+    <value>Vielsen ligger uden for {0}s registrerede levetid.</value>
+  </data>
+  <data name="SEM-008" xml:space="preserve">
+    <value>{0} er ikke knyttet til en familie som barn eller partner.</value>
+  </data>
+  <data name="SEM-009" xml:space="preserve">
+    <value>Familien {0} har færre end to registrerede medlemmer.</value>
+  </data>
+  <data name="SEM-010" xml:space="preserve">
+    <value>{0} står både som HUSB og WIFE i {1}.</value>
+  </data>
+  <data name="SEM-011" xml:space="preserve">
+    <value>{0} peger på {1}, der har køn {2}. Tjek, om det er tilsigtet.</value>
+  </data>
+  <data name="SEM-012" xml:space="preserve">
+    <value>{0} ({1}) ligner {2} ({3}).</value>
+  </data>
+  <data name="SEM-013" xml:space="preserve">
+    <value>Kildeposten {0} bliver ikke citeret.</value>
+  </data>
+  <data name="SEM-014" xml:space="preserve">
+    <value>{0} har flere barndomsfamilier, og forholdet til {1} mangler PEDI.</value>
+  </data>
+  <data name="SEM-015" xml:space="preserve">
+    <value>{0} ville være omkring {1} år og har ingen registreret dødsdato.</value>
+  </data>
+  <data name="RÅD-001" xml:space="preserve">
+    <value>Folketællinger gemmes på flere måder.</value>
+  </data>
+  <data name="RÅD-002" xml:space="preserve">
+    <value>Dåb registreres både som CHR og BAPM.</value>
+  </data>
+  <data name="RÅD-003" xml:space="preserve">
+    <value>Begravelser registreres uensartet.</value>
+  </data>
+  <data name="RÅD-004" xml:space="preserve">
+    <value>Stedet »{0}« har flere stavemåder eller stedshierarkier.</value>
+  </data>
+  <data name="RÅD-005" xml:space="preserve">
+    <value>Usikre datoer markeres på flere måder.</value>
+  </data>
+  <data name="RÅD-006" xml:space="preserve">
+    <value>Kildeoplysninger står både i noter og i kildehenvisninger.</value>
+  </data>
+  <data name="RÅD-007" xml:space="preserve">
+    <value>EVEN bruges til en hændelse med standardtagget {0}.</value>
+  </data>
+  <data name="RÅD-008" xml:space="preserve">
+    <value>Erhverv står både i noter og i erhvervsfelter.</value>
+  </data>
+  <data name="RÅD-009.Slash" xml:space="preserve">
+    <value>Efternavne markeres uensartet med skråstreger.</value>
+  </data>
+  <data name="RÅD-009.Pieces" xml:space="preserve">
+    <value>GIVN og SURN bruges uensartet.</value>
+  </data>
+  <data name="RÅD-010" xml:space="preserve">
+    <value>Nogle kildehenvisninger mangler dokumentets placering (PAGE).</value>
+  </data>
+  <data name="SYN-001.Guidance" xml:space="preserve">
+    <value>Kontrollér den viste oplysning i slægtsprogrammet og eksportér en ny fil. En GEDCOM-linje skal begynde med niveau og tag.</value>
+  </data>
+  <data name="SYN-002.Guidance" xml:space="preserve">
+    <value>Kontrollér at feltet hører under den rigtige oplysning. Niveauet skal være et heltal uden fortegn eller indledende nul.</value>
+  </data>
+  <data name="SYN-003.Guidance" xml:space="preserve">
+    <value>Find den viste post i slægtsprogrammet. Brug et entydigt id omsluttet af @, og del lang tekst med fortsættelseslinjer i GEDCOM 5.x.</value>
+  </data>
+  <data name="SYN-004.Guidance" xml:space="preserve">
+    <value>Eksportér hele filen igen fra slægtsprogrammet. Kontrollér at eksporten begynder med HEAD og ender med TRLR.</value>
+  </data>
+  <data name="SYN-005.Guidance" xml:space="preserve">
+    <value>Vælg den version, som eksporten er oprettet i, eller eksportér igen med de obligatoriske oplysninger i filhovedet.</value>
+  </data>
+  <data name="SYN-006.Guidance" xml:space="preserve">
+    <value>Se om feltet kan flyttes til en passende oplysning, eller om slægtsprogrammet bruger et særskilt eksportformat.</value>
+  </data>
+  <data name="SYN-007.Guidance" xml:space="preserve">
+    <value>Kontrollér den flerdelte tekst. Fortsættelseslinjer skal stå samlet ét niveau under den oprindelige tekst.</value>
+  </data>
+  <data name="SYN-008.Guidance" xml:space="preserve">
+    <value>Vælg en GEDCOM-dato i slægtsprogrammet, fx 14 MAR 1887, ABT 1887 eller BET 1880 AND 1890.</value>
+  </data>
+  <data name="SYN-009.Guidance" xml:space="preserve">
+    <value>Vælg en af de tilladte værdier for feltet i slægtsprogrammet.</value>
+  </data>
+  <data name="SYN-010.Guidance" xml:space="preserve">
+    <value>Eksportér igen med UTF-8 valgt, og kontrollér æ, ø, å samt andre specialtegn.</value>
+  </data>
+  <data name="SYN-011.Guidance" xml:space="preserve">
+    <value>Kontrollér om feltet skal indeholde tekst eller linke til en anden post. Et link skal bruge det rigtige krydshenvisnings-id.</value>
+  </data>
+  <data name="SEM-001.Guidance" xml:space="preserve">
+    <value>Åbn posten, og tilknyt en eksisterende post af den rigtige type i slægtsprogrammet.</value>
+  </data>
+  <data name="SEM-002.Guidance" xml:space="preserve">
+    <value>Sammenlign personens og familiens relationer. Genopret familieforbindelsen i slægtsprogrammet, så begge peger på hinanden.</value>
+  </data>
+  <data name="SEM-003.Guidance" xml:space="preserve">
+    <value>Følg forældreleddene fra den viste familie, og ret det led, der fører tilbage til samme person.</value>
+  </data>
+  <data name="SEM-004.Guidance" xml:space="preserve">
+    <value>Sammenlign fødsels- og dødsdato med kilderne, og ret det felt der er registreret forkert.</value>
+  </data>
+  <data name="SEM-005.Guidance" xml:space="preserve">
+    <value>Sammenlign fødselsdatoerne med kilderne og tjek, om familien er biologisk eller har en anden tilknytning.</value>
+  </data>
+  <data name="SEM-006.Guidance" xml:space="preserve">
+    <value>Kontrollér dødsdato, fødselsdato og barnets tilknytning til forælderen i kilderne.</value>
+  </data>
+  <data name="SEM-007.Guidance" xml:space="preserve">
+    <value>Sammenlign vielsesdatoen med partnerens fødsels- og dødsdato.</value>
+  </data>
+  <data name="SEM-008.Guidance" xml:space="preserve">
+    <value>Find personen i slægtsprogrammet, og tilføj de dokumenterede familierelationer.</value>
+  </data>
+  <data name="SEM-009.Guidance" xml:space="preserve">
+    <value>Kontrollér om familien er oprettet med alle kendte medlemmer.</value>
+  </data>
+  <data name="SEM-010.Guidance" xml:space="preserve">
+    <value>Kontrollér, hvilken rolle personen har i familien, og fjern eller ret den dublerede relation.</value>
+  </data>
+  <data name="SEM-011.Guidance" xml:space="preserve">
+    <value>Kontrollér, at rollerne i familien svarer til det, du ønsker at eksportere.</value>
+  </data>
+  <data name="SEM-012.Guidance" xml:space="preserve">
+    <value>Sammenlign fødested, familie og kilder, inden du eventuelt slår personerne sammen.</value>
+  </data>
+  <data name="SEM-013.Guidance" xml:space="preserve">
+    <value>Citér kilden fra den oplysning, som den dokumenterer, hvis den fortsat er relevant.</value>
+  </data>
+  <data name="SEM-014.Guidance" xml:space="preserve">
+    <value>Angiv typen af tilknytning til hver familie, fx fødsel, adoption eller pleje.</value>
+  </data>
+  <data name="SEM-015.Guidance" xml:space="preserve">
+    <value>Undersøg dødsfaldet i kilderne, og registrér en dokumenteret dødsdato, hvis du finder den.</value>
+  </data>
+  <data name="RÅD-001.Guidance" xml:space="preserve">
+    <value>Når kilden er en folketælling, bør tilsvarende oplysninger kunne findes med samme tag. Almindelig bopæl kan stadig registreres separat.</value>
+  </data>
+  <data name="RÅD-002.Guidance" xml:space="preserve">
+    <value>Sammenlign kirkebogens handlinger, og brug samme felt for samme type dåb.</value>
+  </data>
+  <data name="RÅD-003.Guidance" xml:space="preserve">
+    <value>Sammenlign dato og sted i de viste tekster med de særskilte begravelsesoplysninger.</value>
+  </data>
+  <data name="RÅD-004.Guidance" xml:space="preserve">
+    <value>Tjek, at der er tale om samme sted, og brug derefter ens stavning og samme rækkefølge af stedled.</value>
+  </data>
+  <data name="RÅD-005.Guidance" xml:space="preserve">
+    <value>Brug GEDCOMs præfikser, og bevar forskellen på overslag, beregning og et afgrænset interval.</value>
+  </data>
+  <data name="RÅD-006.Guidance" xml:space="preserve">
+    <value>Saml beskrivelsen af kilden i én kildepost og citér den dér, hvor oplysningen bruges.</value>
+  </data>
+  <data name="RÅD-007.Guidance" xml:space="preserve">
+    <value>Tjek betydningen af TYPE. Brug det tilsvarende standardtag, hvis det beskriver den samme begivenhed.</value>
+  </data>
+  <data name="RÅD-008.Guidance" xml:space="preserve">
+    <value>Læg sammenlignelige erhvervsoplysninger i samme felt, så de kan søges frem samlet.</value>
+  </data>
+  <data name="RÅD-009.Guidance" xml:space="preserve">
+    <value>Vælg en ensartet måde at angive efternavn og navnebestanddele på.</value>
+  </data>
+  <data name="RÅD-010.Guidance" xml:space="preserve">
+    <value>Angiv fx side, opslag eller løbenummer, så andre kan finde den citerede oplysning igen.</value>
+  </data>
+  <data name="FileMenu" xml:space="preserve">
+    <value>Fil</value>
+  </data>
+  <data name="MenuOpenGedcom" xml:space="preserve">
+    <value>Åben GedCom…</value>
+  </data>
+  <data name="HelpMenu" xml:space="preserve">
+    <value>Hjælp</value>
+  </data>
+  <data name="HelpIntro" xml:space="preserve">
+    <value>Introduktion</value>
+  </data>
+  <data name="IntroTitle" xml:space="preserve">
+    <value>Kom i gang med GedCom Validator</value>
+  </data>
+  <data name="IntroGedcomTitle" xml:space="preserve">
+    <value>Hvad er en GEDCOM-fil?</value>
+  </data>
+  <data name="IntroGedcomBody" xml:space="preserve">
+    <value>GEDCOM er et filformat til at udveksle slægtstræer. En GEDCOM-fil indeholder fx personer, familieforhold, datoer og kildehenvisninger. Filnavnet ender typisk på .ged.</value>
+  </data>
+  <data name="IntroOpenTitle" xml:space="preserve">
+    <value>Åbn dit slægtstræ</value>
+  </data>
+  <data name="IntroOpenBody" xml:space="preserve">
+    <value>Eksportér slægtstræet som GEDCOM fra dit slægtsprogram. Vælg derefter Fil → Åben GedCom… og find den eksporterede fil. Kontrollen starter, så snart du har valgt filen. Appen analyserer filen lokalt og åbner den skrivebeskyttet.</value>
+  </data>
+  <data name="IntroValidationBody" xml:space="preserve">
+    <value>Se fejl i filens opbygning eller uoverensstemmelser i slægtstræet. Vælg et fund for at se forklaringen, linjerne omkring problemet og et forslag til, hvad du kan rette.</value>
+  </data>
+  <data name="IntroAdvisorBody" xml:space="preserve">
+    <value>Se, om samme slags oplysninger er registreret på flere måder, fx folketællinger som både bopæl og folketælling. Du kan sammenligne varianterne og gemme en huskeliste.</value>
+  </data>
+  <data name="IntroCompletenessBody" xml:space="preserve">
+    <value>Se, hvilke oplysninger der er registreret for hver person, fx fødselssted og kilder. Vælg kategorierne i sidebjælken for at bestemme, hvad scoren skal omfatte.</value>
+  </data>
+  <data name="IntroCorrectTitle" xml:space="preserve">
+    <value>Ret i dit slægtsprogram</value>
+  </data>
+  <data name="IntroCorrectBody" xml:space="preserve">
+    <value>Brug navnet eller postens id, fx @I23@, til at finde personen i dit slægtsprogram. Ret oplysningen dér, og eksportér en ny GEDCOM-fil. Brug Valider igen, hvis du har gemt den nye eksport samme sted. Brug Åbn… til en fil med et andet navn eller på en anden placering.</value>
+  </data>
+</root>

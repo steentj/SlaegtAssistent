@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:GedcomChecker.App.ViewModels" xmlns:core="using:GedcomChecker.Core"
+        x:Class="GedcomChecker.App.Views.SourceWindow" x:DataType="vm:SourceViewModel"
+        Title="{Binding Title}" Width="760" Height="540" MinWidth="420" MinHeight="320"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="14" RowSpacing="10">
+    <TextBlock Text="{Binding Range}" Classes="heading"/>
+    <ListBox Grid.Row="1" Classes="rows" ItemsSource="{Binding Lines}" AutomationProperties.Name="{Binding Texts[FileContext]}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="core:ContextLine">
+          <Border Classes="context" Classes.selected="{Binding IsSelected}">
+            <Grid ColumnDefinitions="62,*" ColumnSpacing="8">
+              <TextBlock Classes="mono" Text="{Binding Number}"/>
+              <SelectableTextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" FontFamily="Menlo,Consolas,Monospace"/>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="7">
+      <Button Content="{Binding Texts[Previous]}" Command="{Binding PreviousCommand}"/>
+      <Button Grid.Column="1" Content="{Binding Texts[Next]}" Command="{Binding NextCommand}"/>
+      <Button Grid.Column="3" Content="{Binding Texts[Close]}" Classes="primary" IsCancel="True" Click="CloseClicked"/>
+    </Grid>
+  </Grid>
+</Window>

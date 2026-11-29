@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="using:GedcomChecker.Core" x:Class="GedcomChecker.App.Views.IntroductionWindow"
+        x:DataType="core:Texts" Title="{Binding [IntroTitle]}" Width="620" Height="545" MinWidth="420" MinHeight="340"
+        Icon="/Assets/GedcomValidator.ico" WindowStartupLocation="CenterOwner">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Escape" Command="{Binding #CloseButton.Command}"/>
+  </Window.KeyBindings>
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14" Margin="22">
+    <TextBlock Classes="heading" FontSize="23" Text="{Binding [IntroTitle]}"/>
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="15" Margin="0,0,12,0">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="heading" Text="{Binding [IntroGedcomTitle]}"/>
+          <TextBlock Text="{Binding [IntroGedcomBody]}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock Classes="heading" Text="{Binding [IntroOpenTitle]}"/>
+          <TextBlock Text="{Binding [IntroOpenBody]}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock Classes="heading" Text="{Binding [Validation]}"/>
+          <TextBlock Text="{Binding [IntroValidationBody]}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock Classes="heading" Text="{Binding [Advisor]}"/>
+          <TextBlock Text="{Binding [IntroAdvisorBody]}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock Classes="heading" Text="{Binding [Completeness]}"/>
+          <TextBlock Text="{Binding [IntroCompletenessBody]}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock Classes="heading" Text="{Binding [IntroCorrectTitle]}"/>
+          <TextBlock Text="{Binding [IntroCorrectBody]}" TextWrapping="Wrap"/>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <Button Grid.Row="2" x:Name="CloseButton" Classes="primary" HorizontalAlignment="Right" Content="{Binding [Close]}"/>
+  </Grid>
+</Window>
