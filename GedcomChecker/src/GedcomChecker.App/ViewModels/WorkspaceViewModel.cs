@@ -18,6 +18,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     private IReadOnlyList<ScoreRow> scoreRows = [];
     private Analysis? analysis;
     private string? path;
+    private GedcomVersion? versionOverride;
     private string? statusKey;
     private object[] statusArguments = [];
     private CancellationTokenSource? currentAnalysis;
@@ -53,7 +54,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     [ObservableProperty] private AffectedRow? selectedRecord;
     [ObservableProperty] private IReadOnlyList<AffectedRow> affectedRecords = [];
 
-    public IReadOnlyList<string> Versions { get; } = ["5.5.1", "5.5", "7.0"];
+    public IReadOnlyList<string> Versions { get; } = Enum.GetValues<GedcomVersion>().Select(GedcomVersions.Name).ToArray();
     public IReadOnlyList<ScoreToggle> ScoreToggles { get; }
     public IReadOnlyList<FilterRow> StrictnessOptions { get; } = CreateOptions(3);
     public IReadOnlyList<FilterRow> FindingFilters { get; } = CreateOptions(FindingLabels.Length);
@@ -85,15 +86,18 @@ public sealed partial class WorkspaceViewModel : ObservableObject
             if (analysis is null || path is null)
                 return Texts["StatusEmpty"];
             var sourceVersion = analysis.Document.DeclaredVersion;
-            var profile = Versions[(int)analysis.Version];
-            return Texts.Get(sourceVersion == profile ? "StatusFile" : "StatusFileProfile", Path.GetFileName(path),
-                analysis.Document.Lines.Count, analysis.Document.Encoding, sourceVersion ?? Texts["Undeclared"], profile);
+            var profile = GedcomVersions.Name(analysis.Version);
+            var sameProfile = GedcomVersions.FromDeclaration(sourceVersion) == analysis.Version;
+            return Texts.Get(sameProfile ? "StatusFile" : "StatusFileProfile", Path.GetFileName(path),
+                analysis.Document.Lines.Count, analysis.Document.Encoding,
+                string.IsNullOrWhiteSpace(sourceVersion) ? Texts["Undeclared"] : sourceVersion, profile);
         }
     }
 
     public string StatusNote => statusKey is not null ? Texts.Get(statusKey, statusArguments) : "";
     public bool HasAnalysis => analysis is not null;
     public bool CanWork => !Busy;
+    public bool CanSelectVersion => HasAnalysis && CanWork;
     public bool English => Texts.Culture.Name == "en";
     public bool Danish => !English;
     public bool ShowValidation => ActiveTab == 0;
@@ -127,7 +131,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(CanExport))]
-    private Task RecheckAsync() => path is null ? Task.CompletedTask : LoadAsync(path);
+    private Task RecheckAsync() => path is null ? Task.CompletedTask : LoadAsync(path, versionOverride);
 
     [RelayCommand] private void SwitchDanish() => SetLanguage(false);
     [RelayCommand] private void SwitchEnglish() => SetLanguage(true);
@@ -176,7 +180,9 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         SetStatus("Copied");
     }
 
-    public async Task LoadAsync(string filePath)
+    public Task LoadAsync(string filePath) => LoadAsync(filePath, null);
+
+    private async Task LoadAsync(string filePath, GedcomVersion? requestedVersion)
     {
         var previous = currentAnalysis;
         previous?.Cancel();
@@ -186,11 +192,13 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         SetStatus("Busy", Path.GetFileName(filePath));
         try
         {
-            var result = await validator.AnalyzeAsync(filePath, (GedcomVersion)Math.Max(0, VersionIndex), cancellation.Token);
+            var result = await validator.AnalyzeAsync(filePath, requestedVersion, cancellation.Token);
             if (currentAnalysis != cancellation)
                 return;
             analysis = result;
             path = filePath;
+            versionOverride = requestedVersion;
+            VersionIndex = (int)result.Version;
             choices.Clear();
             SetStatus(null);
             Refresh();
@@ -201,7 +209,11 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             if (currentAnalysis == cancellation)
+            {
+                if (analysis is not null)
+                    VersionIndex = (int)analysis.Version;
                 SetStatus("ReadFailed");
+            }
         }
         finally
         {
@@ -381,13 +393,14 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     partial void OnBusyChanged(bool value)
     {
         OnPropertyChanged(nameof(CanWork));
+        OnPropertyChanged(nameof(CanSelectVersion));
         NotifyCommands();
     }
     partial void OnActiveTabChanged(int value) => NotifyOptions(nameof(ShowValidation), nameof(ShowAdvice), nameof(ShowCompleteness));
     partial void OnVersionIndexChanged(int value)
     {
-        if (value >= 0 && path is not null && CanWork)
-            _ = LoadAsync(path);
+        if (value >= 0 && value < Versions.Count && path is not null && CanSelectVersion)
+            _ = LoadAsync(path, (GedcomVersion)value);
     }
 
     partial void OnFindingFilterChanged(int value) => FilterFindings();

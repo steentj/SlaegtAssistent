@@ -139,6 +139,64 @@ public sealed class WindowTests
         return true;
     }, CancellationToken.None);
 
+    [Fact]
+    public Task VersionsvælgerenFølgerFilenOgBevarerManueltValgVedGenvalidering() =>
+        Session.Value.Dispatch(async () =>
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".ged");
+            var workspace = new WorkspaceViewModel(new TestFiles { InputPath = path });
+            var window = new MainWindow { DataContext = workspace };
+            window.Show();
+            try
+            {
+                var picker = window.GetVisualDescendants().OfType<ValidationView>().Single()
+                    .FindControl<ComboBox>("VersionPicker")!;
+                picker.IsEnabled.Should().BeFalse();
+
+                await File.WriteAllTextAsync(path, "0 HEAD\n1 GEDC\n2 VERS 7.0.18\n0 TRLR\n");
+                await workspace.OpenCommand.ExecuteAsync(null);
+                picker.SelectedItem.Should().Be("7.0");
+                workspace.Status.Should().Contain("GEDCOM 7.0.18").And.NotContain("kontrolleret som");
+                picker.IsEnabled.Should().BeTrue();
+
+                await File.WriteAllTextAsync(path, "0 HEAD\n1 GEDC\n2 VERS 5.5.1\n0 TRLR\n");
+                await workspace.RecheckCommand.ExecuteAsync(null);
+                picker.SelectedItem.Should().Be("5.5.1");
+
+                var finished = new TaskCompletionSource();
+                void SignalCompletion(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+                {
+                    if (e.PropertyName == nameof(WorkspaceViewModel.Busy) && !workspace.Busy)
+                        finished.TrySetResult();
+                }
+
+                workspace.PropertyChanged += SignalCompletion;
+                try
+                {
+                    picker.SelectedItem = "5.5";
+                    await finished.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                }
+                finally
+                {
+                    workspace.PropertyChanged -= SignalCompletion;
+                }
+
+                await workspace.RecheckCommand.ExecuteAsync(null);
+                picker.SelectedItem.Should().Be("5.5");
+                workspace.Status.Should().Contain("kontrolleret som 5.5");
+
+                await workspace.OpenCommand.ExecuteAsync(null);
+                picker.SelectedItem.Should().Be("5.5.1");
+                workspace.Status.Should().NotContain("kontrolleret som");
+            }
+            finally
+            {
+                window.Close();
+                File.Delete(path);
+            }
+            return true;
+        }, CancellationToken.None);
+
     private static void Click(Window window, Control control)
     {
         var point = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
@@ -157,12 +215,13 @@ public sealed class WindowTests
 
     private sealed class TestFiles : IWorkspaceFiles
     {
+        public string InputPath { get; init; } = Path.Combine(AppContext.BaseDirectory, "testdata", "fejl.ged");
         public int? PreviewLine { get; private set; }
         public string Clipboard { get; private set; } = "";
         public string ExportPath { get; } = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
 
         public Task<string?> OpenAsync(Texts texts) =>
-            Task.FromResult<string?>(Path.Combine(AppContext.BaseDirectory, "testdata", "fejl.ged"));
+            Task.FromResult<string?>(InputPath);
 
         public Task<string?> SaveAsync(Texts texts, string title, string suggestedName, ExportFormat format) =>
             Task.FromResult<string?>(format == ExportFormat.Json ? ExportPath : null);

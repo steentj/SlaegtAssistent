@@ -11,3 +11,7 @@ SlægtsAssistents import bygger en domænemodel efter forbehandling. Validatoren
 ## Menulinje på macOS
 
 Brug Avalonia-appens navn og pakkens navn til visningen i menulinjen. Kobl Fil-menuen til den eksisterende åbningskommando. Åbn introduktionen som et separat hjælpevindue fra Hjælp, og hent menu og tekst fra de danske og engelske ressourcer.
+
+## Automatisk versionsvalg
+
+Find filhovedets version i den afkodede tekst, før de versionsafhængige regler køres. Brug analysens profil til at opdatere versionsvælgeren. Ved genvalidering læses deklarationen igen, medmindre brugeren har valgt en manuel profil for filen.

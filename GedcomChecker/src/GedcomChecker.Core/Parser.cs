@@ -8,12 +8,14 @@ internal static partial class Parser
 {
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
-    internal static Dataset Parse(byte[] bytes, GedcomVersion version, CancellationToken cancellationToken)
+    internal static Dataset Parse(byte[] bytes, GedcomVersion? requestedVersion, CancellationToken cancellationToken)
     {
         var (text, encoding) = Decode(bytes);
         var lines = text.Split(["\r\n", "\n\r", "\r", "\n"], StringSplitOptions.None);
         if (lines[^1].Length == 0)
             Array.Resize(ref lines, lines.Length - 1);
+        var version = requestedVersion ?? GedcomVersions.FromDeclaration(ReadHeaderVersion(lines, cancellationToken))
+            ?? GedcomVersion.V551;
         var result = new Dataset(new GedcomDocument(lines, encoding), version);
         var parents = new List<Node>();
         var previousLevel = -1;
@@ -90,6 +92,38 @@ internal static partial class Parser
             previous = node;
         }
         return result;
+    }
+
+    private static string? ReadHeaderVersion(string[] lines, CancellationToken cancellationToken)
+    {
+        var head = Array.IndexOf(lines, "0 HEAD");
+        if (head < 0)
+            return null;
+
+        var inGedc = false;
+        for (var i = head + 1; i < lines.Length; i++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var match = LinePattern().Match(lines[i]);
+            if (!match.Success || !int.TryParse(match.Groups["level"].ValueSpan, NumberStyles.None,
+                    CultureInfo.InvariantCulture, out var level))
+                continue;
+
+            var tag = match.Groups["tag"].ValueSpan;
+            if (level == 0)
+                break;
+            if (level == 1)
+            {
+                if (inGedc)
+                    break;
+                inGedc = tag.SequenceEqual("GEDC");
+            }
+            else if (level == 2 && inGedc && tag.SequenceEqual("VERS"))
+            {
+                return match.Groups["value"].Value;
+            }
+        }
+        return null;
     }
 
     internal static bool IsPointer(string value) =>

@@ -13,7 +13,7 @@ public static class ReportWriter
             {
                 FileName = fileName,
                 analysis.Document.Encoding,
-                GedcomVersion = SyntaxRules.VersionName(analysis.Version),
+                GedcomVersion = GedcomVersions.Name(analysis.Version),
                 Findings = analysis.Findings.Select(finding => new
                 {
                     finding.RuleId,

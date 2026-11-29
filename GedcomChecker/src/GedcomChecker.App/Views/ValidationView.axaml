@@ -23,8 +23,8 @@
           </StackPanel>
           <StackPanel Spacing="3">
             <TextBlock Classes="section" Text="{Binding Texts[GedcomVersion]}"/>
-            <ComboBox ItemsSource="{Binding Versions}" SelectedIndex="{Binding VersionIndex}" HorizontalAlignment="Stretch"
-                      AutomationProperties.Name="{Binding Texts[GedcomVersion]}" IsEnabled="{Binding CanWork}"/>
+            <ComboBox x:Name="VersionPicker" ItemsSource="{Binding Versions}" SelectedIndex="{Binding VersionIndex}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="{Binding Texts[GedcomVersion]}" IsEnabled="{Binding CanSelectVersion}"/>
           </StackPanel>
         </StackPanel>
       </ScrollViewer>

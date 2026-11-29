@@ -11,7 +11,7 @@ dotnet restore
 dotnet run --project src/GedcomChecker.App
 ```
 
-Vælg **Åbn…**, og vælg en GEDCOM-fil. På macOS kan du også bruge **Fil → Åben GedCom…** eller **Cmd+O**. **Hjælp → Introduktion** forklarer GEDCOM og guider dig gennem de tre faner. Appen starter på dansk og bruger 5.5.1 som kontrolprofil. Andre profiler vælges under **GEDCOM-version**. **DA/EN** skifter sproget i det åbne vindue.
+Vælg **Åbn…**, og vælg en GEDCOM-fil. På macOS kan du også bruge **Fil → Åben GedCom…** eller **Cmd+O**. **Hjælp → Introduktion** forklarer GEDCOM og guider dig gennem de tre faner. Appen starter på dansk og vælger kontrolprofilen fra filhovedets `HEAD → GEDC → VERS`. 7.0-versioner med et rettelsesnummer bruger 7.0-profilen. Hvis deklarationen mangler eller er ukendt, bruger appen 5.5.1. Du kan vælge en anden profil for den åbne fil under **GEDCOM-version**. **DA/EN** skifter sproget i det åbne vindue.
 
 - **Validering** viser syntaks og semantik, linjekontekst, post-id og rettevejledning. **Vis i filen** viser de rå linjer i en skrivebeskyttet visning.
 - **Rådgiver** viser fund efter emne og strenghed. Anbefalingen følger den mest brugte variant, og du kan vælge en anden. Ved et generisk hændelsestag uden en registreret standardvariant foreslår rådgiveren det tilsvarende standardtag. **Gem som huskeliste…** gemmer de viste observationer med de valgte anbefalinger.

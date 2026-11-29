@@ -14,3 +14,7 @@
 - Appmenuen hedder **GedCom Validator**.
 - **Fil → Åben GedCom…** åbner den samme filvælger som værktøjslinjen.
 - **Hjælp → Introduktion** forklarer GEDCOM, åbning af en eksportfil, de tre faner og hvordan man retter fund.
+
+## Automatisk versionsvalg
+
+Ved åbning vælger appen kontrolprofilen ud fra `HEAD → GEDC → VERS`. Deklarationer i 7.0-serien bruger 7.0-profilen. Hvis deklarationen mangler eller er ukendt, bruger appen 5.5.1 og viser det i statuslinjen. Brugeren kan vælge en anden profil for den åbne fil.

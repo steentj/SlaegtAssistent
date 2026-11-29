@@ -43,7 +43,7 @@ internal static class SyntaxRules
             if (entry is null)
             {
                 data.Add("SYN-006", Severity.Error, node, ".Context", node.Tag,
-                    parent?.Tag ?? "0", VersionName(data.Version));
+                    parent?.Tag ?? "0", GedcomVersions.Name(data.Version));
                 continue;
             }
 
@@ -74,11 +74,6 @@ internal static class SyntaxRules
         }
         return pointers;
     }
-
-    internal static string VersionName(GedcomVersion version) => version switch
-    {
-        GedcomVersion.V55 => "5.5", GedcomVersion.V70 => "7.0", _ => "5.5.1"
-    };
 
     private static void CheckBoundary(Dataset data, Node? head, Node? trailer)
     {
@@ -115,10 +110,8 @@ internal static class SyntaxRules
         if (data.Version != GedcomVersion.V70)
             Require(data, gedc, "FORM");
         if (gedc.Child("VERS") is { } version && !string.IsNullOrWhiteSpace(version.Value) &&
-            version.Value != VersionName(data.Version) &&
-            !(data.Version == GedcomVersion.V70 && version.Value.StartsWith("7.0.", StringComparison.Ordinal) &&
-              version.Value[4..].Length > 0 && version.Value[4..].All(char.IsAsciiDigit)))
-            data.Add("SYN-005", Severity.Error, version, ".Version", version.Value, VersionName(data.Version));
+            GedcomVersions.FromDeclaration(version.Value) != data.Version)
+            data.Add("SYN-005", Severity.Error, version, ".Version", version.Value, GedcomVersions.Name(data.Version));
     }
 
     private static void Require(Dataset data, Node parent, string tag)

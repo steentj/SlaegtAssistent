@@ -110,6 +110,38 @@ public sealed class ValidatorTests(ITestOutputHelper output)
     }
 
     [Theory]
+    [InlineData("5.5", GedcomVersion.V55)]
+    [InlineData("5.5.1", GedcomVersion.V551)]
+    [InlineData("7.0", GedcomVersion.V70)]
+    [InlineData("7.0.18", GedcomVersion.V70)]
+    [InlineData("6.0", GedcomVersion.V551)]
+    [InlineData(null, GedcomVersion.V551)]
+    public void AutomatiskProfilBrugerVersionsfeltetUnderGedc(string? version, GedcomVersion expected)
+    {
+        var versionLine = version is null ? "" : $"2 VERS {version}\n";
+        var longNote = new string('x', 260);
+        var text = $"0 HEAD\n1 SOUR TEST\n2 VERS 5.5.1\n1 GEDC\n{versionLine}0 @I1@ INDI\n1 NOTE {longNote}\n0 TRLR\n";
+        var result = Validator.Analyze(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(text)).ToArray());
+
+        result.Version.Should().Be(expected);
+        result.Document.DeclaredVersion.Should().Be(version);
+        result.Findings.Any(finding => finding.MessageKey == "SYN-003.Length").Should().Be(expected != GedcomVersion.V70);
+        if (expected == GedcomVersion.V70)
+            result.Findings.Should().NotContain(finding => finding.MessageKey == "SYN-005.Version");
+    }
+
+    [Fact]
+    public void EksplicitProfilKanOverskriveDeklarationen()
+    {
+        var data = Encoding.UTF8.GetBytes("0 HEAD\n1 GEDC\n2 VERS 7.0.18\n0 TRLR\n");
+        var result = Validator.Analyze(data, GedcomVersion.V55);
+
+        result.Version.Should().Be(GedcomVersion.V55);
+        result.Document.DeclaredVersion.Should().Be("7.0.18");
+        result.Findings.Should().Contain(finding => finding.MessageKey == "SYN-005.Version");
+    }
+
+    [Theory]
     [InlineData("ABT 1879")]
     [InlineData("BET JAN 1890 AND 2 FEB 1891")]
     [InlineData("FROM 1800 TO 1900")]

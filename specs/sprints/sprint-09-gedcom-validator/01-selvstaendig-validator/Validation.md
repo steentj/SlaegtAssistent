@@ -18,3 +18,9 @@
 Kontrollér appnavn, Fil-menu, Cmd+O og hjælpevinduet i den byggede macOS-pakke. Kontrollér, at DA/EN opdaterer menuen og et åbent hjælpevindue.
 
 Den opdaterede macOS-pakke blev kontrolleret gennem den native menulinje. Appnavnet var **GedCom Validator**, og **Fil → Åben GedCom…** og Cmd+O åbnede filvælgeren. **Hjælp → Introduktion** åbnede hjælpevinduet med menuerne tilgængelige, og sprogskift til engelsk ændrede menuerne til **File** og **Help**. Alle 54 tests bestod i Release.
+
+## Kontrol af automatisk versionsvalg
+
+Kontrollér korrekt profil for 5.5, 5.5.1 og 7.0, herunder et deklareret rettelsesnummer. Kontrollér tilbagefald ved manglende eller ukendt deklaration og sammenhængen mellem automatisk valg, manuelt valg og genvalidering.
+
+Alle 62 tests bestod i Release. Den byggede macOS-app valgte 7.0 i versionsvælgeren ved åbning af en fil med `2 VERS 7.0.18`. Vinduestesten bekræftede også, at filens fulde version vises i statuslinjen, og at en manuel profil gælder ved genvalidering.
