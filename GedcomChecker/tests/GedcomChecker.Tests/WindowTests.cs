@@ -1,4 +1,6 @@
+using System.Text;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 
@@ -196,6 +198,89 @@ public sealed class WindowTests
             }
             return true;
         }, CancellationToken.None);
+
+    [Fact]
+    public Task GentagneFundFoldesUdSomValgbarePoster() => Session.Value.Dispatch(async () =>
+    {
+        const int repeatCount = 1826;
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".ged");
+        var files = new TestFiles { InputPath = path };
+        var workspace = new WorkspaceViewModel(files) { FindingFilter = 1, SeverityFilter = 1 };
+        var window = new MainWindow { DataContext = workspace };
+        window.Show();
+
+        try
+        {
+            var gedcom = new StringBuilder("0 HEAD\n1 GEDC\n2 VERS 7.0.18\n");
+            for (var item = 1; item <= repeatCount; item++)
+                gedcom.Append($"0 @I{item}@ INDI\n1 BIRT\n2 CREA\n");
+            gedcom.Append("0 @I2000@ INDI\n1 DEAT\n2 CREA\n0 TRLR\n");
+            await File.WriteAllTextAsync(path, gedcom.ToString());
+            await workspace.OpenCommand.ExecuteAsync(null);
+            Dispatcher.UIThread.RunJobs();
+
+            var validation = window.GetVisualDescendants().OfType<ValidationView>().Single();
+            var list = validation.FindControl<ListBox>("FindingList")!;
+            workspace.FindingEntries.Should().HaveCount(2);
+            var group = workspace.FindingEntries[0];
+            group.Message.Should().Contain("CREA kan ikke stå under BIRT");
+            group.CountLabel.Should().Be("1.826 fund");
+            group.IsExpanded.Should().BeFalse();
+            workspace.FindingEntries[1].IsGroup.Should().BeFalse();
+            workspace.SeverityFilters[1].Count.Should().Be("1.827");
+            workspace.SelectedFinding.Should().BeNull();
+
+            var arrow = list.GetVisualDescendants().OfType<ToggleButton>()
+                .Single(button => button.Classes.Contains("findingDisclosure") && button.IsVisible);
+            AutomationProperties.GetName(arrow).Should().StartWith("Fold 1.826 fund ud.");
+            Click(window, arrow);
+            group.IsExpanded.Should().BeTrue();
+            workspace.FindingEntries.Should().HaveCount(2 + repeatCount);
+            var second = workspace.FindingEntries[2];
+            second.IsOccurrence.Should().BeTrue();
+            second.Xref.Should().Be("@I2@");
+            second.Message.Should().Be("2 CREA");
+            list.SelectedItem = second;
+            workspace.SelectedFinding!.Finding.RecordXref.Should().Be("@I2@");
+            workspace.SelectedFinding.Context.Should().ContainSingle(line => line.IsSelected && line.Text == "2 CREA");
+            await workspace.ShowInFileCommand.ExecuteAsync(null);
+            files.PreviewLine.Should().Be(workspace.SelectedFinding.Finding.Line);
+            Capture(window, "findings-expanded");
+            list.GetVisualDescendants().OfType<ListBoxItem>().Count().Should().BeLessThan(100);
+
+            workspace.SeverityFilter = 2;
+            workspace.FindingEntries.Should().BeEmpty();
+            workspace.SeverityFilter = 1;
+            workspace.SwitchEnglishCommand.Execute(null);
+            group = workspace.FindingEntries[0];
+            group.IsExpanded.Should().BeTrue();
+            group.CountLabel.Should().Be("1,826 findings");
+
+            list.SelectedItem = group;
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, "findings-keyboard");
+            var groupRow = list.ContainerFromIndex(0);
+            groupRow.Should().NotBeNull();
+            AutomationProperties.GetName(groupRow!).Should().Contain("1,826 findings");
+            groupRow!.Focus().Should().BeTrue();
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+            group.IsExpanded.Should().BeFalse();
+            workspace.FindingEntries.Should().HaveCount(2);
+
+            await workspace.ExportJsonCommand.ExecuteAsync(null);
+            using var report = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(files.ExportPath));
+            report.RootElement.GetProperty("Findings").EnumerateArray()
+                .Count(finding => finding.GetProperty("Severity").GetString() == "Error").Should().Be(repeatCount + 1);
+        }
+        finally
+        {
+            window.Close();
+            File.Delete(path);
+            File.Delete(files.ExportPath);
+        }
+        return true;
+    }, CancellationToken.None);
 
     private static void Click(Window window, Control control)
     {

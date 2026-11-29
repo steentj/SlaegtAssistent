@@ -24,3 +24,9 @@ Den opdaterede macOS-pakke blev kontrolleret gennem den native menulinje. Appnav
 Kontrollér korrekt profil for 5.5, 5.5.1 og 7.0, herunder et deklareret rettelsesnummer. Kontrollér tilbagefald ved manglende eller ukendt deklaration og sammenhængen mellem automatisk valg, manuelt valg og genvalidering.
 
 Alle 62 tests bestod i Release. Den byggede macOS-app valgte 7.0 i versionsvælgeren ved åbning af en fil med `2 VERS 7.0.18`. Vinduestesten bekræftede også, at filens fulde version vises i statuslinjen, og at en manuel profil gælder ved genvalidering.
+
+## Kontrol af grupperede fund
+
+Brug syntetiske data med mange identiske fund samt afvigende fund under samme regel. Kontrollér sammenfoldning ved åbning, antal, udfoldning med mus og tastatur, valg af den enkelte post, sammenfoldning og sprogskift.
+
+Alle 63 tests bestod i Release. Vinduestesten udfoldede 1.826 ens syntaksfund med musen, valgte en enkelt post og kontrollerede dens linjekontekst. Den kontrollerede filter- og sprogskift, sammenfoldning med Enter og JSON-eksport med alle forekomster. macOS-pakken blev bygget og signaturen verificeret.

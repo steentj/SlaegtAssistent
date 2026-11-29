@@ -111,6 +111,24 @@
   <data name="Results" xml:space="preserve">
     <value>Results</value>
   </data>
+  <data name="FindingGroupCount" xml:space="preserve">
+    <value>{0:N0} findings</value>
+  </data>
+  <data name="FindingGroupLabel" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="FindingEntryLabel" xml:space="preserve">
+    <value>{0} Line {1}. Record {2}.</value>
+  </data>
+  <data name="ExpandFindingGroup" xml:space="preserve">
+    <value>Expand {0:N0} findings. {1}</value>
+  </data>
+  <data name="CollapseFindingGroup" xml:space="preserve">
+    <value>Collapse {0:N0} findings. {1}</value>
+  </data>
+  <data name="ChooseFindingOccurrence" xml:space="preserve">
+    <value>Select a finding in the group to see its line and record.</value>
+  </data>
   <data name="AllFindings" xml:space="preserve">
     <value>All findings</value>
   </data>
@@ -877,7 +895,7 @@
     <value>Export your family tree as GEDCOM from your genealogy program. Then choose File → Open GEDCOM… and select the exported file. Validation starts as soon as you choose the file. The app checks it locally and opens it in read-only mode.</value>
   </data>
   <data name="IntroValidationBody" xml:space="preserve">
-    <value>Review file format errors or inconsistencies in the family tree. Select a finding to see the explanation, the lines around the problem and a suggested correction.</value>
+    <value>Review file format errors or inconsistencies in the family tree. Use the arrow to expand repeated findings. Select a finding to see the explanation, the lines in the file and a suggested correction.</value>
   </data>
   <data name="IntroAdvisorBody" xml:space="preserve">
     <value>See whether similar facts have been recorded in different ways, such as census entries saved as both residence and census events. You can compare the variants and save a checklist.</value>

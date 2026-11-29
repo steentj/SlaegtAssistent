@@ -23,6 +23,33 @@ public sealed record FindingRow(Finding Finding, Texts Texts)
     public bool HasLine => Finding.Line is not null;
 }
 
+public sealed partial class FindingListItem(
+    FindingRow row, IReadOnlyList<FindingRow>? occurrences = null, bool isOccurrence = false) : ObservableObject
+{
+    public FindingRow Row { get; } = row;
+    internal IReadOnlyList<FindingRow> Occurrences { get; } = occurrences ?? [];
+    public bool IsGroup => Occurrences.Count > 1;
+    public bool IsOccurrence { get; } = isOccurrence;
+    public string Line => IsGroup ? "" : Row.Line;
+    public string Xref => IsGroup ? "" : Row.Xref;
+    public string Message => IsOccurrence
+        ? Row.Context.FirstOrDefault(line => line.IsSelected)?.Text ?? Row.Message
+        : Row.Message;
+    public string CountLabel => Row.Texts.Get("FindingGroupCount", Occurrences.Count);
+    public string AccessibleLabel => IsGroup
+        ? Row.Texts.Get("FindingGroupLabel", Row.Message, CountLabel)
+        : Row.Texts.Get("FindingEntryLabel", Message, Line, Xref);
+    public string DisclosureLabel => Row.Texts.Get(IsExpanded ? "CollapseFindingGroup" : "ExpandFindingGroup",
+        Occurrences.Count, Row.Message);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisclosureLabel))]
+    private bool isExpanded;
+
+    internal IEnumerable<FindingListItem> CreateChildren() =>
+        Occurrences.Select(occurrence => new FindingListItem(occurrence, isOccurrence: true));
+}
+
 public sealed record AffectedRow(AffectedRecord Record, string Label, Texts Texts)
 {
     public string Name => Record.Name.Length > 0 ? Record.Name : Texts["Unnamed"];

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GedcomChecker.Core;
@@ -13,6 +14,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     private readonly IWorkspaceFiles files;
     private readonly Validator validator = new();
     private readonly Dictionary<AdvisorGroup, AdvisorVariant> choices = [];
+    private readonly HashSet<Finding> expandedGroups = new(ReferenceEqualityComparer.Instance);
     private IReadOnlyList<FindingRow> findingRows = [];
     private IReadOnlyList<AdviceRow> adviceRows = [];
     private IReadOnlyList<ScoreRow> scoreRows = [];
@@ -43,10 +45,12 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     [ObservableProperty] private bool semanticEnabled = true;
     [ObservableProperty] private bool warningsEnabled = true;
     [ObservableProperty] private string search = "";
-    [ObservableProperty] private IReadOnlyList<FindingRow> findings = [];
+    [ObservableProperty] private ObservableCollection<FindingListItem> findingEntries = [];
     [ObservableProperty] private IReadOnlyList<AdviceRow> advice = [];
     [ObservableProperty] private IReadOnlyList<ScoreRow> people = [];
-    [ObservableProperty] private FindingRow? selectedFinding;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InspectedFinding), nameof(SelectedFinding), nameof(HasFindingSelection))]
+    private FindingListItem? selectedFindingEntry;
     [ObservableProperty] private AdviceRow? selectedAdvice;
     [ObservableProperty] private ScoreRow? selectedPerson;
     [ObservableProperty] private IReadOnlyList<VariantRow> variants = [];
@@ -103,10 +107,12 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     public bool ShowValidation => ActiveTab == 0;
     public bool ShowAdvice => ActiveTab == 1;
     public bool ShowCompleteness => ActiveTab == 2;
-    public bool FindingsEmpty => Findings.Count == 0;
+    public bool FindingsEmpty => FindingEntries.Count == 0;
     public bool AdviceEmpty => Advice.Count == 0;
     public bool PeopleEmpty => People.Count == 0;
-    public bool HasFindingSelection => SelectedFinding is not null;
+    public FindingRow? InspectedFinding => SelectedFindingEntry?.Row;
+    public FindingRow? SelectedFinding => SelectedFindingEntry is { IsGroup: false } entry ? entry.Row : null;
+    public bool HasFindingSelection => SelectedFindingEntry is not null;
     public bool HasAdviceSelection => SelectedAdvice is not null;
     public bool HasPersonSelection => SelectedPerson is not null;
     public string FindingPrompt => Texts[HasAnalysis ? "EmptyFindings" : "EmptyOpen"];
@@ -147,6 +153,34 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     private Task ChecklistMarkdownAsync() => ExportAsync(ExportFormat.Markdown, true);
     [RelayCommand(CanExecute = nameof(CanSaveChecklist))]
     private Task ChecklistCsvAsync() => ExportAsync(ExportFormat.Csv, true);
+
+    [RelayCommand]
+    private void ToggleSelectedFindingGroup() => ToggleFindingGroup(SelectedFindingEntry);
+
+    [RelayCommand]
+    private void ToggleFindingGroup(FindingListItem? group)
+    {
+        if (group is not { IsGroup: true })
+            return;
+        var index = FindingEntries.IndexOf(group);
+        if (index < 0)
+            return;
+
+        SelectedFindingEntry = group;
+        if (group.IsExpanded)
+        {
+            for (var i = 0; i < group.Occurrences.Count; i++)
+                FindingEntries.RemoveAt(index + 1);
+            expandedGroups.Remove(group.Row.Finding);
+        }
+        else
+        {
+            foreach (var occurrence in group.CreateChildren())
+                FindingEntries.Insert(++index, occurrence);
+            expandedGroups.Add(group.Row.Finding);
+        }
+        group.IsExpanded = !group.IsExpanded;
+    }
 
     [RelayCommand]
     private async Task ShowInFileAsync()
@@ -200,6 +234,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
             versionOverride = requestedVersion;
             VersionIndex = (int)result.Version;
             choices.Clear();
+            expandedGroups.Clear();
             SetStatus(null);
             Refresh();
         }
@@ -307,11 +342,36 @@ public sealed partial class WorkspaceViewModel : ObservableObject
 
     private void FilterFindings()
     {
-        var selected = SelectedFinding?.Finding;
-        Findings = findingRows.Where(row => MatchCategory(row, FindingFilter) && MatchSeverity(row, SeverityFilter) &&
+        var previous = SelectedFindingEntry;
+        var groups = findingRows.Where(row => MatchCategory(row, FindingFilter) && MatchSeverity(row, SeverityFilter) &&
             (row.Finding.Category == Category.Syntax ? SyntaxEnabled : SemanticEnabled) &&
-            (WarningsEnabled || row.Finding.Severity != Severity.Warning)).ToArray();
-        SelectedFinding = Findings.FirstOrDefault(row => row.Finding == selected) ?? Findings.FirstOrDefault();
+            (WarningsEnabled || row.Finding.Severity != Severity.Warning))
+            .GroupBy(row => (row.Finding.Category, row.Finding.Severity, row.Rule, row.Finding.MessageKey, row.Message));
+
+        var entries = new List<FindingListItem>();
+        foreach (var group in groups)
+        {
+            var first = group.First();
+            if (group.Skip(1).Any())
+            {
+                var entry = new FindingListItem(first, group.ToArray())
+                {
+                    IsExpanded = expandedGroups.Contains(first.Finding)
+                };
+                entries.Add(entry);
+                if (entry.IsExpanded)
+                    entries.AddRange(entry.CreateChildren());
+            }
+            else
+            {
+                entries.Add(new FindingListItem(first));
+            }
+        }
+
+        FindingEntries = new ObservableCollection<FindingListItem>(entries);
+        SelectedFindingEntry = entries.FirstOrDefault(entry => previous is not null &&
+            ReferenceEquals(entry.Row.Finding, previous.Row.Finding) && entry.IsGroup == previous.IsGroup)
+            ?? entries.FirstOrDefault();
         OnPropertyChanged(nameof(FindingsEmpty));
     }
 
@@ -416,7 +476,6 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     }
     partial void OnScoreFilterChanged(int value) => FilterPeople();
     partial void OnSearchChanged(string value) => FilterPeople();
-    partial void OnSelectedFindingChanged(FindingRow? value) => OnPropertyChanged(nameof(HasFindingSelection));
     partial void OnSelectedPersonChanged(ScoreRow? value) => OnPropertyChanged(nameof(HasPersonSelection));
     partial void OnSelectedAdviceChanged(AdviceRow? value)
     {

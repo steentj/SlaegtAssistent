@@ -1,6 +1,23 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:GedcomChecker.App.ViewModels" xmlns:core="using:GedcomChecker.Core"
-             x:Class="GedcomChecker.App.Views.ValidationView" x:DataType="vm:WorkspaceViewModel">
+             x:Class="GedcomChecker.App.Views.ValidationView" x:Name="ValidationRoot" x:DataType="vm:WorkspaceViewModel">
+  <UserControl.Styles>
+    <Style Selector="ToggleButton.findingDisclosure:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.findingDisclosure:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Blue}"/>
+      <Setter Property="Foreground" Value="{StaticResource Paper}"/>
+    </Style>
+    <Style Selector="PathIcon.findingChevron">
+      <Setter Property="Width" Value="10"/>
+      <Setter Property="Height" Value="10"/>
+      <Setter Property="Data" Value="M 0,0 L 8,5 0,10 Z"/>
+    </Style>
+    <Style Selector="PathIcon.findingChevron.expanded">
+      <Setter Property="Data" Value="M 0,1 L 10,1 5,9 Z"/>
+    </Style>
+    <Style Selector="TextBlock.groupMessage">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+  </UserControl.Styles>
   <Grid ColumnDefinitions="178,*,300">
     <Border Classes="sidebar">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -37,27 +54,50 @@
         </ItemsControl.ItemsPanel>
       </ItemsControl>
       <Border Grid.Row="1" Classes="tableHeader">
-        <Grid ColumnDefinitions="82,67,48,*,78" ColumnSpacing="9">
-          <TextBlock Text="{Binding Texts[Severity]}" Classes="small" FontWeight="SemiBold"/>
-          <TextBlock Grid.Column="1" Text="{Binding Texts[Check]}" Classes="small" FontWeight="SemiBold"/>
-          <TextBlock Grid.Column="2" Text="{Binding Texts[Line]}" Classes="small" FontWeight="SemiBold"/>
-          <TextBlock Grid.Column="3" Text="{Binding Texts[Message]}" Classes="small" FontWeight="SemiBold"/>
-          <TextBlock Grid.Column="4" Text="{Binding Texts[Record]}" Classes="small" FontWeight="SemiBold"/>
+        <Grid ColumnDefinitions="24,74,61,54,*,78" ColumnSpacing="7">
+          <TextBlock Grid.Column="1" Text="{Binding Texts[Severity]}" Classes="small" FontWeight="SemiBold"/>
+          <TextBlock Grid.Column="2" Text="{Binding Texts[Check]}" Classes="small" FontWeight="SemiBold"/>
+          <TextBlock Grid.Column="3" Text="{Binding Texts[Line]}" Classes="small" FontWeight="SemiBold"/>
+          <TextBlock Grid.Column="4" Text="{Binding Texts[Message]}" Classes="small" FontWeight="SemiBold"/>
+          <TextBlock Grid.Column="5" Text="{Binding Texts[Record]}" Classes="small" FontWeight="SemiBold"/>
         </Grid>
       </Border>
-      <ListBox Grid.Row="2" Classes="rows" ItemsSource="{Binding Findings}" SelectedItem="{Binding SelectedFinding}"
-               AutomationProperties.Name="{Binding Texts[Results]}">
+      <ListBox Grid.Row="2" x:Name="FindingList" Classes="rows" ItemsSource="{Binding FindingEntries}"
+               SelectedItem="{Binding SelectedFindingEntry}" AutomationProperties.Name="{Binding Texts[Results]}">
+        <ListBox.KeyBindings>
+          <KeyBinding Gesture="Enter" Command="{Binding ToggleSelectedFindingGroupCommand}"/>
+        </ListBox.KeyBindings>
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem" x:DataType="vm:FindingListItem">
+            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleLabel}"/>
+          </Style>
+        </ListBox.Styles>
         <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="vm:FindingRow">
-            <Border Classes="tableRow">
-              <Grid ColumnDefinitions="82,67,48,*,78" ColumnSpacing="9">
-                <Border Classes="chip" Tag="{Binding Tone}" HorizontalAlignment="Left" VerticalAlignment="Top">
-                  <TextBlock Text="{Binding Severity}" FontSize="12" FontWeight="SemiBold"/>
+          <DataTemplate x:DataType="vm:FindingListItem">
+            <Border Classes="tableRow" Padding="12,5">
+              <Grid ColumnDefinitions="24,74,61,54,*,78" ColumnSpacing="7" MinHeight="24">
+                <ToggleButton Classes="findingDisclosure" IsVisible="{Binding IsGroup}" IsChecked="{Binding IsExpanded, Mode=OneWay}"
+                              Command="{Binding #ValidationRoot.((vm:WorkspaceViewModel)DataContext).ToggleFindingGroupCommand}"
+                              CommandParameter="{Binding}" AutomationProperties.Name="{Binding DisclosureLabel}"
+                              Background="Transparent" BorderThickness="0" Padding="0" Width="24" Height="24">
+                  <PathIcon Classes="findingChevron" Classes.expanded="{Binding IsExpanded}"/>
+                </ToggleButton>
+                <Border IsVisible="{Binding IsOccurrence}" Width="2" Background="{StaticResource Line}" HorizontalAlignment="Center"/>
+                <Border Grid.Column="1" Classes="chip" Tag="{Binding Row.Tone}"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="{Binding !IsOccurrence}">
+                  <TextBlock Text="{Binding Row.Severity}" FontSize="12" FontWeight="SemiBold"/>
                 </Border>
-                <TextBlock Grid.Column="1" Text="{Binding Category}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Line}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="3" Text="{Binding Message}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="4" Classes="mono" Text="{Binding Xref}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="{Binding Row.Category}" VerticalAlignment="Center"
+                           IsVisible="{Binding !IsOccurrence}"/>
+                <TextBlock Grid.Column="3" Classes="mono" Text="{Binding Line}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="3" Grid.ColumnSpan="2" Text="{Binding Message}" Classes="groupMessage"
+                           IsVisible="{Binding IsGroup}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="4" Text="{Binding Message}" Classes.mono="{Binding IsOccurrence}"
+                           IsVisible="{Binding !IsGroup}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="5" Text="{Binding CountLabel}" Classes="small" FontWeight="SemiBold"
+                           Foreground="{StaticResource Ink}" IsVisible="{Binding IsGroup}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="5" Classes="mono" Text="{Binding Xref}" IsVisible="{Binding !IsGroup}"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
               </Grid>
             </Border>
           </DataTemplate>
@@ -74,11 +114,13 @@
           <StackPanel Spacing="12">
             <StackPanel Spacing="6">
               <StackPanel Orientation="Horizontal" Spacing="7">
-                <TextBlock Classes="section" Margin="0" Text="{Binding SelectedFinding.Category}"/>
-                <TextBlock Classes="mono" Text="{Binding SelectedFinding.Rule}"/>
+                <TextBlock Classes="section" Margin="0" Text="{Binding InspectedFinding.Category}"/>
+                <TextBlock Classes="mono" Text="{Binding InspectedFinding.Rule}"/>
               </StackPanel>
-              <TextBlock Classes="heading" Text="{Binding SelectedFinding.Message}"/>
+              <TextBlock Classes="heading" Text="{Binding InspectedFinding.Message}"/>
             </StackPanel>
+            <TextBlock Classes="small" Text="{Binding Texts[ChooseFindingOccurrence]}" TextWrapping="Wrap"
+                       IsVisible="{Binding SelectedFindingEntry.IsGroup}"/>
             <StackPanel Spacing="4" IsVisible="{Binding SelectedFinding.HasLine}">
               <TextBlock Classes="section" Text="{Binding Texts[FileContext]}"/>
               <Border Classes="card" Padding="4">
@@ -99,10 +141,10 @@
             <Border Classes="card">
               <StackPanel Spacing="5">
                 <TextBlock FontWeight="SemiBold" Text="{Binding Texts[Fix]}"/>
-                <TextBlock Text="{Binding SelectedFinding.Guidance}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding InspectedFinding.Guidance}" TextWrapping="Wrap"/>
               </StackPanel>
             </Border>
-            <WrapPanel ItemSpacing="6" LineSpacing="6">
+            <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding !SelectedFindingEntry.IsGroup}">
               <Button Classes="primary" Content="{Binding Texts[ShowInFile]}" IsEnabled="{Binding SelectedFinding.HasLine}"
                       Command="{Binding ShowInFileCommand}"/>
               <Button Content="{Binding Texts[CopyReference]}" Command="{Binding CopyReferenceCommand}"/>

@@ -18,3 +18,7 @@
 ## Automatisk versionsvalg
 
 Ved åbning vælger appen kontrolprofilen ud fra `HEAD → GEDC → VERS`. Deklarationer i 7.0-serien bruger 7.0-profilen. Hvis deklarationen mangler eller er ukendt, bruger appen 5.5.1 og viser det i statuslinjen. Brugeren kan vælge en anden profil for den åbne fil.
+
+## Gruppering af gentagne fund
+
+I fanen **Validering** samles gentagelser af samme fund i en sammenfoldet række med antal og en pil. Hver forekomst kan vælges efter udfoldning og viser sin egen linje, postreference og filkontekst. Filtertal og eksport opgøres fortsat pr. forekomst.

@@ -111,6 +111,24 @@
   <data name="Results" xml:space="preserve">
     <value>Resultater</value>
   </data>
+  <data name="FindingGroupCount" xml:space="preserve">
+    <value>{0:N0} fund</value>
+  </data>
+  <data name="FindingGroupLabel" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="FindingEntryLabel" xml:space="preserve">
+    <value>{0} Linje {1}. Post {2}.</value>
+  </data>
+  <data name="ExpandFindingGroup" xml:space="preserve">
+    <value>Fold {0:N0} fund ud. {1}</value>
+  </data>
+  <data name="CollapseFindingGroup" xml:space="preserve">
+    <value>Fold {0:N0} fund sammen. {1}</value>
+  </data>
+  <data name="ChooseFindingOccurrence" xml:space="preserve">
+    <value>Vælg en forekomst i gruppen for at se linjen og posten.</value>
+  </data>
   <data name="AllFindings" xml:space="preserve">
     <value>Alle fund</value>
   </data>
@@ -877,7 +895,7 @@
     <value>Eksportér slægtstræet som GEDCOM fra dit slægtsprogram. Vælg derefter Fil → Åben GedCom… og find den eksporterede fil. Kontrollen starter, så snart du har valgt filen. Appen analyserer filen lokalt og åbner den skrivebeskyttet.</value>
   </data>
   <data name="IntroValidationBody" xml:space="preserve">
-    <value>Se fejl i filens opbygning eller uoverensstemmelser i slægtstræet. Vælg et fund for at se forklaringen, linjerne omkring problemet og et forslag til, hvad du kan rette.</value>
+    <value>Se fejl i filens opbygning eller uoverensstemmelser i slægtstræet. Fold gentagne fund ud med pilen. Vælg en forekomst for at se forklaringen, linjerne i filen og et forslag til, hvad du kan rette.</value>
   </data>
   <data name="IntroAdvisorBody" xml:space="preserve">
     <value>Se, om samme slags oplysninger er registreret på flere måder, fx folketællinger som både bopæl og folketælling. Du kan sammenligne varianterne og gemme en huskeliste.</value>

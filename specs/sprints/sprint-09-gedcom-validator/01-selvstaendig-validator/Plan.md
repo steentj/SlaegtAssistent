@@ -15,3 +15,7 @@ Brug Avalonia-appens navn og pakkens navn til visningen i menulinjen. Kobl Fil-m
 ## Automatisk versionsvalg
 
 Find filhovedets version i den afkodede tekst, før de versionsafhængige regler køres. Brug analysens profil til at opdatere versionsvælgeren. Ved genvalidering læses deklarationen igen, medmindre brugeren har valgt en manuel profil for filen.
+
+## Gruppering af gentagne fund
+
+Gruppér de filtrerede rækker efter regel, alvor og besked. Vis gruppen på stedet for den første forekomst. Brug den virtuelle resultatliste til både grupper og udfoldede forekomster, og bevar åbne grupper ved filter- og sprogskift.
