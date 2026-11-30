@@ -59,7 +59,7 @@ internal static partial class Parser
                 else if (!result.References.TryAdd(xref, node))
                     result.Add("SYN-003", Severity.Error, node, ".Duplicate", xref);
             }
-            else if (level == 0 && Grammar.NeedsXref(node.Tag, version))
+            else if (level == 0 && version != GedcomVersion.V70 && Grammar.NeedsXref(node.Tag, version))
             {
                 result.Add("SYN-003", Severity.Error, node, ".Missing", node.Tag);
             }

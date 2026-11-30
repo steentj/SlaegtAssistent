@@ -95,6 +95,41 @@ public sealed class ValidatorTests(ITestOutputHelper output)
         }
     }
 
+    [Theory]
+    [InlineData(GedcomVersion.V55, "GEDCOM 5.5, s. 53 · SEX_VALUE (INDI → SEX)")]
+    [InlineData(GedcomVersion.V551, "GEDCOM 5.5.1, s. 61 · SEX_VALUE (INDI → SEX)")]
+    [InlineData(GedcomVersion.V70, "GEDCOM 7.0.18, s. 88 · g7:SEX (INDI → SEX)")]
+    public void FejlHenviserTilDenValgteStandardsVaerdiliste(GedcomVersion version, string expected)
+    {
+        var result = Analyze("0 HEAD\n0 @I1@ INDI\n1 SEX V\n0 TRLR\n", version);
+        var finding = result.Findings.Should().ContainSingle(item => item.RuleId == "SYN-009").Subject;
+        var texts = new Texts();
+
+        texts.StandardReference(finding).Should().Be(expected);
+        ReportWriter.Report(result, "test.ged", ExportFormat.Markdown, texts).Should().Contain(expected);
+        using var json = System.Text.Json.JsonDocument.Parse(ReportWriter.Report(result, "test.ged", ExportFormat.Json, texts));
+        json.RootElement.GetProperty("Findings").EnumerateArray()
+            .Single(item => item.GetProperty("RuleId").GetString() == "SYN-009")
+            .GetProperty("StandardReference").GetString().Should().Be(expected);
+    }
+
+    [Fact]
+    public void ValidatorensDatakontrolFaarEgetRegelgrundlag()
+    {
+        var result = Analyze("0 HEAD\n0 @I1@ INDI\n1 BIRT\n2 DATE 1950\n1 DEAT\n2 DATE 1949\n0 TRLR\n");
+        var finding = result.Findings.Should().ContainSingle(item => item.RuleId == "SEM-004").Subject;
+
+        new Texts().StandardReference(finding).Should().StartWith("Validatorens egen datakontrol.");
+    }
+
+    [Fact]
+    public void Gedcom7TilladerPosterUdenIdNaarIngenHenviserTilDem()
+    {
+        var result = Analyze("0 HEAD\n1 GEDC\n2 VERS 7.0\n0 INDI\n1 NAME Jens /Jensen/\n0 TRLR\n", GedcomVersion.V70);
+
+        result.Findings.Should().NotContain(item => item.Category == Category.Syntax);
+    }
+
     [Fact]
     public void VersionerneBehandlerDeresEgneStrukturer()
     {

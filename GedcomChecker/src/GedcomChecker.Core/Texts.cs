@@ -22,6 +22,18 @@ public sealed class Texts(bool english = false)
         return Get(finding.MessageKey, arguments);
     }
 
+    public string? StandardReference(Finding finding)
+    {
+        if (finding.StandardReference is { } reference)
+        {
+            var location = Get("StandardLocation", reference.Edition, reference.Pages, reference.Section);
+            if (!string.IsNullOrEmpty(reference.TagPath))
+                location = $"{location} ({reference.TagPath})";
+            return reference.Related ? Get("RelatedStandardLocation", location) : location;
+        }
+        return finding.Severity == Severity.Error ? Get("ValidatorRuleReference") : null;
+    }
+
     public string Variant(AdvisorVariant variant) => (variant.LabelKey, variant.Detail) switch
     {
         ("PlaceVariant", { } detail) => detail,

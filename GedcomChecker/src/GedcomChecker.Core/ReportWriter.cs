@@ -21,7 +21,8 @@ public static class ReportWriter
                     Severity = finding.Severity.ToString(),
                     finding.Line,
                     finding.RecordXref,
-                    Message = texts.Message(finding)
+                    Message = texts.Message(finding),
+                    StandardReference = texts.StandardReference(finding)
                 })
             };
             return JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true });
@@ -30,11 +31,11 @@ public static class ReportWriter
         var result = new StringBuilder().Append("# ").AppendLine(texts.Get("ReportTitle"))
             .AppendLine().AppendLine(Markdown(fileName)).AppendLine();
         Table(result, texts.Get("Rule"), texts.Get("Severity"), texts.Get("Check"), texts.Get("Line"),
-            texts.Get("Record"), texts.Get("Message"));
+            texts.Get("Record"), texts.Get("Message"), texts.Get("StandardReference"));
         foreach (var finding in analysis.Findings)
             MarkdownRow(result, finding.RuleId, texts.Get(finding.Severity.ToString()),
                 texts.Get(finding.Category.ToString()), finding.Line?.ToString(texts.Culture) ?? "",
-                finding.RecordXref ?? "", texts.Message(finding));
+                finding.RecordXref ?? "", texts.Message(finding), texts.StandardReference(finding) ?? "");
         return result.ToString();
     }
 

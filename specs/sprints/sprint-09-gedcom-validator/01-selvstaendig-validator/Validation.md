@@ -30,3 +30,7 @@ Alle 62 tests bestod i Release. Den byggede macOS-app valgte 7.0 i versionsvælg
 Brug syntetiske data med mange identiske fund samt afvigende fund under samme regel. Kontrollér sammenfoldning ved åbning, antal, udfoldning med mus og tastatur, valg af den enkelte post, sammenfoldning og sprogskift.
 
 Alle 63 tests bestod i Release. Vinduestesten udfoldede 1.826 ens syntaksfund med musen, valgte en enkelt post og kontrollerede dens linjekontekst. Den kontrollerede filter- og sprogskift, sammenfoldning med Enter og JSON-eksport med alle forekomster. macOS-pakken blev bygget og signaturen verificeret.
+
+## Henvisninger til GEDCOM-standarden
+
+Kontrollér henvisninger for 5.5, 5.5.1 og 7.0, herunder regelvarianter med forskellige sider. Kontrollér, at egne datakontroller får en forklaring, og at henvisningen vises i inspektøren og begge rapportformater.

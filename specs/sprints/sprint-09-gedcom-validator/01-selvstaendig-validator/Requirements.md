@@ -22,3 +22,7 @@ Ved åbning vælger appen kontrolprofilen ud fra `HEAD → GEDC → VERS`. Dekla
 ## Gruppering af gentagne fund
 
 I fanen **Validering** samles gentagelser af samme fund i en sammenfoldet række med antal og en pil. Hver forekomst kan vælges efter udfoldning og viser sin egen linje, postreference og filkontekst. Filtertal og eksport opgøres fortsat pr. forekomst.
+
+## Henvisninger til GEDCOM-standarden
+
+Valideringsfund, der henviser til et krav i GEDCOM, viser standardens udgave, side og regel ved det valgte fund. Henvisningen følger kontrolprofilen og medtages i Markdown- og JSON-rapporterne. Fejl fra validatorens egne datakontroller forklares som sådanne.

@@ -13,6 +13,7 @@ public sealed record Finding(
     string MessageKey, IReadOnlyList<object> MessageArgs, string Guidance)
 {
     internal GedcomDocument? Document { get; init; }
+    internal StandardReference? StandardReference { get; init; }
     public IReadOnlyList<ContextLine> ContextLines => Line is int number
         ? Document?.Context(number) ?? []
         : [];
@@ -126,16 +127,20 @@ internal sealed class Dataset(GedcomDocument document, GedcomVersion version)
     internal List<Finding> Findings { get; } = [];
 
     internal Finding Create(string id, Severity severity, int? line, string? xref, string suffix,
-        params object[] args)
+        params object[] args) => Create(id, severity, line, xref, suffix, args, null);
+
+    private Finding Create(string id, Severity severity, int? line, string? xref, string suffix,
+        object[] args, Node? node)
     {
         var category = id.StartsWith("SYN", StringComparison.Ordinal) ? Category.Syntax
             : id.StartsWith("SEM", StringComparison.Ordinal) ? Category.Semantic : Category.Advisor;
         return new Finding(id, category, severity, line, xref, id + suffix, args, id + ".Guidance")
         {
-            Document = Document
+            Document = Document,
+            StandardReference = StandardReferences.For(Version, id + suffix, node)
         };
     }
 
     internal void Add(string id, Severity severity, Node? node, string suffix = "", params object[] args) =>
-        Findings.Add(Create(id, severity, node?.Number, node?.Record.Xref, suffix, args));
+        Findings.Add(Create(id, severity, node?.Number, node?.Record.Xref, suffix, args, node));
 }

@@ -19,3 +19,9 @@ Find filhovedets version i den afkodede tekst, før de versionsafhængige regler
 ## Gruppering af gentagne fund
 
 Gruppér de filtrerede rækker efter regel, alvor og besked. Vis gruppen på stedet for den første forekomst. Brug den virtuelle resultatliste til både grupper og udfoldede forekomster, og bevar åbne grupper ved filter- og sprogskift.
+
+## Henvisninger til GEDCOM-standarden
+
+Registrér kildehenvisningen sammen med hvert fund, ud fra profil, regelvariant og den berørte struktur. Vis den i fundets inspektør og genbrug samme formatering i rapporterne.
+
+Sidetal følger de trykte sidetal i [GEDCOM 5.5](https://gedcom.io/specifications/ged55.pdf), [GEDCOM 5.5.1](../../../../Miscellaenous/ged551.pdf) og [FamilySearch GEDCOM 7.0.18](../../../../Miscellaenous/FamilySearchGEDCOMv7.pdf).

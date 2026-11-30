@@ -119,6 +119,10 @@
               </StackPanel>
               <TextBlock Classes="heading" Text="{Binding InspectedFinding.Message}"/>
             </StackPanel>
+            <StackPanel Spacing="4" IsVisible="{Binding InspectedFinding.HasStandardReference}">
+              <TextBlock FontWeight="SemiBold" Text="{Binding Texts[StandardReference]}"/>
+              <SelectableTextBlock Text="{Binding InspectedFinding.StandardReference}" TextWrapping="Wrap"/>
+            </StackPanel>
             <TextBlock Classes="small" Text="{Binding Texts[ChooseFindingOccurrence]}" TextWrapping="Wrap"
                        IsVisible="{Binding SelectedFindingEntry.IsGroup}"/>
             <StackPanel Spacing="4" IsVisible="{Binding SelectedFinding.HasLine}">

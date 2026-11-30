@@ -19,6 +19,8 @@ public sealed record FindingRow(Finding Finding, Texts Texts)
     public string Xref => Finding.RecordXref ?? Texts["Unavailable"];
     public string Message => Texts.Message(Finding);
     public string Guidance => Texts[Finding.Guidance];
+    public string? StandardReference { get; } = Texts.StandardReference(Finding);
+    public bool HasStandardReference => StandardReference is not null;
     public IReadOnlyList<ContextLine> Context => Finding.ContextLines;
     public bool HasLine => Finding.Line is not null;
 }

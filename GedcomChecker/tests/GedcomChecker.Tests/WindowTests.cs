@@ -242,6 +242,8 @@ public sealed class WindowTests
             second.Message.Should().Be("2 CREA");
             list.SelectedItem = second;
             workspace.SelectedFinding!.Finding.RecordXref.Should().Be("@I2@");
+            window.GetVisualDescendants().OfType<SelectableTextBlock>()
+                .Should().Contain(block => block.IsVisible && block.Text!.Contains("INDI → BIRT → CREA"));
             workspace.SelectedFinding.Context.Should().ContainSingle(line => line.IsSelected && line.Text == "2 CREA");
             await workspace.ShowInFileCommand.ExecuteAsync(null);
             files.PreviewLine.Should().Be(workspace.SelectedFinding.Finding.Line);

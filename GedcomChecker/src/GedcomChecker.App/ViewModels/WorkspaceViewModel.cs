@@ -201,7 +201,10 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     {
         if (SelectedFinding is { } row)
         {
-            await files.CopyAsync(Texts.Get("Reference", Path.GetFileName(path) ?? "", row.Line, row.Xref));
+            var reference = Texts.Get("Reference", Path.GetFileName(path) ?? "", row.Line, row.Xref);
+            if (row.StandardReference is { } standardReference)
+                reference += Environment.NewLine + standardReference;
+            await files.CopyAsync(reference);
             SetStatus("Copied");
         }
     }
@@ -346,7 +349,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         var groups = findingRows.Where(row => MatchCategory(row, FindingFilter) && MatchSeverity(row, SeverityFilter) &&
             (row.Finding.Category == Category.Syntax ? SyntaxEnabled : SemanticEnabled) &&
             (WarningsEnabled || row.Finding.Severity != Severity.Warning))
-            .GroupBy(row => (row.Finding.Category, row.Finding.Severity, row.Rule, row.Finding.MessageKey, row.Message));
+            .GroupBy(row => (row.Finding.Category, row.Finding.Severity, row.Rule, row.Finding.MessageKey, row.Message, row.StandardReference));
 
         var entries = new List<FindingListItem>();
         foreach (var group in groups)

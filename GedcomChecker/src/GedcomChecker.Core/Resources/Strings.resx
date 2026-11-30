@@ -909,4 +909,16 @@
   <data name="IntroCorrectBody" xml:space="preserve">
     <value>Brug navnet eller postens id, fx @I23@, til at finde personen i dit slægtsprogram. Ret oplysningen dér, og eksportér en ny GEDCOM-fil. Brug Valider igen, hvis du har gemt den nye eksport samme sted. Brug Åbn… til en fil med et andet navn eller på en anden placering.</value>
   </data>
+  <data name="StandardReference" xml:space="preserve">
+    <value>Regelgrundlag</value>
+  </data>
+  <data name="StandardLocation" xml:space="preserve">
+    <value>GEDCOM {0}, s. {1} · {2}</value>
+  </data>
+  <data name="ValidatorRuleReference" xml:space="preserve">
+    <value>Validatorens egen datakontrol. GEDCOM-standarden fastsætter ingen direkte regel for dette fund.</value>
+  </data>
+  <data name="RelatedStandardLocation" xml:space="preserve">
+    <value>Validatorens egen datakontrol. Se den relaterede beskrivelse i {0}.</value>
+  </data>
 </root>

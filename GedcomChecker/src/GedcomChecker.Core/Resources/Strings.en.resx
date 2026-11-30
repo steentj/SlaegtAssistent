@@ -909,4 +909,16 @@
   <data name="IntroCorrectBody" xml:space="preserve">
     <value>Use the name or record ID, such as @I23@, to find the person in your genealogy program. Correct the information there and export a new GEDCOM file. Use Validate again if you saved the new export in the same place. Use Open… if the file has a different name or location.</value>
   </data>
+  <data name="StandardReference" xml:space="preserve">
+    <value>Rule source</value>
+  </data>
+  <data name="StandardLocation" xml:space="preserve">
+    <value>GEDCOM {0}, p. {1} · {2}</value>
+  </data>
+  <data name="ValidatorRuleReference" xml:space="preserve">
+    <value>A data check defined by the validator. The GEDCOM specification gives no direct rule for this finding.</value>
+  </data>
+  <data name="RelatedStandardLocation" xml:space="preserve">
+    <value>A data check defined by the validator. See the related description in {0}.</value>
+  </data>
 </root>
