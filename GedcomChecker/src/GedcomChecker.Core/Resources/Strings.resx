@@ -921,4 +921,6 @@
   <data name="RelatedStandardLocation" xml:space="preserve">
     <value>Validatorens egen datakontrol. Se den relaterede beskrivelse i {0}.</value>
   </data>
+  <data name="CopyPage" xml:space="preserve"><value>Kopiér viste linjer</value></data>
+  <data name="OfficialStandard" xml:space="preserve"><value>Officielle GEDCOM-specifikationer</value></data>
 </root>

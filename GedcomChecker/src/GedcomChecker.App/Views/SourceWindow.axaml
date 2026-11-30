@@ -17,10 +17,11 @@
         </DataTemplate>
       </ListBox.ItemTemplate>
     </ListBox>
-    <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="7">
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="7">
       <Button Content="{Binding Texts[Previous]}" Command="{Binding PreviousCommand}"/>
       <Button Grid.Column="1" Content="{Binding Texts[Next]}" Command="{Binding NextCommand}"/>
-      <Button Grid.Column="3" Content="{Binding Texts[Close]}" Classes="primary" IsCancel="True" Click="CloseClicked"/>
+      <Button Grid.Column="2" Content="{Binding Texts[CopyPage]}" Click="CopyPageClicked"/>
+      <Button Grid.Column="4" Content="{Binding Texts[Close]}" Classes="primary" IsCancel="True" Click="CloseClicked"/>
     </Grid>
   </Grid>
 </Window>

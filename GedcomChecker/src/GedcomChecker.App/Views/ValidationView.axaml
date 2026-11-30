@@ -117,7 +117,7 @@
                 <TextBlock Classes="section" Margin="0" Text="{Binding InspectedFinding.Category}"/>
                 <TextBlock Classes="mono" Text="{Binding InspectedFinding.Rule}"/>
               </StackPanel>
-              <TextBlock Classes="heading" Text="{Binding InspectedFinding.Message}"/>
+              <SelectableTextBlock Classes="heading" Text="{Binding InspectedFinding.Message}" TextWrapping="Wrap"/>
             </StackPanel>
             <StackPanel Spacing="4" IsVisible="{Binding InspectedFinding.HasStandardReference}">
               <TextBlock FontWeight="SemiBold" Text="{Binding Texts[StandardReference]}"/>
@@ -134,7 +134,7 @@
                       <Border Classes="context" Classes.selected="{Binding IsSelected}">
                         <Grid ColumnDefinitions="50,*" ColumnSpacing="4">
                           <TextBlock Classes="mono" Text="{Binding Number}"/>
-                          <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Text}" TextWrapping="Wrap"/>
+                          <SelectableTextBlock Grid.Column="1" Classes="mono" Text="{Binding Text}" TextWrapping="Wrap"/>
                         </Grid>
                       </Border>
                     </DataTemplate>
@@ -145,7 +145,7 @@
             <Border Classes="card">
               <StackPanel Spacing="5">
                 <TextBlock FontWeight="SemiBold" Text="{Binding Texts[Fix]}"/>
-                <TextBlock Text="{Binding InspectedFinding.Guidance}" TextWrapping="Wrap"/>
+                <SelectableTextBlock Text="{Binding InspectedFinding.Guidance}" TextWrapping="Wrap"/>
               </StackPanel>
             </Border>
             <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding !SelectedFindingEntry.IsGroup}">

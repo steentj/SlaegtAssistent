@@ -921,4 +921,6 @@
   <data name="RelatedStandardLocation" xml:space="preserve">
     <value>A data check defined by the validator. See the related description in {0}.</value>
   </data>
+  <data name="CopyPage" xml:space="preserve"><value>Copy displayed lines</value></data>
+  <data name="OfficialStandard" xml:space="preserve"><value>Official GEDCOM specifications</value></data>
 </root>

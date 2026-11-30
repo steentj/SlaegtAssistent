@@ -12,6 +12,7 @@
         <StackPanel Spacing="4">
           <TextBlock Classes="heading" Text="{Binding [IntroGedcomTitle]}"/>
           <TextBlock Text="{Binding [IntroGedcomBody]}" TextWrapping="Wrap"/>
+          <HyperlinkButton Content="{Binding [OfficialStandard]}" NavigateUri="https://gedcom.io/specs/"/>
         </StackPanel>
         <StackPanel Spacing="4">
           <TextBlock Classes="heading" Text="{Binding [IntroOpenTitle]}"/>
