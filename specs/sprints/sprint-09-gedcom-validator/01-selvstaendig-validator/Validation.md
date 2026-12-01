@@ -34,3 +34,9 @@ Alle 63 tests bestod i Release. Vinduestesten udfoldede 1.826 ens syntaksfund me
 ## Henvisninger til GEDCOM-standarden
 
 Kontrollér henvisninger for 5.5, 5.5.1 og 7.0, herunder regelvarianter med forskellige sider. Kontrollér, at egne datakontroller får en forklaring, og at henvisningen vises i inspektøren og begge rapportformater.
+
+## Regressionstest af filåbning på macOS
+
+Byg macOS-pakken og åbn `fejl.ged` og `ren.ged` via Cmd+O med et aktivt tilgængelighedsværktøj. Genvalidér med Cmd+R, og skift kontrolprofil. Vinduet skal blive åbent, og statuslinjen skal vise den aktuelle fil og kontrolprofil. Prøven dækker overgangen fra statusbeskeden om indlæsning til tom statustekst, som medførte et nedbrud i Avalonia 12.1.0.
+
+Med Avalonia 12.1.5 viste den nybyggede macOS-pakke 22 fejl for `fejl.ged` og nul fejl for `ren.ged`. Genvalidering, skift til kontrolprofil 7.0 og åbning af den skrivebeskyttede filvisning virkede med macOS' tilgængelighedsgrænseflade aktiv. Alle 68 automatiske tests bestod i Release.
