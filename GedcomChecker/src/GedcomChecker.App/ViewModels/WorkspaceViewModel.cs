@@ -21,7 +21,8 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     private Analysis? analysis;
     private string? path;
     private GedcomVersion? versionOverride;
-    private string? statusKey;
+    private string statusKey = "StatusEmpty";
+    private Func<Task>? retryExport;
     private object[] statusArguments = [];
     private CancellationTokenSource? currentAnalysis;
 
@@ -43,13 +44,12 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     [ObservableProperty] private int strictnessIndex = 1;
     [ObservableProperty] private bool syntaxEnabled = true;
     [ObservableProperty] private bool semanticEnabled = true;
-    [ObservableProperty] private bool warningsEnabled = true;
     [ObservableProperty] private string search = "";
     [ObservableProperty] private ObservableCollection<FindingListItem> findingEntries = [];
     [ObservableProperty] private IReadOnlyList<AdviceRow> advice = [];
     [ObservableProperty] private IReadOnlyList<ScoreRow> people = [];
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(InspectedFinding), nameof(SelectedFinding), nameof(HasFindingSelection))]
+    [NotifyPropertyChangedFor(nameof(InspectedFinding), nameof(SelectedFinding), nameof(HasFindingSelection), nameof(HasFindingLine))]
     private FindingListItem? selectedFindingEntry;
     [ObservableProperty] private AdviceRow? selectedAdvice;
     [ObservableProperty] private ScoreRow? selectedPerson;
@@ -98,7 +98,11 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         }
     }
 
-    public string StatusNote => statusKey is not null ? Texts.Get(statusKey, statusArguments) : "";
+    public string StatusNote => Texts.Get(statusKey, statusArguments);
+    public bool IsProcessing => statusKey is "Busy" or "ExportBusy";
+    public bool HasExportCollision => statusKey == "SaveCollision";
+    public bool CanExportReport => CanWork && HasAnalysis;
+    public bool CanSaveShownAdvice => CanExportReport && !AdviceEmpty;
     public bool HasAnalysis => analysis is not null;
     public bool CanWork => !Busy;
     public bool CanSelectVersion => HasAnalysis && CanWork;
@@ -113,11 +117,17 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     public FindingRow? InspectedFinding => SelectedFindingEntry?.Row;
     public FindingRow? SelectedFinding => SelectedFindingEntry is { IsGroup: false } entry ? entry.Row : null;
     public bool HasFindingSelection => SelectedFindingEntry is not null;
+    public bool HasFindingLine => SelectedFinding?.HasLine == true;
     public bool HasAdviceSelection => SelectedAdvice is not null;
     public bool HasPersonSelection => SelectedPerson is not null;
-    public string FindingPrompt => Texts[HasAnalysis ? "EmptyFindings" : "EmptyOpen"];
-    public string AdvicePrompt => Texts[HasAnalysis ? "EmptyAdvice" : "EmptyOpen"];
-    public string PeoplePrompt => Texts[HasAnalysis ? "EmptyPeople" : "EmptyOpen"];
+    public bool CanClearFindingFilters => FindingsEmpty && findingRows.Count > 0;
+    public bool CanShowAllAdvice => AdviceEmpty && adviceRows.Any(row => row.Group.IsVisible(Strictness.Pedantic));
+    public bool CanClearSearch => PeopleEmpty && scoreRows.Count > 0 && !string.IsNullOrWhiteSpace(Search);
+    public bool CanClearScoreFilter => PeopleEmpty && scoreRows.Count > 0 && ScoreFilter > 0 && !CanClearSearch;
+    public string FindingPrompt => Texts[findingRows.Count == 0 ? "NoFindings" : "EmptyFindings"];
+    public string AdvicePrompt => Texts[adviceRows.Count == 0 ? "NoAdvice" : "EmptyAdvice"];
+    public string PeoplePrompt => Texts[scoreRows.Count == 0 ? "NoPeople" :
+        CanClearSearch ? "EmptyPeople" : "NoPeopleInScore"];
     public string TeacherComment => Texts[adviceRows.Count == 0 ? "TeacherClear" : "TeacherReview"];
     public string Recommendation => SelectedVariant is { Variant: var variant }
         ? Texts.Get("Recommended", Texts.Variant(variant)) : "";
@@ -141,9 +151,28 @@ public sealed partial class WorkspaceViewModel : ObservableObject
 
     [RelayCommand] private void SwitchDanish() => SetLanguage(false);
     [RelayCommand] private void SwitchEnglish() => SetLanguage(true);
-    [RelayCommand] private void SelectValidation() => ActiveTab = 0;
-    [RelayCommand] private void SelectAdvice() => ActiveTab = 1;
-    [RelayCommand] private void SelectCompleteness() => ActiveTab = 2;
+    [RelayCommand(CanExecute = nameof(HasAnalysis))] private void SelectValidation() => ActiveTab = 0;
+    [RelayCommand(CanExecute = nameof(HasAnalysis))] private void SelectAdvice() => ActiveTab = 1;
+    [RelayCommand(CanExecute = nameof(HasAnalysis))] private void SelectCompleteness() => ActiveTab = 2;
+
+    [RelayCommand]
+    private void ClearFindingFilters()
+    {
+        FindingFilter = SeverityFilter = 0;
+        SyntaxEnabled = SemanticEnabled = true;
+    }
+
+    [RelayCommand]
+    private void ShowAllAdvice()
+    {
+        TopicFilter = 0;
+        StrictnessIndex = (int)Strictness.Pedantic;
+    }
+
+    [RelayCommand] private void ClearScoreFilter() => ScoreFilter = 0;
+
+    [RelayCommand(CanExecute = nameof(CanRetryExport))]
+    private Task RetryExportAsync() => retryExport?.Invoke() ?? Task.CompletedTask;
 
     [RelayCommand(CanExecute = nameof(CanExport))]
     private Task ExportMarkdownAsync() => ExportAsync(ExportFormat.Markdown, false);
@@ -182,7 +211,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         group.IsExpanded = !group.IsExpanded;
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasFindingLine))]
     private async Task ShowInFileAsync()
     {
         if (analysis is not null && path is not null && SelectedFinding?.Finding.Line is { } line)
@@ -196,7 +225,9 @@ public sealed partial class WorkspaceViewModel : ObservableObject
             await files.ShowDocumentAsync(Texts, analysis.Document, Path.GetFileName(path), row.Record.Line);
     }
 
-    [RelayCommand]
+    private bool CanCopyReference() => CanWork && SelectedFinding is not null;
+
+    [RelayCommand(CanExecute = nameof(CanCopyReference))]
     private async Task CopyReferenceAsync()
     {
         if (SelectedFinding is { } row)
@@ -209,7 +240,9 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
+    private bool CanCopyRecords() => CanWork && HasAdviceSelection;
+
+    [RelayCommand(CanExecute = nameof(CanCopyRecords))]
     private async Task CopyRecordsAsync()
     {
         var ids = AffectedRecords.Select(item => item.Record.Xref).OfType<string>().Distinct();
@@ -238,8 +271,8 @@ public sealed partial class WorkspaceViewModel : ObservableObject
             VersionIndex = (int)result.Version;
             choices.Clear();
             expandedGroups.Clear();
-            SetStatus(null);
             Refresh();
+            SetStatus("AnalysisComplete");
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
@@ -263,36 +296,49 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         }
     }
 
-    private bool CanExport() => CanWork && HasAnalysis;
-    private bool CanSaveChecklist() => CanExport() && Advice.Count > 0;
+    private bool CanExport() => CanExportReport;
+    private bool CanSaveChecklist() => CanSaveShownAdvice;
+    private bool CanRetryExport() => CanWork && retryExport is not null;
 
-    private async Task ExportAsync(ExportFormat format, bool checklist)
+    private Task ExportAsync(ExportFormat format, bool checklist)
     {
         if (analysis is null || path is null)
-            return;
+            return Task.CompletedTask;
+
         var snapshot = analysis;
         var selectedGroups = Advice.Select(row => row.Group).ToArray();
         var selectedChoices = new Dictionary<AdvisorGroup, AdvisorVariant>(choices);
         var language = Texts;
         var name = Path.GetFileName(path);
         var extension = format switch { ExportFormat.Json => ".json", ExportFormat.Csv => ".csv", _ => ".md" };
-        var heading = checklist ? Texts["Checklist"] : Texts["ReportTitle"];
+        var heading = language[checklist ? "Checklist" : "ReportTitle"];
+        var suggestedName = Path.GetFileNameWithoutExtension(name) + " - " + heading + extension;
+        return SaveExportAsync(format, heading, suggestedName, () => checklist
+            ? ReportWriter.Checklist(selectedGroups, selectedChoices, format, language)
+            : ReportWriter.Report(snapshot, name, format, language));
+    }
+
+    private async Task SaveExportAsync(ExportFormat format, string heading, string suggestedName, Func<string> makeContent)
+    {
         Busy = true;
         try
         {
-            var destination = await files.SaveAsync(Texts, heading,
-                Path.GetFileNameWithoutExtension(name) + " - " + heading + extension, format);
+            var destination = await files.SaveAsync(Texts, heading, suggestedName, format);
             if (destination is null)
                 return;
             SetStatus("ExportBusy");
-            await Task.Run(async () =>
+            try
             {
-                var content = checklist
-                    ? ReportWriter.Checklist(selectedGroups, selectedChoices, format, language)
-                    : ReportWriter.Report(snapshot, name, format, language);
-                await ReportWriter.SaveNewAsync(destination, content);
-            });
-            SetStatus("Saved", Path.GetFileName(destination));
+                await Task.Run(() => ReportWriter.SaveNewAsync(destination, makeContent()));
+                SetStatus("Saved", Path.GetFileName(destination));
+            }
+            catch (ExportDestinationExistsException)
+            {
+                var fileName = Path.GetFileName(destination);
+                var newName = Path.GetFileNameWithoutExtension(fileName) + " (2)" + Path.GetExtension(suggestedName);
+                retryExport = () => SaveExportAsync(format, heading, newName, makeContent);
+                SetStatus("SaveCollision", fileName);
+            }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -325,12 +371,10 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         CalculateScores();
         FilterFindings();
         FilterAdvice();
-        SetOptions(FindingFilters, FindingLabels, index => findingRows.Count(row => MatchCategory(row, index)));
-        SetOptions(SeverityFilters, SeverityLabels, index => findingRows.Count(row => MatchSeverity(row, index)));
         SetOptions(StrictnessOptions, ["Mild", "Normal", "Pedantic"]);
         RefreshTopicCounts();
         NotifyOptions(nameof(ValidationMetrics), nameof(HasAnalysis), nameof(FindingPrompt), nameof(AdvicePrompt),
-            nameof(PeoplePrompt), nameof(TeacherComment), nameof(Status), nameof(StatusNote));
+            nameof(PeoplePrompt), nameof(TeacherComment), nameof(Status), nameof(StatusNote), nameof(CanExportReport));
         NotifyCommands();
     }
 
@@ -339,16 +383,13 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         var enabled = ScoreToggles.Where(toggle => toggle.Enabled).Select(toggle => toggle.Category).ToHashSet();
         scoreRows = analysis?.People.Select(person => new ScoreRow(person, person.Calculate(enabled), enabled, Texts)).ToArray() ?? [];
         FilterPeople();
-        SetOptions(ScoreFilters, ScoreLabels, index => scoreRows.Count(row => MatchScore(row, index)));
         OnPropertyChanged(nameof(ScoreMetrics));
     }
 
     private void FilterFindings()
     {
         var previous = SelectedFindingEntry;
-        var groups = findingRows.Where(row => MatchCategory(row, FindingFilter) && MatchSeverity(row, SeverityFilter) &&
-            (row.Finding.Category == Category.Syntax ? SyntaxEnabled : SemanticEnabled) &&
-            (WarningsEnabled || row.Finding.Severity != Severity.Warning))
+        var groups = findingRows.Where(row => MatchesFinding(row, FindingFilter, SeverityFilter))
             .GroupBy(row => (row.Finding.Category, row.Finding.Severity, row.Rule, row.Finding.MessageKey, row.Message, row.StandardReference));
 
         var entries = new List<FindingListItem>();
@@ -375,7 +416,11 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         SelectedFindingEntry = entries.FirstOrDefault(entry => previous is not null &&
             ReferenceEquals(entry.Row.Finding, previous.Row.Finding) && entry.IsGroup == previous.IsGroup)
             ?? entries.FirstOrDefault();
-        OnPropertyChanged(nameof(FindingsEmpty));
+        SetOptions(FindingFilters, FindingLabels, index => findingRows.Count(row =>
+            MatchesFinding(row, index, SeverityFilter)), "FindingFilterCount");
+        SetOptions(SeverityFilters, SeverityLabels, index => findingRows.Count(row =>
+            MatchesFinding(row, FindingFilter, index)), "FindingFilterCount");
+        NotifyOptions(nameof(FindingsEmpty), nameof(FindingPrompt), nameof(CanClearFindingFilters));
     }
 
     private void FilterAdvice()
@@ -386,7 +431,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         SelectedAdvice = Advice.FirstOrDefault(row => row.Group == selected) ?? Advice.FirstOrDefault();
         if (SelectedAdvice?.Group == selected && selectedRecord is not null)
             SelectedRecord = AffectedRecords.FirstOrDefault(row => row.Record == selectedRecord) ?? SelectedRecord;
-        OnPropertyChanged(nameof(AdviceEmpty));
+        NotifyOptions(nameof(AdviceEmpty), nameof(AdvicePrompt), nameof(CanShowAllAdvice), nameof(CanSaveShownAdvice));
         ChecklistMarkdownCommand.NotifyCanExecuteChanged();
         ChecklistCsvCommand.NotifyCanExecuteChanged();
     }
@@ -395,11 +440,13 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     {
         var selected = SelectedPerson?.Person;
         var term = Search.Trim();
-        People = scoreRows.Where(row => MatchScore(row, ScoreFilter) && (term.Length == 0 ||
+        var matches = scoreRows.Where(row => term.Length == 0 ||
             Texts.Culture.CompareInfo.IndexOf(row.Name, term, System.Globalization.CompareOptions.IgnoreCase) >= 0 ||
-            row.Xref.Contains(term, StringComparison.OrdinalIgnoreCase))).ToArray();
+            row.Xref.Contains(term, StringComparison.OrdinalIgnoreCase)).ToArray();
+        People = matches.Where(row => MatchScore(row, ScoreFilter)).ToArray();
         SelectedPerson = People.FirstOrDefault(row => row.Person == selected) ?? People.FirstOrDefault();
-        OnPropertyChanged(nameof(PeopleEmpty));
+        SetOptions(ScoreFilters, ScoreLabels, index => matches.Count(row => MatchScore(row, index)), "PeopleFilterCount");
+        NotifyOptions(nameof(PeopleEmpty), nameof(PeoplePrompt), nameof(CanClearSearch), nameof(CanClearScoreFilter));
     }
 
     private void NotifyOptions(params string[] properties)
@@ -411,19 +458,27 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     private static FilterRow[] CreateOptions(int count) =>
         Enumerable.Range(0, count).Select(_ => new FilterRow()).ToArray();
 
-    private void SetOptions(IReadOnlyList<FilterRow> options, string[] labels, Func<int, int>? count = null)
+    private void SetOptions(IReadOnlyList<FilterRow> options, string[] labels, Func<int, int>? count = null, string? countLabel = null)
     {
         for (var index = 0; index < options.Count; index++)
         {
             options[index].Label = Texts[labels[index]];
-            options[index].Count = count is null ? "" : Number(count(index));
+            var amount = HasAnalysis ? count?.Invoke(index) : null;
+            options[index].Count = count is null ? "" : Number(amount);
+            options[index].AccessibleLabel = amount is { } value && countLabel is not null
+                ? Texts.Get(countLabel + (value == 1 ? "One" : ""), options[index].Label, options[index].Count)
+                : options[index].Label;
         }
     }
 
     private void RefreshTopicCounts() => SetOptions(TopicFilters, AdviceLabels,
-        index => adviceRows.Count(row => Visible(row) && (index == 0 || Topic(row) == index)));
+        index => adviceRows.Count(row => Visible(row) && (index == 0 || Topic(row) == index)), "AdviceFilterCount");
 
     private string Number(int? number) => analysis is null ? Texts["Unavailable"] : number?.ToString("N0", Texts.Culture) ?? "";
+    private bool MatchesFinding(FindingRow row, int category, int severity) =>
+        MatchCategory(row, category) && MatchSeverity(row, severity) &&
+        (row.Finding.Category == Category.Syntax ? SyntaxEnabled : SemanticEnabled);
+
     private static bool MatchCategory(FindingRow row, int index) => index <= 0 || (int)row.Finding.Category == index - 1;
     private static bool MatchSeverity(FindingRow row, int index) => index <= 0 || (int)row.Finding.Severity == index - 1;
     private bool Visible(AdviceRow row) => row.Group.IsVisible((Strictness)Math.Max(0, StrictnessIndex));
@@ -436,27 +491,35 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         1 => row.Value < 50, 2 => row.Value is >= 50 and < 80, 3 => row.Value >= 80, 4 => row.Value is null, _ => true
     };
 
-    private void SetStatus(string? key, params object[] arguments)
+    private void SetStatus(string key, params object[] arguments)
     {
+        if (key != "SaveCollision")
+            retryExport = null;
         statusKey = key;
         statusArguments = arguments;
-        OnPropertyChanged(nameof(StatusNote));
+        NotifyOptions(nameof(StatusNote), nameof(IsProcessing), nameof(HasExportCollision));
+        RetryExportCommand.NotifyCanExecuteChanged();
     }
 
     private void NotifyCommands()
     {
+        RetryExportCommand.NotifyCanExecuteChanged();
         OpenCommand.NotifyCanExecuteChanged();
         RecheckCommand.NotifyCanExecuteChanged();
         ExportMarkdownCommand.NotifyCanExecuteChanged();
         ExportJsonCommand.NotifyCanExecuteChanged();
         ChecklistMarkdownCommand.NotifyCanExecuteChanged();
         ChecklistCsvCommand.NotifyCanExecuteChanged();
+        SelectValidationCommand.NotifyCanExecuteChanged();
+        SelectAdviceCommand.NotifyCanExecuteChanged();
+        SelectCompletenessCommand.NotifyCanExecuteChanged();
+        CopyReferenceCommand.NotifyCanExecuteChanged();
+        CopyRecordsCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnBusyChanged(bool value)
     {
-        OnPropertyChanged(nameof(CanWork));
-        OnPropertyChanged(nameof(CanSelectVersion));
+        NotifyOptions(nameof(CanWork), nameof(CanSelectVersion), nameof(CanExportReport), nameof(CanSaveShownAdvice));
         NotifyCommands();
     }
     partial void OnActiveTabChanged(int value) => NotifyOptions(nameof(ShowValidation), nameof(ShowAdvice), nameof(ShowCompleteness));
@@ -470,7 +533,6 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     partial void OnSeverityFilterChanged(int value) => FilterFindings();
     partial void OnSyntaxEnabledChanged(bool value) => FilterFindings();
     partial void OnSemanticEnabledChanged(bool value) => FilterFindings();
-    partial void OnWarningsEnabledChanged(bool value) => FilterFindings();
     partial void OnTopicFilterChanged(int value) => FilterAdvice();
     partial void OnStrictnessIndexChanged(int value)
     {
@@ -479,10 +541,16 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     }
     partial void OnScoreFilterChanged(int value) => FilterPeople();
     partial void OnSearchChanged(string value) => FilterPeople();
+    partial void OnSelectedFindingEntryChanged(FindingListItem? value)
+    {
+        ShowInFileCommand.NotifyCanExecuteChanged();
+        CopyReferenceCommand.NotifyCanExecuteChanged();
+    }
     partial void OnSelectedPersonChanged(ScoreRow? value) => OnPropertyChanged(nameof(HasPersonSelection));
     partial void OnSelectedAdviceChanged(AdviceRow? value)
     {
         OnPropertyChanged(nameof(HasAdviceSelection));
+        CopyRecordsCommand.NotifyCanExecuteChanged();
         if (value is null)
         {
             Variants = [];

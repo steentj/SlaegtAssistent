@@ -3,19 +3,36 @@
         x:Class="GedcomChecker.App.Views.MainWindow" x:DataType="vm:WorkspaceViewModel"
         Title="{Binding Texts[Title]}" Width="1260" Height="790" MinWidth="1000" MinHeight="650"
         Icon="/Assets/GedcomValidator.ico" WindowStartupLocation="CenterScreen">
-  <Window.KeyBindings>
-    <KeyBinding Gesture="Alt+1" Command="{Binding SelectValidationCommand}"/>
-    <KeyBinding Gesture="Alt+2" Command="{Binding SelectAdviceCommand}"/>
-    <KeyBinding Gesture="Alt+3" Command="{Binding SelectCompletenessCommand}"/>
-  </Window.KeyBindings>
-  <Grid RowDefinitions="Auto,*,Auto">
-    <Border Background="{StaticResource Chrome}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="14,9">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <Menu x:Name="WindowMenu" Background="{DynamicResource Chrome}">
+      <MenuItem Header="{Binding Texts[FileMenu]}">
+        <MenuItem Header="{Binding Texts[MenuOpenGedcom]}" Command="{Binding OpenCommand}" InputGesture="Ctrl+O"/>
+        <MenuItem Header="{Binding Texts[Recheck]}" Command="{Binding RecheckCommand}" InputGesture="Ctrl+R"/>
+        <Separator/>
+        <MenuItem Header="{Binding Texts[ExportReport]}" IsEnabled="{Binding CanExportReport}">
+          <MenuItem Header="{Binding Texts[Markdown]}" Command="{Binding ExportMarkdownCommand}"/>
+          <MenuItem Header="{Binding Texts[Json]}" Command="{Binding ExportJsonCommand}"/>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="{Binding Texts[ViewMenu]}">
+        <MenuItem Header="{Binding Texts[Validation]}" Command="{Binding SelectValidationCommand}" InputGesture="Ctrl+1"
+                  ToggleType="Radio" IsChecked="{Binding ShowValidation, Mode=OneWay}"/>
+        <MenuItem Header="{Binding Texts[Advisor]}" Command="{Binding SelectAdviceCommand}" InputGesture="Ctrl+2"
+                  ToggleType="Radio" IsChecked="{Binding ShowAdvice, Mode=OneWay}"/>
+        <MenuItem Header="{Binding Texts[Completeness]}" Command="{Binding SelectCompletenessCommand}" InputGesture="Ctrl+3"
+                  ToggleType="Radio" IsChecked="{Binding ShowCompleteness, Mode=OneWay}"/>
+      </MenuItem>
+      <MenuItem Header="{Binding Texts[HelpMenu]}">
+        <MenuItem Header="{Binding Texts[HelpIntro]}" Click="OpenIntroduction"/>
+      </MenuItem>
+    </Menu>
+    <Border Grid.Row="1" Background="{DynamicResource Chrome}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="14,9">
       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" IsVisible="{Binding HasAnalysis}">
           <Button x:Name="OpenButton" Classes="primary" Content="{Binding Texts[Open]}" Command="{Binding OpenCommand}"/>
           <Button x:Name="RecheckButton" Content="{Binding Texts[Recheck]}" Command="{Binding RecheckCommand}"/>
         </StackPanel>
-        <Border Grid.Column="1" Background="#E1E6EE" CornerRadius="8" Padding="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Border Grid.Column="1" IsVisible="{Binding HasAnalysis}" Background="{DynamicResource SegmentSurface}" CornerRadius="8" Padding="3" HorizontalAlignment="Center" VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <views:SegmentButton x:Name="ValidationTab" Classes="segment" IsChecked="{Binding ShowValidation, Mode=OneWay}" Command="{Binding SelectValidationCommand}"
                           Content="{Binding Texts[Validation]}" AutomationProperties.Name="{Binding Texts[Validation]}"/>
@@ -29,7 +46,7 @@
           <Border Classes="chip" Tag="complete" VerticalAlignment="Center" Padding="8,4">
             <TextBlock Text="{Binding Texts[ReadOnly]}" FontSize="12" FontWeight="SemiBold"/>
           </Border>
-          <Border Background="#E1E6EE" CornerRadius="7" Padding="2">
+          <Border Background="{DynamicResource SegmentSurface}" CornerRadius="7" Padding="2">
             <StackPanel Orientation="Horizontal">
               <views:SegmentButton Classes="segment" Padding="7,4" Command="{Binding SwitchDanishCommand}" IsChecked="{Binding Danish, Mode=OneWay}"
                             Content="{Binding Texts[CodeDa]}" AutomationProperties.Name="{Binding Texts[Danish]}"/>
@@ -37,7 +54,9 @@
                             Content="{Binding Texts[CodeEn]}" AutomationProperties.Name="{Binding Texts[English]}"/>
             </StackPanel>
           </Border>
-          <Button x:Name="ExportButton" Content="{Binding Texts[ExportReport]}" IsEnabled="{Binding HasAnalysis}">
+          <Button x:Name="ExportButton" Content="{Binding Texts[ExportShort]}"
+                  AutomationProperties.Name="{Binding Texts[ExportReport]}"
+                  IsVisible="{Binding HasAnalysis}" IsEnabled="{Binding CanExportReport}">
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedRight">
                 <MenuItem Header="{Binding Texts[Markdown]}" Command="{Binding ExportMarkdownCommand}"/>
@@ -49,17 +68,31 @@
       </Grid>
     </Border>
 
-    <Grid Grid.Row="1">
+    <Button Grid.Row="2" x:Name="StartOpenButton" Classes="primary" Padding="20,12"
+            HorizontalAlignment="Center" VerticalAlignment="Center"
+            IsVisible="{Binding !HasAnalysis}" Content="{Binding Texts[OpenGedcom]}" Command="{Binding OpenCommand}"/>
+
+    <Grid Grid.Row="2" IsVisible="{Binding HasAnalysis}">
       <views:ValidationView IsVisible="{Binding ShowValidation}"/>
       <views:AdvisorView IsVisible="{Binding ShowAdvice}"/>
       <views:CompletenessView IsVisible="{Binding ShowCompleteness}"/>
     </Grid>
 
-    <Border Grid.Row="2" Background="{StaticResource Chrome}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="12,6">
-      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
-        <TextBlock Classes="small" Text="{Binding Status}" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
-        <TextBlock Grid.Column="1" Classes="small" Text="{Binding StatusNote}" AutomationProperties.LiveSetting="Polite"/>
-        <TextBlock Grid.Column="2" Classes="small" Text="{Binding Texts[StatusPrivacy]}"/>
+    <Border Grid.Row="3" Background="{DynamicResource Chrome}" BorderBrush="{DynamicResource Line}"
+            BorderThickness="0,1,0,0" Padding="12,6">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+        <StackPanel Spacing="3">
+          <TextBlock Classes="small" Text="{Binding Status}" IsVisible="{Binding HasAnalysis}" TextWrapping="Wrap"/>
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <ProgressBar Width="54" Height="5" IsIndeterminate="True" IsVisible="{Binding IsProcessing}"
+                         AutomationProperties.Name="{Binding StatusNote}"/>
+            <TextBlock Grid.Column="1" x:Name="OperationStatus" Text="{Binding StatusNote}" TextWrapping="Wrap"
+                       VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+            <Button Grid.Column="2" Content="{Binding Texts[ChooseNewName]}" Command="{Binding RetryExportCommand}"
+                    IsVisible="{Binding HasExportCollision}"/>
+          </Grid>
+        </StackPanel>
+        <TextBlock Grid.Column="1" Classes="small" Text="{Binding Texts[StatusPrivacy]}" VerticalAlignment="Center"/>
       </Grid>
     </Border>
   </Grid>

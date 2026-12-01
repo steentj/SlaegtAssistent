@@ -7,7 +7,7 @@
         <StackPanel Spacing="14">
           <StackPanel Spacing="3">
             <TextBlock Classes="section" Text="{Binding Texts[Topics]}"/>
-            <ListBox Classes="filters" ItemsSource="{Binding TopicFilters}" SelectedIndex="{Binding TopicFilter}"
+            <ListBox Classes="filters namedFilters" ItemsSource="{Binding TopicFilters}" SelectedIndex="{Binding TopicFilter}"
                      AutomationProperties.Name="{Binding Texts[Topics]}"/>
           </StackPanel>
           <StackPanel Spacing="4">
@@ -25,33 +25,43 @@
     </Border>
 
     <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="12" RowSpacing="10">
-      <Border Classes="teacher" IsVisible="{Binding HasAnalysis}">
-        <StackPanel Spacing="4">
-          <TextBlock Text="{Binding Texts[TeacherTitle]}" FontWeight="SemiBold"/>
-          <TextBlock Text="{Binding TeacherComment}" TextWrapping="Wrap"/>
-        </StackPanel>
-      </Border>
+      <StackPanel Spacing="8">
+        <Border Classes="teacher">
+          <StackPanel Spacing="4">
+            <TextBlock Text="{Binding Texts[TeacherTitle]}" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding TeacherComment}" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+        <Button Content="{Binding Texts[SaveChecklist]}" IsEnabled="{Binding CanSaveShownAdvice}">
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+              <MenuItem Header="{Binding Texts[Markdown]}" Command="{Binding ChecklistMarkdownCommand}"/>
+              <MenuItem Header="{Binding Texts[Csv]}" Command="{Binding ChecklistCsvCommand}"/>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </StackPanel>
       <ListBox Grid.Row="1" Classes="rows" ItemsSource="{Binding Advice}" SelectedItem="{Binding SelectedAdvice}"
                AutomationProperties.Name="{Binding Texts[AllAdvice]}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:AdviceRow">
             <Border Classes="card" Background="Transparent" Margin="0,0,0,7">
-              <Grid ColumnDefinitions="*,110" ColumnSpacing="10">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <StackPanel Spacing="3">
                   <TextBlock Text="{Binding Message}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                  <TextBlock Classes="small" Text="{Binding Summary}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Classes="small" Text="{Binding Summary}" TextWrapping="Wrap"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
-                  <ProgressBar Classes="score" Value="{Binding Share}" AutomationProperties.Name="{Binding Count}"/>
-                  <TextBlock Classes="small" Text="{Binding Count}" HorizontalAlignment="Right"/>
-                </StackPanel>
+                <TextBlock Grid.Column="1" Classes="small" Text="{Binding Count}" VerticalAlignment="Center"/>
               </Grid>
             </Border>
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-      <TextBlock Grid.Row="1" Margin="6" Text="{Binding AdvicePrompt}" Classes="small" TextWrapping="Wrap"
-                 IsVisible="{Binding AdviceEmpty}" IsHitTestVisible="False"/>
+      <StackPanel Grid.Row="1" Margin="6" Spacing="8" IsVisible="{Binding AdviceEmpty}">
+        <TextBlock Text="{Binding AdvicePrompt}" TextWrapping="Wrap"/>
+        <Button Content="{Binding Texts[ShowAllObservations]}" Command="{Binding ShowAllAdviceCommand}"
+                IsVisible="{Binding CanShowAllAdvice}"/>
+      </StackPanel>
     </Grid>
 
     <Border Grid.Column="2" Classes="inspector">
@@ -119,17 +129,7 @@
               </StackPanel>
             </StackPanel>
           </ScrollViewer>
-          <WrapPanel Grid.Row="1" ItemSpacing="6" LineSpacing="6">
-            <Button Classes="primary" Content="{Binding Texts[SaveChecklist]}">
-              <Button.Flyout>
-                <MenuFlyout Placement="TopEdgeAlignedLeft">
-                  <MenuItem Header="{Binding Texts[Markdown]}" Command="{Binding ChecklistMarkdownCommand}"/>
-                  <MenuItem Header="{Binding Texts[Csv]}" Command="{Binding ChecklistCsvCommand}"/>
-                </MenuFlyout>
-              </Button.Flyout>
-            </Button>
-            <Button Content="{Binding Texts[CopyRecords]}" Command="{Binding CopyRecordsCommand}"/>
-          </WrapPanel>
+          <Button Grid.Row="1" Content="{Binding Texts[CopyRecords]}" Command="{Binding CopyRecordsCommand}"/>
         </Grid>
       </Grid>
     </Border>

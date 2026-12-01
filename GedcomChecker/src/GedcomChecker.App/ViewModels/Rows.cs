@@ -8,6 +8,7 @@ public sealed partial class FilterRow : ObservableObject
 {
     [ObservableProperty] private string label = "";
     [ObservableProperty] private string count = "";
+    [ObservableProperty] private string accessibleLabel = "";
 }
 public sealed record FindingRow(Finding Finding, Texts Texts)
 {
@@ -67,7 +68,6 @@ public sealed record AdviceRow(AdvisorGroup Group, Texts Texts)
     public string Guidance => Texts[Group.Finding.Guidance];
     public string Count => Texts.Get("ObservationCount", Group.RecordCount);
     public string Summary => string.Join(" · ", Group.Variants.Where(variant => variant.Count > 0).Take(3).Select(Texts.Variant));
-    public double Share => 100.0 * Group.Variants[0].Count / Group.Count;
 }
 
 public sealed record ScoreRow(PersonScore Person, int? Value, IReadOnlySet<ScoreCategory> Enabled, Texts Texts)

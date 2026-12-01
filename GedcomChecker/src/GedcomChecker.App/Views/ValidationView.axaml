@@ -3,8 +3,8 @@
              x:Class="GedcomChecker.App.Views.ValidationView" x:Name="ValidationRoot" x:DataType="vm:WorkspaceViewModel">
   <UserControl.Styles>
     <Style Selector="ToggleButton.findingDisclosure:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.findingDisclosure:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource Blue}"/>
-      <Setter Property="Foreground" Value="{StaticResource Paper}"/>
+      <Setter Property="Background" Value="{DynamicResource ActionFill}"/>
+      <Setter Property="Foreground" Value="{DynamicResource ActionInk}"/>
     </Style>
     <Style Selector="PathIcon.findingChevron">
       <Setter Property="Width" Value="10"/>
@@ -18,25 +18,30 @@
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
   </UserControl.Styles>
-  <Grid ColumnDefinitions="178,*,300">
+  <Grid x:Name="ValidationLayout">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="178"/>
+      <ColumnDefinition Width="*" MinWidth="320"/>
+      <ColumnDefinition Width="Auto"/>
+      <ColumnDefinition Width="300" MinWidth="240"/>
+    </Grid.ColumnDefinitions>
     <Border Classes="sidebar">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="14">
           <StackPanel Spacing="3">
             <TextBlock Classes="section" Text="{Binding Texts[Results]}"/>
-            <ListBox Classes="filters" ItemsSource="{Binding FindingFilters}" SelectedIndex="{Binding FindingFilter}"
+            <ListBox Classes="filters namedFilters" ItemsSource="{Binding FindingFilters}" SelectedIndex="{Binding FindingFilter}"
                      AutomationProperties.Name="{Binding Texts[Results]}"/>
           </StackPanel>
           <StackPanel Spacing="3">
             <TextBlock Classes="section" Text="{Binding Texts[Severity]}"/>
-            <ListBox Classes="filters" ItemsSource="{Binding SeverityFilters}" SelectedIndex="{Binding SeverityFilter}"
+            <ListBox Classes="filters namedFilters" ItemsSource="{Binding SeverityFilters}" SelectedIndex="{Binding SeverityFilter}"
                      AutomationProperties.Name="{Binding Texts[Severity]}"/>
           </StackPanel>
           <StackPanel Spacing="4">
             <TextBlock Classes="section" Text="{Binding Texts[Checks]}"/>
             <CheckBox Content="{Binding Texts[SyntaxCheck]}" IsChecked="{Binding SyntaxEnabled}"/>
             <CheckBox Content="{Binding Texts[SemanticCheck]}" IsChecked="{Binding SemanticEnabled}"/>
-            <CheckBox Content="{Binding Texts[ShowWarnings]}" IsChecked="{Binding WarningsEnabled}"/>
           </StackPanel>
           <StackPanel Spacing="3">
             <TextBlock Classes="section" Text="{Binding Texts[GedcomVersion]}"/>
@@ -47,19 +52,34 @@
       </ScrollViewer>
     </Border>
 
-    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
-      <ItemsControl ItemsSource="{Binding ValidationMetrics}" Margin="12">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate><UniformGrid Columns="4" ColumnSpacing="8"/></ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-      </ItemsControl>
+    <Grid Grid.Column="1" x:Name="ResultsPanel" RowDefinitions="Auto,Auto,*" SizeChanged="UpdateResultWidth">
+      <StackPanel Margin="12" Spacing="6">
+        <DockPanel>
+          <ToggleButton x:Name="DetailsToggle" DockPanel.Dock="Right" IsChecked="True" Click="ToggleDetails"
+                        Content="{Binding Texts[ShowDetails]}"/>
+          <TextBlock Classes="section" Text="{Binding Texts[EntireFile]}" VerticalAlignment="Center"/>
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding ValidationMetrics}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Columns="4" ColumnSpacing="8"/></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </StackPanel>
       <Border Grid.Row="1" Classes="tableHeader">
-        <Grid ColumnDefinitions="24,74,61,54,*,78" ColumnSpacing="7">
+        <Grid ColumnSpacing="7">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="24"/>
+            <ColumnDefinition Width="72"/>
+            <ColumnDefinition Width="60"/>
+            <ColumnDefinition Width="48"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="{Binding #ValidationRoot.RecordColumnWidth}"/>
+          </Grid.ColumnDefinitions>
           <TextBlock Grid.Column="1" Text="{Binding Texts[Severity]}" Classes="small" FontWeight="SemiBold"/>
           <TextBlock Grid.Column="2" Text="{Binding Texts[Check]}" Classes="small" FontWeight="SemiBold"/>
           <TextBlock Grid.Column="3" Text="{Binding Texts[Line]}" Classes="small" FontWeight="SemiBold"/>
           <TextBlock Grid.Column="4" Text="{Binding Texts[Message]}" Classes="small" FontWeight="SemiBold"/>
-          <TextBlock Grid.Column="5" Text="{Binding Texts[Record]}" Classes="small" FontWeight="SemiBold"/>
+          <TextBlock Grid.Column="5" IsVisible="{Binding !#ValidationRoot.CompactResults}" Text="{Binding Texts[Record]}" Classes="small" FontWeight="SemiBold"/>
         </Grid>
       </Border>
       <ListBox Grid.Row="2" x:Name="FindingList" Classes="rows" ItemsSource="{Binding FindingEntries}"
@@ -75,14 +95,22 @@
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:FindingListItem">
             <Border Classes="tableRow" Padding="12,5">
-              <Grid ColumnDefinitions="24,74,61,54,*,78" ColumnSpacing="7" MinHeight="24">
+              <Grid MinHeight="24" ColumnSpacing="7">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="24"/>
+                  <ColumnDefinition Width="72"/>
+                  <ColumnDefinition Width="60"/>
+                  <ColumnDefinition Width="48"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="{Binding #ValidationRoot.RecordColumnWidth}"/>
+                </Grid.ColumnDefinitions>
                 <ToggleButton Classes="findingDisclosure" IsVisible="{Binding IsGroup}" IsChecked="{Binding IsExpanded, Mode=OneWay}"
                               Command="{Binding #ValidationRoot.((vm:WorkspaceViewModel)DataContext).ToggleFindingGroupCommand}"
                               CommandParameter="{Binding}" AutomationProperties.Name="{Binding DisclosureLabel}"
                               Background="Transparent" BorderThickness="0" Padding="0" Width="24" Height="24">
                   <PathIcon Classes="findingChevron" Classes.expanded="{Binding IsExpanded}"/>
                 </ToggleButton>
-                <Border IsVisible="{Binding IsOccurrence}" Width="2" Background="{StaticResource Line}" HorizontalAlignment="Center"/>
+                <Border IsVisible="{Binding IsOccurrence}" Width="2" Background="{DynamicResource Line}" HorizontalAlignment="Center"/>
                 <Border Grid.Column="1" Classes="chip" Tag="{Binding Row.Tone}"
                         HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="{Binding !IsOccurrence}">
                   <TextBlock Text="{Binding Row.Severity}" FontSize="12" FontWeight="SemiBold"/>
@@ -90,24 +118,36 @@
                 <TextBlock Grid.Column="2" Text="{Binding Row.Category}" VerticalAlignment="Center"
                            IsVisible="{Binding !IsOccurrence}"/>
                 <TextBlock Grid.Column="3" Classes="mono" Text="{Binding Line}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="3" Grid.ColumnSpan="2" Text="{Binding Message}" Classes="groupMessage"
-                           IsVisible="{Binding IsGroup}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="4" Text="{Binding Message}" Classes.mono="{Binding IsOccurrence}"
-                           IsVisible="{Binding !IsGroup}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="5" Text="{Binding CountLabel}" Classes="small" FontWeight="SemiBold"
-                           Foreground="{StaticResource Ink}" IsVisible="{Binding IsGroup}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="5" Classes="mono" Text="{Binding Xref}" IsVisible="{Binding !IsGroup}"
-                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="3" Grid.ColumnSpan="2" IsVisible="{Binding IsGroup}" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Message}" Classes="groupMessage" TextWrapping="Wrap" MaxLines="2"
+                             TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Classes="small" Text="{Binding CountLabel}" IsVisible="{Binding #ValidationRoot.CompactResults}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4" IsVisible="{Binding !IsGroup}" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Message}" Classes.mono="{Binding IsOccurrence}" TextWrapping="Wrap"
+                             MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Xref}" Classes="mono small" TextTrimming="CharacterEllipsis"
+                             IsVisible="{Binding #ValidationRoot.CompactResults}"/>
+                </StackPanel>
+                <Panel Grid.Column="5" IsVisible="{Binding !#ValidationRoot.CompactResults}" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding CountLabel}" Classes="small" FontWeight="SemiBold" IsVisible="{Binding IsGroup}"/>
+                  <TextBlock Classes="mono" Text="{Binding Xref}" IsVisible="{Binding !IsGroup}" TextTrimming="CharacterEllipsis"/>
+                </Panel>
               </Grid>
             </Border>
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-      <TextBlock Grid.Row="2" Margin="18" Text="{Binding FindingPrompt}" Classes="small" TextWrapping="Wrap"
-                 IsVisible="{Binding FindingsEmpty}" IsHitTestVisible="False"/>
+      <StackPanel Grid.Row="2" Margin="18" Spacing="8" IsVisible="{Binding FindingsEmpty}">
+        <TextBlock Text="{Binding FindingPrompt}" TextWrapping="Wrap"/>
+        <Button Content="{Binding Texts[ClearFilters]}" Command="{Binding ClearFindingFiltersCommand}"
+                IsVisible="{Binding CanClearFindingFilters}"/>
+      </StackPanel>
     </Grid>
 
-    <Border Grid.Column="2" Classes="inspector">
+    <GridSplitter Grid.Column="2" Width="6" Focusable="True" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                  IsVisible="{Binding #DetailsToggle.IsChecked}" AutomationProperties.Name="{Binding Texts[ResizeFindingDetails]}"/>
+    <Border Grid.Column="3" Classes="inspector" IsVisible="{Binding #DetailsToggle.IsChecked}">
       <Grid>
         <TextBlock Classes="small" Text="{Binding Texts[SelectFinding]}" TextWrapping="Wrap" IsVisible="{Binding !HasFindingSelection}"/>
         <ScrollViewer IsVisible="{Binding HasFindingSelection}" HorizontalScrollBarVisibility="Disabled">
@@ -125,7 +165,7 @@
             </StackPanel>
             <TextBlock Classes="small" Text="{Binding Texts[ChooseFindingOccurrence]}" TextWrapping="Wrap"
                        IsVisible="{Binding SelectedFindingEntry.IsGroup}"/>
-            <StackPanel Spacing="4" IsVisible="{Binding SelectedFinding.HasLine}">
+            <StackPanel Spacing="4" IsVisible="{Binding HasFindingLine}">
               <TextBlock Classes="section" Text="{Binding Texts[FileContext]}"/>
               <Border Classes="card" Padding="4">
                 <ItemsControl ItemsSource="{Binding SelectedFinding.Context}">
@@ -149,7 +189,7 @@
               </StackPanel>
             </Border>
             <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding !SelectedFindingEntry.IsGroup}">
-              <Button Classes="primary" Content="{Binding Texts[ShowInFile]}" IsEnabled="{Binding SelectedFinding.HasLine}"
+              <Button Classes="primary" Content="{Binding Texts[ShowInFile]}" IsEnabled="{Binding HasFindingLine}"
                       Command="{Binding ShowInFileCommand}"/>
               <Button Content="{Binding Texts[CopyReference]}" Command="{Binding CopyReferenceCommand}"/>
             </WrapPanel>

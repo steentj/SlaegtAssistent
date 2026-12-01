@@ -34,7 +34,7 @@
     <value>Read-only</value>
   </data>
   <data name="ExportReport" xml:space="preserve">
-    <value>Export report…</value>
+    <value>Export All Validation Findings…</value>
   </data>
   <data name="ReportTitle" xml:space="preserve">
     <value>GEDCOM validation report</value>
@@ -43,7 +43,7 @@
     <value>Checklist</value>
   </data>
   <data name="SaveChecklist" xml:space="preserve">
-    <value>Save checklist…</value>
+    <value>Save Shown Observations…</value>
   </data>
   <data name="Previous" xml:space="preserve">
     <value>Previous lines</value>
@@ -67,7 +67,7 @@
     <value>The original file is never changed</value>
   </data>
   <data name="Busy" xml:space="preserve">
-    <value>Validating {0}…</value>
+    <value>Analyzing file {0}…</value>
   </data>
   <data name="ExportBusy" xml:space="preserve">
     <value>Saving export…</value>
@@ -171,9 +171,6 @@
   <data name="SemanticCheck" xml:space="preserve">
     <value>Semantic validation</value>
   </data>
-  <data name="ShowWarnings" xml:space="preserve">
-    <value>Show warnings</value>
-  </data>
   <data name="GedcomVersion" xml:space="preserve">
     <value>GEDCOM version</value>
   </data>
@@ -213,9 +210,6 @@
   <data name="Close" xml:space="preserve">
     <value>Close</value>
   </data>
-  <data name="EmptyOpen" xml:space="preserve">
-    <value>Open a GEDCOM file to get started.</value>
-  </data>
   <data name="EmptyFindings" xml:space="preserve">
     <value>No findings match the filters.</value>
   </data>
@@ -223,7 +217,7 @@
     <value>No observations match the filters.</value>
   </data>
   <data name="EmptyPeople" xml:space="preserve">
-    <value>No individuals match the filters.</value>
+    <value>No people match the search with the selected filter.</value>
   </data>
   <data name="SelectFinding" xml:space="preserve">
     <value>Select a finding to see its context and guidance.</value>
@@ -923,4 +917,70 @@
   </data>
   <data name="CopyPage" xml:space="preserve"><value>Copy displayed lines</value></data>
   <data name="OfficialStandard" xml:space="preserve"><value>Official GEDCOM specifications</value></data>
+  <data name="ExportShort" xml:space="preserve">
+    <value>Export…</value>
+  </data>
+  <data name="OpenGedcom" xml:space="preserve">
+    <value>Open GEDCOM File…</value>
+  </data>
+  <data name="AnalysisComplete" xml:space="preserve">
+    <value>Analysis complete.</value>
+  </data>
+  <data name="SaveCollision" xml:space="preserve">
+    <value>A file named {0} already exists.</value>
+  </data>
+  <data name="ChooseNewName" xml:space="preserve">
+    <value>Choose a New Name</value>
+  </data>
+  <data name="EntireFile" xml:space="preserve">
+    <value>Entire File</value>
+  </data>
+  <data name="NoFindings" xml:space="preserve">
+    <value>No validation findings.</value>
+  </data>
+  <data name="ClearFilters" xml:space="preserve">
+    <value>Clear Filters</value>
+  </data>
+  <data name="NoAdvice" xml:space="preserve">
+    <value>No observations in this file.</value>
+  </data>
+  <data name="ShowAllObservations" xml:space="preserve">
+    <value>Show All Observations</value>
+  </data>
+  <data name="NoPeople" xml:space="preserve">
+    <value>No people in this file.</value>
+  </data>
+  <data name="NoPeopleInScore" xml:space="preserve">
+    <value>No people match the selected score range.</value>
+  </data>
+  <data name="ClearSearch" xml:space="preserve">
+    <value>Clear Search</value>
+  </data>
+  <data name="ShowDetails" xml:space="preserve">
+    <value>Show Details</value>
+  </data>
+  <data name="ResizeFindingDetails" xml:space="preserve">
+    <value>Resize Finding Details</value>
+  </data>
+  <data name="FindingFilterCount" xml:space="preserve">
+    <value>{0}, {1} findings</value>
+  </data>
+  <data name="FindingFilterCountOne" xml:space="preserve">
+    <value>{0}, {1} finding</value>
+  </data>
+  <data name="AdviceFilterCount" xml:space="preserve">
+    <value>{0}, {1} observations</value>
+  </data>
+  <data name="AdviceFilterCountOne" xml:space="preserve">
+    <value>{0}, {1} observation</value>
+  </data>
+  <data name="PeopleFilterCount" xml:space="preserve">
+    <value>{0}, {1} people</value>
+  </data>
+  <data name="PeopleFilterCountOne" xml:space="preserve">
+    <value>{0}, {1} person</value>
+  </data>
+  <data name="ViewMenu" xml:space="preserve">
+    <value>View</value>
+  </data>
 </root>

@@ -34,7 +34,7 @@
     <value>Skrivebeskyttet</value>
   </data>
   <data name="ExportReport" xml:space="preserve">
-    <value>Eksportér rapport…</value>
+    <value>Eksportér alle valideringsfund…</value>
   </data>
   <data name="ReportTitle" xml:space="preserve">
     <value>GEDCOM-valideringsrapport</value>
@@ -43,7 +43,7 @@
     <value>Huskeliste</value>
   </data>
   <data name="SaveChecklist" xml:space="preserve">
-    <value>Gem som huskeliste…</value>
+    <value>Gem viste observationer…</value>
   </data>
   <data name="Previous" xml:space="preserve">
     <value>Forrige linjer</value>
@@ -67,7 +67,7 @@
     <value>Originalfilen ændres aldrig</value>
   </data>
   <data name="Busy" xml:space="preserve">
-    <value>Validerer {0}…</value>
+    <value>Analyserer filen {0}…</value>
   </data>
   <data name="ExportBusy" xml:space="preserve">
     <value>Gemmer eksport…</value>
@@ -171,9 +171,6 @@
   <data name="SemanticCheck" xml:space="preserve">
     <value>Semantisk validering</value>
   </data>
-  <data name="ShowWarnings" xml:space="preserve">
-    <value>Vis advarsler</value>
-  </data>
   <data name="GedcomVersion" xml:space="preserve">
     <value>GEDCOM-version</value>
   </data>
@@ -213,9 +210,6 @@
   <data name="Close" xml:space="preserve">
     <value>Luk</value>
   </data>
-  <data name="EmptyOpen" xml:space="preserve">
-    <value>Åbn en GEDCOM-fil for at komme i gang.</value>
-  </data>
   <data name="EmptyFindings" xml:space="preserve">
     <value>Ingen fund matcher filtrene.</value>
   </data>
@@ -223,7 +217,7 @@
     <value>Ingen observationer matcher filtrene.</value>
   </data>
   <data name="EmptyPeople" xml:space="preserve">
-    <value>Ingen personer matcher filtrene.</value>
+    <value>Ingen personer matcher søgningen med det valgte filter.</value>
   </data>
   <data name="SelectFinding" xml:space="preserve">
     <value>Vælg et fund for at se linjer og rettevejledning.</value>
@@ -923,4 +917,70 @@
   </data>
   <data name="CopyPage" xml:space="preserve"><value>Kopiér viste linjer</value></data>
   <data name="OfficialStandard" xml:space="preserve"><value>Officielle GEDCOM-specifikationer</value></data>
+  <data name="ExportShort" xml:space="preserve">
+    <value>Eksportér…</value>
+  </data>
+  <data name="OpenGedcom" xml:space="preserve">
+    <value>Åbn GEDCOM-fil…</value>
+  </data>
+  <data name="AnalysisComplete" xml:space="preserve">
+    <value>Analysen er færdig.</value>
+  </data>
+  <data name="SaveCollision" xml:space="preserve">
+    <value>Der findes allerede en fil med navnet {0}.</value>
+  </data>
+  <data name="ChooseNewName" xml:space="preserve">
+    <value>Vælg et nyt navn</value>
+  </data>
+  <data name="EntireFile" xml:space="preserve">
+    <value>Hele filen</value>
+  </data>
+  <data name="NoFindings" xml:space="preserve">
+    <value>Ingen valideringsfund.</value>
+  </data>
+  <data name="ClearFilters" xml:space="preserve">
+    <value>Nulstil filtre</value>
+  </data>
+  <data name="NoAdvice" xml:space="preserve">
+    <value>Ingen observationer i filen.</value>
+  </data>
+  <data name="ShowAllObservations" xml:space="preserve">
+    <value>Vis alle observationer</value>
+  </data>
+  <data name="NoPeople" xml:space="preserve">
+    <value>Filen indeholder ingen personer.</value>
+  </data>
+  <data name="NoPeopleInScore" xml:space="preserve">
+    <value>Ingen personer matcher det valgte interval.</value>
+  </data>
+  <data name="ClearSearch" xml:space="preserve">
+    <value>Ryd søgning</value>
+  </data>
+  <data name="ShowDetails" xml:space="preserve">
+    <value>Vis detaljer</value>
+  </data>
+  <data name="ResizeFindingDetails" xml:space="preserve">
+    <value>Justér detaljernes bredde</value>
+  </data>
+  <data name="FindingFilterCount" xml:space="preserve">
+    <value>{0}, {1} fund</value>
+  </data>
+  <data name="FindingFilterCountOne" xml:space="preserve">
+    <value>{0}, {1} fund</value>
+  </data>
+  <data name="AdviceFilterCount" xml:space="preserve">
+    <value>{0}, {1} observationer</value>
+  </data>
+  <data name="AdviceFilterCountOne" xml:space="preserve">
+    <value>{0}, {1} observation</value>
+  </data>
+  <data name="PeopleFilterCount" xml:space="preserve">
+    <value>{0}, {1} personer</value>
+  </data>
+  <data name="PeopleFilterCountOne" xml:space="preserve">
+    <value>{0}, {1} person</value>
+  </data>
+  <data name="ViewMenu" xml:space="preserve">
+    <value>Vis</value>
+  </data>
 </root>

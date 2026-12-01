@@ -108,20 +108,44 @@ public sealed class WindowTests
         try
         {
             Application.Current!.Name.Should().Be("GedCom Validator");
-            var menus = NativeMenu.GetMenu(window)!.Items.OfType<NativeMenuItem>().ToArray();
-            menus.Select(menu => menu.Header).Should().Equal("Fil", "Hjælp");
-            var open = menus[0].Menu!.Items.OfType<NativeMenuItem>().Single();
-            open.Header.Should().Be("Åben GedCom…");
-            open.Gesture.Should().Be(new KeyGesture(Key.O,
-                OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control));
-            await open.Command.Should().BeAssignableTo<IAsyncRelayCommand>().Subject.ExecuteAsync(null);
-            workspace.Status.Should().Contain("fejl.ged");
+            NativeMenuItem[]? menus = null;
+            Menu? windowMenu = null;
+            if (OperatingSystem.IsMacOS())
+            {
+                menus = NativeMenu.GetMenu(window)!.Items.OfType<NativeMenuItem>().ToArray();
+                menus.Select(menu => menu.Header).Should().Equal("Fil", "Vis", "Hjælp");
+                var fileActions = menus[0].Menu!.Items.OfType<NativeMenuItem>().Where(item => item is not NativeMenuItemSeparator).ToArray();
+                fileActions[0].Header.Should().Be("Åben GedCom…");
+                fileActions[0].Gesture.Should().Be(new KeyGesture(Key.O, KeyModifiers.Meta));
+                fileActions[1].Gesture.Should().Be(new KeyGesture(Key.R, KeyModifiers.Meta));
+                fileActions[1].Command!.CanExecute(null).Should().BeFalse();
+                fileActions[2].IsEnabled.Should().BeFalse();
+                await fileActions[0].Command.Should().BeAssignableTo<IAsyncRelayCommand>().Subject.ExecuteAsync(null);
+                fileActions[2].IsEnabled.Should().BeTrue();
+                var tabs = menus[1].Menu!.Items.OfType<NativeMenuItem>().ToArray();
+                tabs[2].Gesture.Should().Be(new KeyGesture(Key.D3, KeyModifiers.Meta));
+                tabs[2].Command!.Execute(null);
+                tabs[2].IsChecked.Should().BeTrue();
+                tabs[0].IsChecked.Should().BeFalse();
 
-            var help = menus[1].Menu!.Items.OfType<NativeMenuItem>().Single();
-            help.Command!.Execute(null);
-            help.Command.Execute(null);
+                var help = menus[2].Menu!.Items.OfType<NativeMenuItem>().Single();
+                help.Command!.Execute(null);
+                help.Command.Execute(null);
+            }
+            else
+            {
+                windowMenu = window.FindControl<Menu>("WindowMenu")!;
+                windowMenu.Items.OfType<MenuItem>().Select(menu => menu.Header).Should().Equal("Fil", "Vis", "Hjælp");
+                var fileActions = ((MenuItem)windowMenu.Items[0]!).Items.OfType<MenuItem>().ToArray();
+                await fileActions[0].Command.Should().BeAssignableTo<IAsyncRelayCommand>().Subject.ExecuteAsync(null);
+                var help = ((MenuItem)windowMenu.Items[2]!).Items.OfType<MenuItem>().Single();
+                help.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+            }
+
+            workspace.Status.Should().Contain("fejl.ged");
             var introduction = window.OwnedWindows.OfType<IntroductionWindow>().Should().ContainSingle().Subject;
-            NativeMenu.GetMenu(introduction).Should().BeSameAs(NativeMenu.GetMenu(window));
+            if (OperatingSystem.IsMacOS())
+                NativeMenu.GetMenu(introduction).Should().BeSameAs(NativeMenu.GetMenu(window));
             introduction.Title.Should().Be("Kom i gang med GedCom Validator");
             introduction.GetVisualDescendants().OfType<TextBlock>().Should()
                 .Contain(text => text.Text == "Hvad er en GEDCOM-fil?");
@@ -129,7 +153,10 @@ public sealed class WindowTests
 
             workspace.SwitchEnglishCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
-            menus.Select(menu => menu.Header).Should().Equal("File", "Help");
+            if (menus is not null)
+                menus.Select(menu => menu.Header).Should().Equal("File", "View", "Help");
+            if (windowMenu is not null)
+                windowMenu.Items.OfType<MenuItem>().Select(menu => menu.Header).Should().Equal("File", "View", "Help");
             introduction.Title.Should().Be("Getting started with GedCom Validator");
             introduction.GetVisualDescendants().OfType<TextBlock>().Should()
                 .Contain(text => text.Text == "What is a GEDCOM file?");
@@ -229,6 +256,8 @@ public sealed class WindowTests
             workspace.FindingEntries[1].IsGroup.Should().BeFalse();
             workspace.SeverityFilters[1].Count.Should().Be("1.827");
             workspace.SelectedFinding.Should().BeNull();
+            workspace.HasFindingLine.Should().BeFalse();
+            workspace.ShowInFileCommand.CanExecute(null).Should().BeFalse();
 
             var arrow = list.GetVisualDescendants().OfType<ToggleButton>()
                 .Single(button => button.Classes.Contains("findingDisclosure") && button.IsVisible);
@@ -242,6 +271,7 @@ public sealed class WindowTests
             second.Message.Should().Be("2 CREA");
             list.SelectedItem = second;
             workspace.SelectedFinding!.Finding.RecordXref.Should().Be("@I2@");
+            workspace.HasFindingLine.Should().BeTrue();
             window.GetVisualDescendants().OfType<SelectableTextBlock>()
                 .Should().Contain(block => block.IsVisible && block.Text!.Contains("INDI → BIRT → CREA"));
             workspace.SelectedFinding.Context.Should().ContainSingle(line => line.IsSelected && line.Text == "2 CREA");
@@ -284,6 +314,136 @@ public sealed class WindowTests
         return true;
     }, CancellationToken.None);
 
+    [Fact]
+    public Task TomtilstandeFiltreOgDetaljerVirkerVedMindsteVindue() => Session.Value.Dispatch(async () =>
+    {
+        var files = new TestFiles();
+        var workspace = new WorkspaceViewModel(files);
+        var window = new MainWindow { DataContext = workspace, Width = 1000, Height = 650 };
+        window.Show();
+        try
+        {
+            var start = window.FindControl<Button>("StartOpenButton")!;
+            start.IsEffectivelyVisible.Should().BeTrue();
+            window.FindControl<Button>("OpenButton")!.IsEffectivelyVisible.Should().BeFalse();
+            Capture(window, "start");
+            Click(window, start);
+            await workspace.OpenCommand.ExecutionTask!;
+            Dispatcher.UIThread.RunJobs();
+
+            var validation = window.GetVisualDescendants().OfType<ValidationView>().Single();
+            validation.CompactResults.Should().BeTrue();
+            var results = validation.FindControl<Grid>("ResultsPanel")!;
+            var initialWidth = results.Bounds.Width;
+            var splitter = validation.GetVisualDescendants().OfType<GridSplitter>().Single();
+            splitter.Focus().Should().BeTrue();
+            window.KeyPressQwerty(PhysicalKey.ArrowLeft, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+            var resizedWidth = results.Bounds.Width;
+            resizedWidth.Should().BeLessThan(initialWidth);
+            var details = validation.FindControl<ToggleButton>("DetailsToggle")!;
+            Click(window, details);
+            results.Bounds.Width.Should().BeGreaterThan(initialWidth);
+            validation.CompactResults.Should().BeFalse();
+            Click(window, details);
+            results.Bounds.Width.Should().Be(resizedWidth);
+
+            foreach (var category in new[] { 1, 2 })
+            {
+                workspace.FindingFilter = category;
+                workspace.SeverityFilter = 2;
+                var occurrences = workspace.FindingEntries.Sum(entry => entry.IsGroup ? int.Parse(entry.CountLabel.Split(' ')[0], System.Globalization.NumberStyles.Number, workspace.Texts.Culture) : 1);
+                workspace.SeverityFilters[2].Count.Should().Be(occurrences.ToString("N0", workspace.Texts.Culture));
+            }
+            workspace.SyntaxEnabled = workspace.SemanticEnabled = false;
+            workspace.FindingPrompt.Should().Be("Ingen fund matcher filtrene.");
+            workspace.CanClearFindingFilters.Should().BeTrue();
+            workspace.ClearFindingFiltersCommand.Execute(null);
+            workspace.FindingEntries.Should().NotBeEmpty();
+            workspace.FindingFilters[0].AccessibleLabel.Should().StartWith("Alle fund, ");
+
+            workspace.SwitchEnglishCommand.Execute(null);
+            workspace.FindingFilters[0].AccessibleLabel.Should().StartWith("All findings, ");
+            var filterList = validation.GetVisualDescendants().OfType<ListBox>()
+                .First(list => Equals(list.ItemsSource, workspace.FindingFilters));
+            AutomationProperties.GetName(filterList.ContainerFromIndex(0)!)
+                .Should().Be(workspace.FindingFilters[0].AccessibleLabel);
+            Capture(window, "english-minimum");
+            window.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+            Capture(window, "english-minimum-dark");
+
+            workspace.SelectAdviceCommand.Execute(null);
+            workspace.TopicFilter = 1;
+            workspace.CanShowAllAdvice.Should().BeTrue();
+            workspace.ShowAllAdviceCommand.Execute(null);
+            workspace.StrictnessIndex.Should().Be((int)Strictness.Pedantic);
+            workspace.Advice.Should().NotBeEmpty();
+
+            workspace.SelectCompletenessCommand.Execute(null);
+            workspace.Search = "xxx-søgning";
+            var completeness = window.GetVisualDescendants().OfType<CompletenessView>().Single();
+            Dispatcher.UIThread.RunJobs();
+            Click(window, completeness.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, "Clear Search")));
+            workspace.Search.Should().BeEmpty();
+            completeness.FindControl<TextBox>("PersonSearch")!.IsFocused.Should().BeTrue();
+
+            workspace.SelectValidationCommand.Execute(null);
+            var loading = workspace.LoadAsync(Path.Combine(AppContext.BaseDirectory, "testdata", "ren.ged"));
+            workspace.IsProcessing.Should().BeTrue();
+            workspace.Status.Should().Contain("fejl.ged");
+            await loading;
+            workspace.IsProcessing.Should().BeFalse();
+            workspace.Status.Should().Contain("ren.ged");
+            workspace.StatusNote.Should().Be("Analysis complete.");
+            workspace.FindingPrompt.Should().Be("No validation findings.");
+            workspace.CanClearFindingFilters.Should().BeFalse();
+            await workspace.LoadAsync(files.InputPath + ".mangler");
+            workspace.Status.Should().Contain("ren.ged");
+            workspace.StatusNote.Should().Be(workspace.Texts["ReadFailed"]);
+        }
+        finally
+        {
+            window.Close();
+        }
+        return true;
+    }, CancellationToken.None);
+
+    [Fact]
+    public async Task OptagetEksportnavnKanPrøvesIgenMedSammeObservationer()
+    {
+        var original = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".csv");
+        var replacement = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".csv");
+        var files = new TestFiles();
+        files.SavePaths.Enqueue(original);
+        files.SavePaths.Enqueue(replacement);
+        var workspace = new WorkspaceViewModel(files);
+        try
+        {
+            await File.WriteAllTextAsync(original, "Bevar indhold");
+            await workspace.OpenCommand.ExecuteAsync(null);
+            workspace.StrictnessIndex = (int)Strictness.Pedantic;
+            workspace.TopicFilter = 1;
+            workspace.SelectedVariant = workspace.Variants.Single(row => row.Variant.LabelKey == "CensusEvent");
+            await workspace.ChecklistCsvCommand.ExecuteAsync(null);
+            workspace.HasExportCollision.Should().BeTrue();
+            workspace.RetryExportCommand.CanExecute(null).Should().BeTrue();
+            (await File.ReadAllTextAsync(original)).Should().Be("Bevar indhold");
+
+            workspace.TopicFilter = 0;
+            await workspace.RetryExportCommand.ExecuteAsync(null);
+            workspace.HasExportCollision.Should().BeFalse();
+            var checklist = await File.ReadAllTextAsync(replacement);
+            checklist.Should().Contain("RÅD-001").And.Contain("1 CENS").And.NotContain("1 EVEN");
+            System.Text.RegularExpressions.Regex.Matches(checklist, ""","RÅD-\d{3}",""")
+                .Select(match => match.Value).Should().NotBeEmpty().And.OnlyContain(value => value.Contains("RÅD-001"));
+        }
+        finally
+        {
+            File.Delete(original);
+            File.Delete(replacement);
+        }
+    }
+
     private static void Click(Window window, Control control)
     {
         var point = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
@@ -305,13 +465,14 @@ public sealed class WindowTests
         public string InputPath { get; init; } = Path.Combine(AppContext.BaseDirectory, "testdata", "fejl.ged");
         public int? PreviewLine { get; private set; }
         public string Clipboard { get; private set; } = "";
+        public Queue<string?> SavePaths { get; } = new();
         public string ExportPath { get; } = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
 
         public Task<string?> OpenAsync(Texts texts) =>
             Task.FromResult<string?>(InputPath);
 
         public Task<string?> SaveAsync(Texts texts, string title, string suggestedName, ExportFormat format) =>
-            Task.FromResult<string?>(format == ExportFormat.Json ? ExportPath : null);
+            Task.FromResult(SavePaths.TryDequeue(out var path) ? path : format == ExportFormat.Json ? ExportPath : null);
 
         public Task CopyAsync(string text)
         {

@@ -6,7 +6,7 @@
         <StackPanel Spacing="14">
           <StackPanel Spacing="3">
             <TextBlock Classes="section" Text="{Binding Texts[People]}"/>
-            <ListBox Classes="filters" ItemsSource="{Binding ScoreFilters}" SelectedIndex="{Binding ScoreFilter}"
+            <ListBox Classes="filters namedFilters" ItemsSource="{Binding ScoreFilters}" SelectedIndex="{Binding ScoreFilter}"
                      AutomationProperties.Name="{Binding Texts[People]}"/>
           </StackPanel>
           <StackPanel Spacing="3">
@@ -31,7 +31,7 @@
           <ItemsPanelTemplate><UniformGrid Columns="4" ColumnSpacing="8"/></ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
       </ItemsControl>
-      <TextBox Grid.Row="1" Text="{Binding Search}" PlaceholderText="{Binding Texts[SearchPerson]}"
+      <TextBox Grid.Row="1" x:Name="PersonSearch" Text="{Binding Search}" PlaceholderText="{Binding Texts[SearchPerson]}"
                AutomationProperties.Name="{Binding Texts[SearchPerson]}" Margin="12,0,12,10"/>
       <Border Grid.Row="2" Classes="tableHeader">
         <Grid ColumnDefinitions="1.25*,88,100,1.05*" ColumnSpacing="9">
@@ -62,8 +62,12 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-      <TextBlock Grid.Row="3" Margin="18" Text="{Binding PeoplePrompt}" Classes="small" TextWrapping="Wrap"
-                 IsVisible="{Binding PeopleEmpty}" IsHitTestVisible="False"/>
+      <StackPanel Grid.Row="3" Margin="18" Spacing="8" IsVisible="{Binding PeopleEmpty}">
+        <TextBlock Text="{Binding PeoplePrompt}" TextWrapping="Wrap"/>
+        <Button Content="{Binding Texts[ClearSearch]}" Click="ClearPersonSearch" IsVisible="{Binding CanClearSearch}"/>
+        <Button Content="{Binding Texts[ClearFilters]}" Command="{Binding ClearScoreFilterCommand}"
+                IsVisible="{Binding CanClearScoreFilter}"/>
+      </StackPanel>
     </Grid>
 
     <Border Grid.Column="2" Classes="inspector">
@@ -80,7 +84,7 @@
             <ItemsControl ItemsSource="{Binding SelectedPerson.Parts}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ScorePartRow">
-                  <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,8">
+                  <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,8">
                     <StackPanel Spacing="3">
                       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                         <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap"/>

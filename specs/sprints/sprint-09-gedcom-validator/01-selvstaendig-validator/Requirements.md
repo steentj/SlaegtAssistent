@@ -26,3 +26,7 @@ I fanen **Validering** samles gentagelser af samme fund i en sammenfoldet række
 ## Henvisninger til GEDCOM-standarden
 
 Valideringsfund, der henviser til et krav i GEDCOM, viser standardens udgave, side og regel ved det valgte fund. Henvisningen følger kontrolprofilen og medtages i Markdown- og JSON-rapporterne. Fejl fra validatorens egne datakontroller forklares som sådanne.
+
+## Rettelser efter GUI-gennemgangen
+
+Vis en åbningshandling før første analyse, og giv filtrerede tomtilstande en relevant handling. Filtertal skal afspejle de øvrige filtre og tælle alle forekomster. Fundbeskeder skal kunne læses ved minimumsstørrelsen, og filkontekst vises kun ved et fund med linje. Rapporten dækker hele analysen, og huskelisten bruger viste rådgivergrupper og valgte anbefalinger. Brug platformens menuer og genveje. Følg systemtemaet og giv filterrækker og status læsbare navne for hjælpeteknologi.

@@ -81,13 +81,24 @@ public static class ReportWriter
         try
         {
             await File.WriteAllTextAsync(temporary, content, new UTF8Encoding(false)).ConfigureAwait(false);
-            File.Move(temporary, fullPath, overwrite: false);
+            try
+            {
+                File.Move(temporary, fullPath, overwrite: false);
+            }
+            catch (IOException exception) when (IsDestinationCollision(exception))
+            {
+                throw new ExportDestinationExistsException(exception);
+            }
         }
         finally
         {
             File.Delete(temporary);
         }
     }
+
+    private static bool IsDestinationCollision(IOException exception) => OperatingSystem.IsWindows()
+        ? exception.HResult is unchecked((int)0x80070050) or unchecked((int)0x800700B7)
+        : exception.HResult == 17; // EEXIST
 
     private static void Table(StringBuilder builder, params string[] headings)
     {
@@ -112,4 +123,13 @@ public static class ReportWriter
 
     private static bool StartsWithAny(this string value, params char[] characters) =>
         value.Length > 0 && characters.Contains(value[0]);
+}
+
+
+public sealed class ExportDestinationExistsException : IOException
+{
+    internal ExportDestinationExistsException(IOException innerException)
+        : base("Eksportdestinationen findes allerede.", innerException)
+    {
+    }
 }

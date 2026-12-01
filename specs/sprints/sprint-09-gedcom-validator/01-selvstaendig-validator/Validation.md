@@ -40,3 +40,13 @@ Kontrollér henvisninger for 5.5, 5.5.1 og 7.0, herunder regelvarianter med fors
 Byg macOS-pakken og åbn `fejl.ged` og `ren.ged` via Cmd+O med et aktivt tilgængelighedsværktøj. Genvalidér med Cmd+R, og skift kontrolprofil. Vinduet skal blive åbent, og statuslinjen skal vise den aktuelle fil og kontrolprofil. Prøven dækker overgangen fra statusbeskeden om indlæsning til tom statustekst, som medførte et nedbrud i Avalonia 12.1.0.
 
 Med Avalonia 12.1.5 viste den nybyggede macOS-pakke 22 fejl for `fejl.ged` og nul fejl for `ren.ged`. Genvalidering, skift til kontrolprofil 7.0 og åbning af den skrivebeskyttede filvisning virkede med macOS' tilgængelighedsgrænseflade aktiv. Alle 68 automatiske tests bestod i Release.
+
+## Rettelser efter GUI-gennemgangen
+
+Kontrollér DA/EN ved 1000 × 650, begge temaer, kompakte fundrækker, gruppeudfoldning, filtertal og navne, tomtilstande, genveje og begge eksportomfang. Kontrollér navnekollision og genforsøg uden overskrivning. Gentag filåbning, genvalidering og profilskift i macOS-pakken og afprøv VoiceOver og Windows Narrator, når de er tilgængelige.
+
+Alle 70 tests bestod i Release. Vinduestestene kontrollerede minimumsstørrelsen, tastaturbetjening af skillelinjen, søgefeltets fokus efter rydning, filtertal og fulde tilgængelighedsnavne. Eksporttesten bekræftede, at det eksisterende indhold bevares, og at et genforsøg gemmer de oprindeligt viste rådgivergrupper med brugerens valg. De målte tekstpar i appens egne farver havde mindst 6,05:1 i lyst tema og 6,65:1 i mørkt tema.
+
+Den signerede macOS-pakke åbnede begge prøvefiler med Cmd+O. Genvalidering, faneskift fra personsøgningen, valg af kontrolprofil 7.0, kopiering af reference, skrivebeskyttet filvisning og JSON-eksport virkede. Tilgængelighedstræet viste status, valgte filtre og deres lokaliserede navne. Der kom ingen ny nedbrudsrapport under prøven.
+
+Windows x64 blev publiceret på macOS. Kørsel på Windows, Windows’ kontrasttema og oplæsning med VoiceOver og Narrator afventer kontrol.
