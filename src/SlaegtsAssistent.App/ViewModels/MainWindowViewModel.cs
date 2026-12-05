@@ -35,6 +35,7 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
     private readonly IMarkdownCheatSheetService _markdownCheatSheetService;
     private readonly ITemplateCheatSheetService _templateCheatSheetService;
     private readonly IGedcomHelpService _gedcomHelpService;
+    private readonly IGedcomValidationService? _gedcomValidationService;
     private readonly IPartialImportDialogService _partialImportDialogService;
     private readonly IVersionControlService _versionControlService;
     private readonly VersioningWorkflow _versioningWorkflow;
@@ -85,7 +86,8 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
         IVersionControlService? versionControlService = null,
         VersioningWorkflow? versioningWorkflow = null,
         IVersionHistoryWindowService? versionHistoryWindowService = null,
-        IVersionDiffWindowService? versionDiffWindowService = null)
+        IVersionDiffWindowService? versionDiffWindowService = null,
+        IGedcomValidationService? gedcomValidationService = null)
     {
         _gedcomLoader = gedcomLoader;
         _gedcomFilePickerService = gedcomFilePickerService;
@@ -103,6 +105,7 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
         _markdownCheatSheetService = markdownCheatSheetService ?? new NullMarkdownCheatSheetService();
         _templateCheatSheetService = templateCheatSheetService ?? new NullTemplateCheatSheetService();
         _gedcomHelpService = gedcomHelpService ?? new NullGedcomHelpService();
+        _gedcomValidationService = gedcomValidationService;
         _partialImportDialogService = partialImportDialogService ?? new RejectingPartialImportDialogService();
         _versionControlService = versionControlService ?? new NullVersionControlService();
         var diffService = versionDiffWindowService ?? new NullVersionDiffWindowService();
@@ -539,6 +542,9 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
     {
         _gedcomHelpService.Show();
     }
+
+    [RelayCommand]
+    private void ShowGedcomValidation() => _gedcomValidationService?.Show(SelectedGedcomFilePath);
 
     string? IVersioningHost.WorkspaceFolder => StandardMarkdownOutputFolder;
     bool IVersioningHost.IsBusyWithImport => IsImporting;

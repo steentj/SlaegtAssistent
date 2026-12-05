@@ -50,3 +50,10 @@ Alle 70 tests bestod i Release. Vinduestestene kontrollerede minimumsstørrelsen
 Den signerede macOS-pakke åbnede begge prøvefiler med Cmd+O. Genvalidering, faneskift fra personsøgningen, valg af kontrolprofil 7.0, kopiering af reference, skrivebeskyttet filvisning og JSON-eksport virkede. Tilgængelighedstræet viste status, valgte filtre og deres lokaliserede navne. Der kom ingen ny nedbrudsrapport under prøven.
 
 Windows x64 blev publiceret på macOS. Kørsel på Windows, Windows’ kontrasttema og oplæsning med VoiceOver og Narrator afventer kontrol.
+
+## Kontrol den 5. december 2026
+
+- Alle 72 tests bestod i Release efter gendannelse med låst pakkeopløsning. To nye regressionstests bekræfter, at automatisk profilvalg og visning bruger samme versionsdeklaration ved gentagne `HEAD`-poster, og at et `VERS` på forkert niveau udløser en diagnose og tilbagefald til 5.5.1.
+- Ydelsesprøven læste og analyserede 100.000 personer og 50.000 familier på 1,86 sekunder på udviklingsmaskinens Apple Silicon.
+- Den lokalt signerede macOS-pakke bestod signaturkontrollen. Med en aktiv skærm bekræftede macOS' tilgængelighedsgrænseflade filåbning med Cmd+O for `fejl.ged` og `ren.ged`, genvalidering med Cmd+R og skift mellem alle tre faner med Cmd+1–3. Opstart uden en aktiv skærm ramte en kendt Avalonia-fejl i gengivelsen. [Avalonia-fejlrapport](https://github.com/AvaloniaUI/Avalonia/issues/18895)
+- Windows x64 blev bygget som en selvstændig `.exe` på macOS. Kørsel på Windows, Windows’ kontrasttema og oplæsning med VoiceOver og Narrator er fortsat uprøvet.

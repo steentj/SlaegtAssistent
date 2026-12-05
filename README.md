@@ -112,6 +112,12 @@ Vælg **Fil → Eksportér biografier…**, og markér op til 100 personer. Væl
 
 De lokale værktøjspakker kan genskabes fra projektets arkiver på macOS arm64, Linux x64 og Windows x64. Mac-pakken er afprøvet lokalt; Linux- og Windows-pakkerne er foreløbigt afprøvet under emulering. Native platformprøver og samlet distributionsaccept mangler fortsat. Se [valideringsjournalen](specs/sprints/sprint-07c-biografieksport/Validation.md).
 
+### Kontrollér en GEDCOM-fil
+
+Vælg **Fil → Kontrollér GEDCOM…**. Du kan kontrollere den aktive fils aktuelle indhold på disken eller åbne en anden fil. Brug **Validering**, **Rådgiver** og **Fuldstændighed** til at gennemgå fundene og gemme en lokal rapport. Kontrollen er skrivebeskyttet og kan bruges før import.
+
+Den selvstændige app og de fælles biblioteker udgives i [GEDCOM Checkers repository](https://github.com/steentj/GedcomChecker).
+
 ### Test
 
 ```bash

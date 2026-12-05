@@ -34,7 +34,8 @@ public sealed class MainWindowMenuTests
                 var menu = NativeMenu.GetMenu(window)!;
                 var file = ((NativeMenuItem)menu.Items[0]).Menu!;
                 ((NativeMenuItem)file.Items[0]).Command.Should().BeSameAs(model.SelectGedcomFileCommand);
-                ((NativeMenuItem)file.Items[1]).Command.Should().BeSameAs(model.SaveAllCommand);
+                ((NativeMenuItem)file.Items[1]).Command.Should().BeSameAs(model.ShowGedcomValidationCommand);
+                ((NativeMenuItem)file.Items[2]).Command.Should().BeSameAs(model.SaveAllCommand);
                 var edit = ((NativeMenuItem)menu.Items[1]).Menu!;
                 ((NativeMenuItem)edit.Items[5]).Command!.Execute(null);
                 NativeMenu.GetMenu(Application.Current!).Should().BeSameAs(appMenu);
@@ -48,7 +49,8 @@ public sealed class MainWindowMenuTests
                 var menu = window.FindControl<Menu>("WindowMenu")!;
                 var file = (MenuItem)menu.Items[0]!;
                 ((MenuItem)file.Items[0]!).Command.Should().BeSameAs(model.SelectGedcomFileCommand);
-                ((MenuItem)file.Items[1]!).Command.Should().BeSameAs(model.SaveAllCommand);
+                ((MenuItem)file.Items[1]!).Command.Should().BeSameAs(model.ShowGedcomValidationCommand);
+                ((MenuItem)file.Items[2]!).Command.Should().BeSameAs(model.SaveAllCommand);
                 var edit = (MenuItem)menu.Items[1]!;
                 ((MenuItem)edit.Items[5]!).Command!.Execute(null);
                 window.KeyBindings.Should().Contain(binding => binding.Gesture!.Key == Key.O && binding.Gesture.KeyModifiers == KeyModifiers.Control);

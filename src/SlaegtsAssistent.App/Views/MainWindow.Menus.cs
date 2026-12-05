@@ -30,6 +30,7 @@ public partial class MainWindow
         var file = new (string, ICommand, KeyGesture?)[]
         {
             ("Indlæs GEDCOM…", model.SelectGedcomFileCommand, new(Key.O, modifier)),
+            ("Kontrollér GEDCOM…", model.ShowGedcomValidationCommand, null),
             ("Gem alle", model.SaveAllCommand, new(Key.S, modifier)),
             ("Gem version…", model.CommitCommand, null),
             ("Eksportér biografier…", export, null),

@@ -60,6 +60,7 @@ public partial class App : Application
         services.AddSingleton<IMarkdownCheatSheetService, AvaloniaMarkdownCheatSheetService>();
         services.AddSingleton<ITemplateCheatSheetService, AvaloniaTemplateCheatSheetService>();
         services.AddSingleton<IGedcomHelpService, AvaloniaGedcomHelpService>();
+        services.AddSingleton<IGedcomValidationService, AvaloniaGedcomValidationService>();
         services.AddSingleton<IAtomicFileWriter>(_ => new AtomicFileWriter());
         services.AddSingleton<IApplicationSettingsService, JsonApplicationSettingsService>();
         services.AddSingleton<ISettingsDialogService, AvaloniaSettingsDialogService>();
