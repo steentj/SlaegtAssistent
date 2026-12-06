@@ -123,6 +123,7 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
         StandardMarkdownOutputFolder = NormalizeFolder(settings.DefaultMarkdownOutputFolder);
         GlobalBiographyTemplatePath = NormalizePath(settings.GlobalBiographyTemplatePath);
         Theme = settings.Theme;
+        ApplyResearchSettings(settings);
         GedcomSnapshot? snapshot = null;
         string? snapshotError = null;
         try
@@ -478,6 +479,9 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
             DefaultMarkdownOutputFolder = NormalizeFolder(updatedSettings.DefaultMarkdownOutputFolder),
             GlobalBiographyTemplatePath = NormalizePath(updatedSettings.GlobalBiographyTemplatePath),
             Theme = updatedSettings.Theme,
+            ResearchLanguageModel = updatedSettings.ResearchLanguageModel,
+            ResearchDecisionModel = updatedSettings.ResearchDecisionModel,
+            UseResearchDecisionModel = updatedSettings.UseResearchDecisionModel,
         };
         var changesWorkspace = !AreSameWorkspace(
             previousSettings.DefaultMarkdownOutputFolder,
@@ -1550,6 +1554,9 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
             DefaultMarkdownOutputFolder = StandardMarkdownOutputFolder,
             GlobalBiographyTemplatePath = GlobalBiographyTemplatePath,
             Theme = Theme,
+            ResearchLanguageModel = _researchLanguageModel,
+            ResearchDecisionModel = _researchDecisionModel,
+            UseResearchDecisionModel = _useResearchDecisionModel,
         };
     }
 
@@ -1561,6 +1568,7 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
         StandardMarkdownOutputFolder = settings.DefaultMarkdownOutputFolder;
         GlobalBiographyTemplatePath = settings.GlobalBiographyTemplatePath;
         Theme = settings.Theme;
+        ApplyResearchSettings(settings);
     }
 
     private static bool AreSameWorkspace(string? first, string? second)
@@ -1653,6 +1661,7 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
 
     partial void OnIsImportingChanged(bool value)
     {
+        _research?.RefreshContext();
         NotifyEmptyStates();
         OnPropertyChanged(nameof(CanEditImages));
         if (value)

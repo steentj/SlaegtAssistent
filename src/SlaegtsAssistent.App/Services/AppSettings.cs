@@ -12,5 +12,11 @@ public sealed class AppSettings
 
     public string? GlobalBiographyTemplatePath { get; set; }
 
+    public string ResearchLanguageModel { get; set; } = "gemma4:12b";
+
+    public string ResearchDecisionModel { get; set; } = "nimble:latest";
+
+    public bool UseResearchDecisionModel { get; set; }
+
     public ThemePreference Theme { get; set; } = ThemePreference.System;
 }

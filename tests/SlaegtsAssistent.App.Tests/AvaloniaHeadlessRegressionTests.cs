@@ -95,11 +95,20 @@ public sealed class AvaloniaHeadlessRegressionTests
             buttons.Where(button => button.Content as string is "Gem" or "Gem som…" or "Annuller")
                 .Should().OnlyContain(button => !button.GetLogicalAncestors().OfType<ScrollViewer>().Any());
             buttons.Where(button => button is not CheckBox).Should().OnlyContain(button => button.Command != null);
-            var thumbnails = Descendants<CheckBox>(window).Should().ContainSingle().Which;
+            var checkboxes = Descendants<CheckBox>(window).ToArray();
+            var thumbnails = checkboxes.Should().ContainSingle(item =>
+                item.Content as string == "Vis miniaturer i dokumenternes mediesektion").Which;
             thumbnails.Focusable.Should().BeTrue();
             thumbnails.IsChecked.Should().BeTrue();
             thumbnails.IsChecked = false;
-            ((SettingsWindowViewModel)window.DataContext!).ShowDocumentMediaThumbnails.Should().BeFalse();
+            var settings = (SettingsWindowViewModel)window.DataContext!;
+            settings.ShowDocumentMediaThumbnails.Should().BeFalse();
+
+            var decisionModel = checkboxes.Should().ContainSingle(item =>
+                item.Content as string == "Brug en beslutningsmodel til at prioritere opgaver").Which;
+            decisionModel.IsChecked.Should().BeFalse();
+            decisionModel.IsChecked = true;
+            settings.UseResearchDecisionModel.Should().BeTrue();
             return Task.CompletedTask;
         });
 

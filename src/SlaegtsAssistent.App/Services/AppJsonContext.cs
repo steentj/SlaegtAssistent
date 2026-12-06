@@ -8,6 +8,7 @@ namespace SlaegtsAssistent.App.Services;
 [JsonSerializable(typeof(AppSettings))]
 [JsonSerializable(typeof(GedcomSnapshotManifest))]
 [JsonSerializable(typeof(GraphSettings))]
+[JsonSerializable(typeof(ResearchLog))]
 internal partial class AppJsonContext : JsonSerializerContext;
 
 internal sealed record GraphSettings(int FormatVersion, string? ProbandId);

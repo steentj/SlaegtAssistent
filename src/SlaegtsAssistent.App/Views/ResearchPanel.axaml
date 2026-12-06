@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SlaegtsAssistent.App.ViewModels"
+             x:Class="SlaegtsAssistent.App.Views.ResearchPanel"
+             x:DataType="vm:ResearchViewModel">
+    <ScrollViewer MaxHeight="330" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="8" Margin="4,0,10,8">
+            <TextBlock Text="{Binding Target}" TextWrapping="Wrap" />
+            <WrapPanel>
+                <ComboBox ItemsSource="{Binding Goals}" SelectedIndex="{Binding GoalIndex, Mode=TwoWay}"
+                          AutomationProperties.Name="Forskningsmål" />
+                <CheckBox Content="Medtag aner" IsChecked="{Binding IncludeAncestors, Mode=TwoWay}" />
+            </WrapPanel>
+            <WrapPanel>
+                <Button Content="Foreslå næste opslag" Command="{Binding SuggestCommand}" />
+                <Button Content="Afbryd" Command="{Binding SuggestCancelCommand}" IsVisible="{Binding SuggestCommand.IsRunning}" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <StackPanel IsVisible="{Binding HasSuggestion}" Spacing="6">
+                <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding SourceLabel}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding NextStep}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Check}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Uncertainty}" TextWrapping="Wrap" />
+                <Expander Header="Kildegrundlag">
+                    <TextBlock Text="{Binding Evidence}" TextWrapping="Wrap" />
+                </Expander>
+                <Button Content="Åbn personens biografi" Command="{Binding OpenPersonCommand}" />
+                <StackPanel IsVisible="{Binding HasSource}" Spacing="6">
+                    <TextBlock Text="Registrér i forskningsloggen" FontWeight="SemiBold" />
+                    <ComboBox ItemsSource="{Binding Outcomes}" SelectedIndex="{Binding OutcomeIndex, Mode=TwoWay}"
+                              AutomationProperties.Name="Opslagets udfald" />
+                    <TextBox Text="{Binding Place, Mode=TwoWay}" PlaceholderText="Sogn eller sted" AutomationProperties.Name="Sogn eller sted" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <TextBox Text="{Binding FromYear, Mode=TwoWay}" PlaceholderText="Fra år" AutomationProperties.Name="Fra år" />
+                        <TextBox Grid.Column="1" Text="{Binding ToYear, Mode=TwoWay}" PlaceholderText="Til år" AutomationProperties.Name="Til år" />
+                    </Grid>
+                    <TextBox Text="{Binding Reference, Mode=TwoWay}" PlaceholderText="Kildehenvisning" AutomationProperties.Name="Kildehenvisning" />
+                    <Button Content="Gem i forskningsloggen" Command="{Binding RecordAttemptCommand}" />
+                </StackPanel>
+            </StackPanel>
+            <Expander Header="Forskningslog">
+                <ItemsControl ItemsSource="{Binding History}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

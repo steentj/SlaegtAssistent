@@ -51,6 +51,9 @@ public partial class SettingsWindowViewModel : ViewModelBase
         DefaultMarkdownOutputFolder = currentSettings.DefaultMarkdownOutputFolder;
         GlobalBiographyTemplatePath = currentSettings.GlobalBiographyTemplatePath;
         Theme = currentSettings.Theme;
+        ResearchLanguageModel = currentSettings.ResearchLanguageModel;
+        ResearchDecisionModel = currentSettings.ResearchDecisionModel;
+        UseResearchDecisionModel = currentSettings.UseResearchDecisionModel;
         CheckSelectedTemplate();
     }
 
@@ -83,6 +86,10 @@ public partial class SettingsWindowViewModel : ViewModelBase
 
     [ObservableProperty]
     private ThemePreference theme;
+
+    [ObservableProperty] private string researchLanguageModel = "";
+    [ObservableProperty] private string researchDecisionModel = "";
+    [ObservableProperty] private bool useResearchDecisionModel;
 
     public IReadOnlyList<string> ThemeOptions { get; } =
         ["Systemstandard", "Lyst", "Mørkt"];
@@ -340,6 +347,9 @@ public partial class SettingsWindowViewModel : ViewModelBase
             DefaultMarkdownOutputFolder = NormalizeFolder(DefaultMarkdownOutputFolder),
             GlobalBiographyTemplatePath = NormalizePath(GlobalBiographyTemplatePath),
             Theme = Theme,
+            ResearchLanguageModel = ResearchLanguageModel?.Trim() ?? "",
+            ResearchDecisionModel = ResearchDecisionModel?.Trim() ?? "",
+            UseResearchDecisionModel = UseResearchDecisionModel,
         });
     }
 

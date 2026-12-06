@@ -25,8 +25,18 @@ public partial class MainWindowViewModel
     private SlaegtsAssistent.Core.Domain.FamilyTree? _treeSource;
     private FamilyTreeIndex? _treeIndex;
 
-    public FamilyTreeViewModel FamilyTreeView => _familyTreeView ??= new FamilyTreeViewModel(
-        SelectTreePerson, OpenGraphPerson, SetTreeProband);
+    public FamilyTreeViewModel FamilyTreeView => _familyTreeView ??= CreateFamilyTreeView();
+
+    private FamilyTreeViewModel CreateFamilyTreeView()
+    {
+        var view = new FamilyTreeViewModel(SelectTreePerson, OpenGraphPerson, SetTreeProband);
+        view.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName is nameof(FamilyTreeViewModel.SelectedNode) or nameof(FamilyTreeViewModel.ProbandText))
+                _research?.RefreshContext();
+        };
+        return view;
+    }
 
     public FamilyTreeExportViewModel? CreateFamilyTreeExportViewModel()
     {
@@ -75,6 +85,7 @@ public partial class MainWindowViewModel
         _displayedTreeSource = null;
         _treeIndex = null;
         _graphWorkspace = null;
+        _research?.RefreshContext();
         _graphLayout = null;
         _graphLayoutKey = null;
         FamilyTreeView.SetTree(null, null);
@@ -202,6 +213,7 @@ public partial class MainWindowViewModel
                 _displayedTreeSource = tree;
                 FamilyTreeView.SetTree(_treeIndex, PersonGraph.ProbandId);
             }
+            _research?.RefreshContext();
             if (!IsPersonNetwork) return;
             var graph = new WorkspaceGraphSource(_markdownFileStore).CreateSnapshot(_allPeople.ToArray(), _editors, tree);
             var executable = Path.Combine(AppContext.BaseDirectory, "tools", OperatingSystem.IsWindows() ? "sfdp.exe" : "sfdp");
