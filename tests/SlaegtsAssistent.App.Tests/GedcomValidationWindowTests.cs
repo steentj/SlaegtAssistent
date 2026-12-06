@@ -32,14 +32,15 @@ public sealed class GedcomValidationWindowTests
         owner.Show();
         try
         {
-            service.Show(null);
-            var window = owner.OwnedWindows.OfType<GedcomValidationWindow>().Should().ContainSingle().Which;
-            var workspace = window.DataContext.Should().BeOfType<WorkspaceViewModel>().Subject;
+            service.Show(null, (_, _) => null);
+            var window = service.CurrentWindow;
+            window.Should().NotBeNull();
+            var workspace = window!.DataContext.Should().BeOfType<WorkspaceViewModel>().Subject;
             window.FindControl<Border>("ActiveFilePanel")!.IsVisible.Should().BeFalse();
             workspace.AllowLanguageSelection.Should().BeFalse();
 
-            service.Show(path);
-            owner.OwnedWindows.OfType<GedcomValidationWindow>().Should().ContainSingle().Which.Should().BeSameAs(window);
+            service.Show(path, (_, _) => null);
+            service.CurrentWindow.Should().BeSameAs(window);
             window.FindControl<TextBlock>("ActiveFileName")!.Text.Should().Contain("prøve.ged");
             workspace.HasAnalysis.Should().BeFalse();
 
@@ -50,6 +51,8 @@ public sealed class GedcomValidationWindowTests
             dates.Message.Should().Be("Ugyldige datoformater");
             dates.IsGroup.Should().BeTrue();
             dates.IsExpanded.Should().BeFalse();
+            workspace.SelectedFindingEntry = dates;
+            workspace.OpenPersonEditorCommand.CanExecute(null).Should().BeFalse();
             var extensions = workspace.FindingEntries.Last();
             extensions.Message.Should().Be("Brugerdefinerede tags");
             extensions.IsGroup.Should().BeTrue();
@@ -62,8 +65,9 @@ public sealed class GedcomValidationWindowTests
             workspace.StatusNote.Should().Contain("læses");
             workspace.OpenCommand.CanExecute(null).Should().BeTrue();
             workspace.Status.Should().Contain("prøve.ged");
-            window.Close();
-            owner.OwnedWindows.Should().BeEmpty();
+            owner.Close();
+            service.CurrentWindow.Should().BeNull();
+            window.IsVisible.Should().BeFalse();
         }
         finally
         {

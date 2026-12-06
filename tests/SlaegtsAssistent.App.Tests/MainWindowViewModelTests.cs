@@ -1,3 +1,10 @@
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using GedcomChecker.Presentation.ViewModels;
+using GedcomChecker.Presentation.Views;
+using SlaegtsAssistent.App.Views;
 using FluentAssertions;
 using SlaegtsAssistent.App.Services;
 using SlaegtsAssistent.App.ViewModels;
@@ -1199,6 +1206,93 @@ public partial class MainWindowViewModelTests
         viewModel.Editor!.MarkdownText.Should().NotBeNullOrWhiteSpace();
         viewModel.Editor.PreviewHtml.Should().NotBeNullOrWhiteSpace();
     }
+
+    [Fact]
+    public Task GedcomkontrolÅbnerDenValgtePersonIEditorenFraBeggeFaner() => HeadlessTestApplication.RunAsync(async () =>
+    {
+        using var file = CreateTemporaryGedcomFile(
+            "0 HEAD", "1 SOUR Prøve", "1 GEDC", "2 VERS 5.5.1", "1 CHAR UTF-8",
+            "0 @I1@ INDI", "1 NAME Anna /Jensen/", "1 BIRT", "2 DATE 20 FEB 1900", "1 DEAT", "2 DATE 10 FEB 1890",
+            "0 @I2@ INDI", "1 NAME Bo /Jensen/", "1 EVEN", "2 TYPE Konfirmation",
+            "0 @F1@ FAM", "0 TRLR");
+        var folder = Directory.CreateTempSubdirectory("gedcom-person-");
+        var owner = new Window();
+        var service = new AvaloniaGedcomValidationService(new ClassicDesktopStyleApplicationLifetime { MainWindow = owner });
+        var model = CreateRealStorageViewModel(file.Path, folder.FullName, service);
+        owner.Show();
+
+        try
+        {
+            await model.SelectGedcomFileCommand.ExecuteAsync(null);
+            model.SelectedGedcomFilePath.Should().Be(file.Path);
+            var annaEditor = model.Editor!;
+            annaEditor.MarkdownText += "\nAnnas ugemte tekst.";
+            model.PersonFilterText = "Bo";
+            model.ShowGedcomValidationCommand.Execute(null);
+
+            var window = service.CurrentWindow;
+            window.Should().NotBeNull();
+            var workspace = (WorkspaceViewModel)window!.DataContext!;
+            await workspace.LoadAsync(file.Path);
+            Dispatcher.UIThread.RunJobs();
+            var validation = window.GetVisualDescendants().OfType<ValidationView>().Single();
+            var openFindingPerson = validation.FindControl<Button>("OpenFindingPerson")!;
+
+            workspace.SelectedFindingEntry = workspace.FindingEntries.Single(entry => entry.Row.Rule == "SEM-009");
+            openFindingPerson.IsVisible.Should().BeFalse();
+            workspace.SelectedFindingEntry = workspace.FindingEntries.Single(entry => entry.Row.Rule == "SEM-004");
+            openFindingPerson.IsVisible.Should().BeTrue();
+            openFindingPerson.Command!.Execute(null);
+            model.SelectedPerson!.RecordId.Should().Be("@I1@");
+            model.Editor.Should().BeSameAs(annaEditor);
+            model.Editor!.MarkdownText.Should().EndWith("Annas ugemte tekst.");
+            model.DocumentTabIndex.Should().Be(1);
+
+            window.IsVisible.Should().BeTrue();
+            window.WindowState.Should().Be(WindowState.Normal);
+            window.Activate();
+            window.DataContext.Should().BeSameAs(workspace);
+            validation.FindControl<ListBox>("FindingList")!.SelectedItem.Should().Be(workspace.SelectedFindingEntry);
+            workspace.SelectAdviceCommand.Execute(null);
+            workspace.ShowAllAdviceCommand.Execute(null);
+            workspace.SelectedAdvice = workspace.Advice.Single(row => row.Rule == "RÅD-007");
+            workspace.SelectedRecord = workspace.AffectedRecords.Single(row => row.Xref == "@I2@");
+            Dispatcher.UIThread.RunJobs();
+            var advisor = window.GetVisualDescendants().OfType<AdvisorView>().Single();
+            var openAdvicePerson = advisor.FindControl<Button>("OpenAdvicePerson")!;
+            openAdvicePerson.IsVisible.Should().BeTrue();
+            openAdvicePerson.Command!.Execute(null);
+            model.SelectedPerson!.RecordId.Should().Be("@I2@");
+            model.DocumentTabIndex.Should().Be(1);
+            model.HasDirtyEditors.Should().BeTrue();
+
+            window.IsVisible.Should().BeTrue();
+            window.WindowState.Should().Be(WindowState.Normal);
+            window.Activate();
+            var otherPath = Path.Combine(folder.FullName, "anden.ged");
+            File.Copy(file.Path, otherPath);
+            workspace.ActiveTab = 0;
+            await workspace.LoadAsync(otherPath);
+            workspace.SelectedFindingEntry = workspace.FindingEntries.Single(entry => entry.Row.Rule == "SEM-004");
+            workspace.OpenPersonEditorCommand.Execute(null);
+            workspace.PersonEditorMessage.Should().Contain("aktive GEDCOM-fil");
+            model.SelectedPerson.RecordId.Should().Be("@I2@");
+
+            var duplicate = (await File.ReadAllTextAsync(file.Path)).Replace("0 TRLR",
+                "0 @I1@ INDI\n1 NAME En anden /Jensen/\n0 TRLR", StringComparison.Ordinal);
+            await File.WriteAllTextAsync(otherPath, duplicate);
+            await workspace.LoadAsync(otherPath);
+            workspace.SelectedFindingEntry = workspace.FindingEntries.Single(entry => entry.Row.Rule == "SYN-003");
+            workspace.OpenPersonEditorCommand.Execute(null);
+            workspace.PersonEditorMessage.Should().Contain("forekommer flere gange");
+            model.SelectedPerson.RecordId.Should().Be("@I2@");
+        }
+        finally
+        {
+            owner.Close();
+            folder.Delete(recursive: true);
+        }
+    });
 
     [Fact]
     public async Task PersonFilterText_ShouldShowRawGedcom_AfterRestartFromSnapshot()
@@ -3001,7 +3095,8 @@ public partial class MainWindowViewModelTests
         IGedcomDifferenceDialogService? gedcomDifferenceDialogService = null,
         IGedcomSnapshotStore? gedcomSnapshotStore = null,
         IPartialImportDialogService? partialImportDialogService = null,
-        IGedcomHelpService? gedcomHelpService = null)
+        IGedcomHelpService? gedcomHelpService = null,
+        IGedcomValidationService? gedcomValidationService = null)
     {
         return new MainWindowViewModel(
             gedcomLoader ?? new RecordingGedcomLoader(path => new GedcomLoader().Load(path)),
@@ -3018,7 +3113,8 @@ public partial class MainWindowViewModelTests
             gedcomDifferenceDialogService,
             gedcomSnapshotStore: gedcomSnapshotStore,
             partialImportDialogService: partialImportDialogService,
-            gedcomHelpService: gedcomHelpService);
+            gedcomHelpService: gedcomHelpService,
+            gedcomValidationService: gedcomValidationService);
     }
 
     private static TemporaryGedcomFile CreateTwoPersonGedcomFile() => CreateTemporaryGedcomFile(
@@ -3034,7 +3130,8 @@ public partial class MainWindowViewModelTests
         "1 SEX F",
         "0 TRLR");
 
-    private static MainWindowViewModel CreateRealStorageViewModel(string gedcomPath, string outputFolder)
+    private static MainWindowViewModel CreateRealStorageViewModel(string gedcomPath, string outputFolder,
+        IGedcomValidationService? gedcomValidationService = null)
     {
         var settings = new RecordingApplicationSettingsService(new AppSettings
         {
@@ -3044,7 +3141,8 @@ public partial class MainWindowViewModelTests
             gedcomFilePickerService: new FakeGedcomFilePickerService(gedcomPath),
             settingsService: settings,
             markdownBiographyExportService: new MarkdownBiographyExportService(settings),
-            markdownFileStore: new FileSystemMarkdownFileStore());
+            markdownFileStore: new FileSystemMarkdownFileStore(),
+            gedcomValidationService: gedcomValidationService);
     }
 
     private static TemporaryGedcomFile CreateTemporaryGedcomFile(params string[] lines)

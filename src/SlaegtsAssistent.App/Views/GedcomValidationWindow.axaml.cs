@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -11,10 +12,14 @@ public sealed partial class GedcomValidationWindow : Window
     private readonly WorkspaceViewModel _workspace;
     private string? _activeFilePath;
 
-    public GedcomValidationWindow()
+    public GedcomValidationWindow() : this(null)
+    {
+    }
+
+    internal GedcomValidationWindow(Func<string, string, string?>? openPersonInEditor)
     {
         InitializeComponent();
-        _workspace = new WorkspaceViewModel(new DesktopFiles(this), allowLanguageSelection: false);
+        _workspace = new WorkspaceViewModel(new DesktopFiles(this), allowLanguageSelection: false, openPersonInEditor);
         DataContext = _workspace;
         Closed += (_, _) => _workspace.CancelAnalysis();
     }

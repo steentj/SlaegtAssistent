@@ -6,3 +6,5 @@
 4. Analysen læser kilden skrivebeskyttet og kan annulleres. Filfejl vises lokalt med mulighed for at vælge fil igen. Analysen ændrer hverken GEDCOM-fil, importtilstand, slægtstræ eller biografier. Brugeren kan særskilt gemme en lokal rapport i Markdown eller JSON og en rådgiverhuskeliste i Markdown eller CSV. Eksport respekterer eksisterende filer.
 5. Begge apps bruger samme motor og fælles arbejdsflade. SlægtsAssistentens Core afhænger fortsat kun af biblioteker uden Avalonia. Den installerede funktion og den selvstændige app kører uden internetforbindelse. Slægtsdata, fund og filstier sendes aldrig til en ekstern tjeneste.
 6. Det nye GitHub-repository indeholder Checkers relevante Git-historik, licenser, syntetiske testdata, tests, byggevejledning og egne macOS- og Windows-udgivelser. En ren klon kan bygges uden SlægtsAssistenten. SlægtsAssistenten bygger på sin side fra en ren klon med fastlåste NuGet-pakker.
+
+7. I Validering og Rådgiver kan brugeren åbne den valgte personpost fra arbejdsområdets aktive GEDCOM-fil direkte i biografieditoren. Opslaget kræver et entydigt person-id og en tilgængelig biografi.

@@ -29,3 +29,7 @@ SlægtsAssistenten får **Fil → Kontrollér GEDCOM…**, som åbner de tre eks
 - Fjern først den indlejrede `GedcomChecker/` fra SlægtsAssistenten, når den selvstændige udgivelse er tilgængelig, og SlægtsAssistenten kan gendanne, bygge og køre med de udgivne pakker. Opdatér henvisningerne til det nye repository. Hold ændringer for pakkeforbrug og oprydning i særskilte commits, så integrationen kan rulles tilbage uafhængigt af Checker-udgivelsen.
 
 Den eksisterende [specifikation for den selvstændige app](../01-selvstaendig-validator/Requirements.md) er grundlaget for at vurdere, om funktionaliteten er bevaret.
+
+## Åbn en person fra kontrollen
+
+Tilbyd en valgfri værtsintegration i den fælles arbejdsflade. Send den analyserede filsti og id’et fra den valgte personpost til SlægtsAssistenten. Genbrug editorens navigation, så allerede åbne biografier beholder ugemte ændringer.

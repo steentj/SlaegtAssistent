@@ -277,7 +277,7 @@ public partial class MainWindowViewModel
             FamilyTreeView.Status = PersonGraph.Status;
             return;
         }
-        OpenPersonDocument(new PersonDocumentLink(recordId, matches[0].DisplayName, matches[0].MarkdownFilePath));
-        if (Editor is not null && SelectedPerson?.RecordId == recordId) DocumentTabIndex = 1;
+        if (OpenPersonDocument(new PersonDocumentLink(recordId, matches[0].DisplayName, matches[0].MarkdownFilePath)))
+            DocumentTabIndex = 1;
     }
 }

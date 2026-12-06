@@ -484,7 +484,7 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
             UseResearchDecisionModel = updatedSettings.UseResearchDecisionModel,
             LogOllamaCalls = updatedSettings.LogOllamaCalls,
         };
-        var changesWorkspace = !AreSameWorkspace(
+        var changesWorkspace = !AreSamePath(
             previousSettings.DefaultMarkdownOutputFolder,
             proposedSettings.DefaultMarkdownOutputFolder);
         if (changesWorkspace && !await ConfirmWorkspaceSwitchAsync())
@@ -549,7 +549,27 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
     }
 
     [RelayCommand]
-    private void ShowGedcomValidation() => _gedcomValidationService?.Show(SelectedGedcomFilePath);
+    private void ShowGedcomValidation() =>
+        _gedcomValidationService?.Show(SelectedGedcomFilePath, OpenGedcomPersonInEditor);
+
+    private string? OpenGedcomPersonInEditor(string checkedPath, string recordId)
+    {
+        if (IsImporting)
+            return "Vent til importen er afsluttet, og prøv igen.";
+
+        if (!AreSamePath(checkedPath, SelectedGedcomFilePath))
+            return "Kontrollér arbejdsområdets aktive GEDCOM-fil for at åbne personen i editoren.";
+
+        var target = _allPeople.FirstOrDefault(person => person.RecordId == recordId);
+        if (target is null)
+            return $"Personen {recordId} har ingen biografi i arbejdsområdet.";
+
+        if (!OpenPersonDocument(new PersonDocumentLink(target.RecordId, target.DisplayName, target.MarkdownFilePath)))
+            return ErrorMessage ?? "Personens biografi kunne ikke åbnes.";
+
+        DocumentTabIndex = 1;
+        return null;
+    }
 
     string? IVersioningHost.WorkspaceFolder => StandardMarkdownOutputFolder;
     bool IVersioningHost.IsBusyWithImport => IsImporting;
@@ -1290,7 +1310,7 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
                 _markdownFileStore,
                 allowedPreviewRoots,
                 href => PersonDocumentNavigation.Resolve(href, value.MarkdownFilePath, _allPeople),
-                OpenPersonDocument);
+                link => OpenPersonDocument(link));
             editor.PropertyChanged += EditorOnPropertyChanged;
 
             try
@@ -1352,9 +1372,9 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
         return new MediaCatalogService().Build(sources);
     }
 
-    private void OpenPersonDocument(PersonDocumentLink link)
+    private bool OpenPersonDocument(PersonDocumentLink link)
     {
-        if (IsImporting) return;
+        if (IsImporting) return false;
         var target = _allPeople.FirstOrDefault(person => person.RecordId == link.RecordId &&
             string.Equals(person.MarkdownFilePath, link.FilePath,
                 OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal));
@@ -1362,11 +1382,12 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
             _allPeople.Count(person => person.RecordId == link.RecordId) != 1 || !File.Exists(link.FilePath))
         {
             ErrorMessage = "Personens dokument kan ikke åbnes. Det mangler eller er ikke længere entydigt i arbejdsområdet.";
-            return;
+            return false;
         }
 
         PersonFilterText = string.Empty;
         SelectedPerson = target;
+        return SelectedPerson == target && Editor is not null;
     }
 
     private static PersonListItemViewModel CreatePersonListItem(
@@ -1574,7 +1595,7 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
         ApplyResearchSettings(settings);
     }
 
-    private static bool AreSameWorkspace(string? first, string? second)
+    private static bool AreSamePath(string? first, string? second)
     {
         if (string.IsNullOrWhiteSpace(first) || string.IsNullOrWhiteSpace(second))
         {
