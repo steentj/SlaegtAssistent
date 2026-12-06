@@ -77,19 +77,19 @@
       },
       "GedcomChecker.Core": {
         "type": "Direct",
-        "requested": "[1.0.0, 1.0.0]",
-        "resolved": "1.0.0",
-        "contentHash": "VazJag3Y51rc56eFt6Q+bSbIqtwwn5XubstOsYZVju7V+fFZb+jQeOIJxj0xMN+2SU+LaoI+ZIkr8zefUYzGXw=="
+        "requested": "[1.0.1, 1.0.1]",
+        "resolved": "1.0.1",
+        "contentHash": "7r6k5WM6UTZti8ks2msqBSQpEUWdK2aiLhRSt4DxamvgSXL9lpqON5fsV7Gu/f5lE0UBhEGapC/gcRV+mpNN7g=="
       },
       "GedcomChecker.Presentation": {
         "type": "Direct",
-        "requested": "[1.0.0, 1.0.0]",
-        "resolved": "1.0.0",
-        "contentHash": "XCLp9W2SAcjgLTzQS5cgT2yDvtRIJjLDS8qxccfrilMeJWq1VaCoX85nYBUhrxHJKRuqjWAgDP5a3VVCSH2x8A==",
+        "requested": "[1.0.1, 1.0.1]",
+        "resolved": "1.0.1",
+        "contentHash": "dbTZJBExODiWo7NkZb9oWkdwR44qQWAPXHNUejb/FojlDTPi+VOnplL5JhU+xPbarUlwmXlLouPixPrT2Kn3sg==",
         "dependencies": {
           "Avalonia": "12.1.5",
           "CommunityToolkit.Mvvm": "8.4.2",
-          "GedcomChecker.Core": "1.0.0"
+          "GedcomChecker.Core": "1.0.1"
         }
       },
       "Markdig": {

@@ -16,7 +16,16 @@ public sealed class GedcomValidationWindowTests
     {
         var files = Directory.CreateTempSubdirectory("gedcomkontrol-");
         var path = Path.Combine(files.FullName, "prøve.ged");
-        await File.WriteAllTextAsync(path, "0 HEAD\n1 GEDC\n2 VERS 7.0.18\n0 TRLR\n");
+        await File.WriteAllTextAsync(path, """
+            0 HEAD
+            1 GEDC
+            2 VERS 7.0.18
+            1 _EKSPORT
+            0 @I1@ INDI
+            1 BIRT
+            2 DATE 31 FEB 1900
+            0 TRLR
+            """);
         var original = await File.ReadAllBytesAsync(path);
         var owner = new Window();
         var service = new AvaloniaGedcomValidationService(new ClassicDesktopStyleApplicationLifetime { MainWindow = owner });
@@ -37,6 +46,16 @@ public sealed class GedcomValidationWindowTests
             await workspace.LoadAsync(path);
             workspace.Status.Should().Contain("prøve.ged").And.Contain("7.0.18");
             window.GetVisualDescendants().OfType<ValidationView>().Should().ContainSingle();
+            var dates = workspace.FindingEntries.Should().ContainSingle(entry => entry.Row.Rule == "SYN-008").Which;
+            dates.Message.Should().Be("Ugyldige datoformater");
+            dates.IsGroup.Should().BeTrue();
+            dates.IsExpanded.Should().BeFalse();
+            var extensions = workspace.FindingEntries.Last();
+            extensions.Message.Should().Be("Brugerdefinerede tags");
+            extensions.IsGroup.Should().BeTrue();
+            extensions.IsExpanded.Should().BeFalse();
+            workspace.ToggleFindingGroupCommand.Execute(extensions);
+            workspace.FindingEntries.Last().Message.Should().Be("1 _EKSPORT");
             (await File.ReadAllBytesAsync(path)).Should().Equal(original);
 
             await workspace.LoadAsync(Path.Combine(files.FullName, "mangler.ged"));

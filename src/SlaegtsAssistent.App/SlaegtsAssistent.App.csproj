@@ -83,8 +83,8 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.5" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.5" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="GedcomChecker.Core" Version="[1.0.0]" />
-    <PackageReference Include="GedcomChecker.Presentation" Version="[1.0.0]" />
+    <PackageReference Include="GedcomChecker.Core" Version="[1.0.1]" />
+    <PackageReference Include="GedcomChecker.Presentation" Version="[1.0.1]" />
     <PackageReference Include="Markdig" Version="0.40.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
   </ItemGroup>
