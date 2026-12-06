@@ -54,6 +54,7 @@ public partial class SettingsWindowViewModel : ViewModelBase
         ResearchLanguageModel = currentSettings.ResearchLanguageModel;
         ResearchDecisionModel = currentSettings.ResearchDecisionModel;
         UseResearchDecisionModel = currentSettings.UseResearchDecisionModel;
+        LogOllamaCalls = currentSettings.LogOllamaCalls;
         CheckSelectedTemplate();
     }
 
@@ -90,6 +91,7 @@ public partial class SettingsWindowViewModel : ViewModelBase
     [ObservableProperty] private string researchLanguageModel = "";
     [ObservableProperty] private string researchDecisionModel = "";
     [ObservableProperty] private bool useResearchDecisionModel;
+    [ObservableProperty] private bool logOllamaCalls;
 
     public IReadOnlyList<string> ThemeOptions { get; } =
         ["Systemstandard", "Lyst", "Mørkt"];
@@ -350,6 +352,7 @@ public partial class SettingsWindowViewModel : ViewModelBase
             ResearchLanguageModel = ResearchLanguageModel?.Trim() ?? "",
             ResearchDecisionModel = ResearchDecisionModel?.Trim() ?? "",
             UseResearchDecisionModel = UseResearchDecisionModel,
+            LogOllamaCalls = LogOllamaCalls,
         });
     }
 

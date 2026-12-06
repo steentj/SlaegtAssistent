@@ -184,7 +184,7 @@
                         <TabItem x:Name="GraphTab" Header="Graf">
                             <TabControl SelectedIndex="{Binding GraphViewIndex, Mode=TwoWay}">
                               <TabItem Header="Slægtstræ">
-                                <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="8" IsEnabled="{Binding !IsImporting}">
+                                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" IsEnabled="{Binding !IsImporting}">
                                   <WrapPanel Orientation="Horizontal">
                                     <ComboBox SelectedIndex="{Binding FamilyTreeView.DirectionIndex, Mode=TwoWay}" AutomationProperties.Name="Vis slægtninge">
                                       <ComboBoxItem Content="Begge" />
@@ -214,9 +214,6 @@
                                     </TreeView.ItemTemplate>
                                   </TreeView>
                                   <TextBlock Grid.Row="2" Text="{Binding FamilyTreeView.Status}" TextWrapping="Wrap" />
-                                  <Expander Grid.Row="3" Header="Hvad skal jeg forske i nu?" HorizontalAlignment="Stretch">
-                                    <views:ResearchPanel DataContext="{Binding Research}" />
-                                  </Expander>
                                 </Grid>
                               </TabItem>
                               <TabItem Header="Personnetværk">
@@ -322,6 +319,9 @@
                                              ScrollViewer.HorizontalScrollBarVisibility="Auto" />
                                 </Grid>
                             </Grid>
+                        </TabItem>
+                        <TabItem x:Name="ResearchTab" Header="Forskning" IsEnabled="{Binding !IsImporting}">
+                            <views:ResearchPanel DataContext="{Binding Research}" />
                         </TabItem>
                     </TabControl>
 

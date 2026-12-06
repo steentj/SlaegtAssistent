@@ -3,7 +3,7 @@
              xmlns:vm="using:SlaegtsAssistent.App.ViewModels"
              x:Class="SlaegtsAssistent.App.Views.ResearchPanel"
              x:DataType="vm:ResearchViewModel">
-    <ScrollViewer MaxHeight="330" HorizontalScrollBarVisibility="Disabled">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="8" Margin="4,0,10,8">
             <TextBlock Text="{Binding Target}" TextWrapping="Wrap" />
             <WrapPanel>

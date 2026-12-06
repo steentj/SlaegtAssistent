@@ -81,6 +81,23 @@ public sealed class SettingsWindowViewModelTests
     }
 
     [Fact]
+    public async Task OllamaLogningErSlåetFraSomStandardOgKanGemmes()
+    {
+        var current = new AppSettings();
+        var viewModel = new SettingsWindowViewModel(current, new StubFolderPickerService());
+        viewModel.LogOllamaCalls.Should().BeFalse();
+        AppSettings? saved = null;
+        viewModel.CloseRequested += (_, settings) => saved = settings;
+
+        viewModel.LogOllamaCalls = true;
+        await viewModel.SaveCommand.ExecuteAsync(null);
+
+        saved!.LogOllamaCalls.Should().BeTrue();
+        var reopened = new SettingsWindowViewModel(saved, new StubFolderPickerService());
+        reopened.LogOllamaCalls.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task NyUgyldigMediemappeAfvisesMenTidligereUtilgaengeligBevares()
     {
         var missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));

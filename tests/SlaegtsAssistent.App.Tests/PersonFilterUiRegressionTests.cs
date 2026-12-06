@@ -183,6 +183,34 @@ public sealed class PersonFilterUiRegressionTests
         });
 
     [Fact]
+    public Task ForskningsfanenKanÅbnesDirekteOgFølgerPersonlisten() =>
+        HeadlessTestApplication.RunAsync(async () =>
+        {
+            using var workspace = await CreateWorkspaceAsync();
+            var vm = workspace.ViewModel;
+            var window = ShowWindow(vm);
+            try
+            {
+                var tabs = window.GetVisualDescendants().OfType<TabControl>().First();
+                tabs.SelectedItem = window.FindControl<TabItem>("ResearchTab");
+                vm.DocumentTabIndex.Should().Be(3);
+                vm.IsGraphTab.Should().BeFalse();
+                vm.IsBiographyTab.Should().BeFalse();
+                for (var i = 0; i < 100 && !vm.Research.SuggestCommand.CanExecute(null); i++)
+                    await Task.Delay(20);
+                vm.Research.SuggestCommand.CanExecute(null).Should().BeTrue();
+
+                var people = window.FindControl<ListBox>("PeopleList")!;
+                people.SelectedItem = vm.People.Single(person => person.DisplayName == "Bo Jensen");
+                vm.Research.Target.Should().Be("Udgangspunkt: Bo Jensen");
+                vm.DocumentTabIndex.Should().Be(3);
+                window.GetVisualDescendants().OfType<ResearchPanel>().Should().ContainSingle()
+                    .Which.DataContext.Should().BeSameAs(vm.Research);
+            }
+            finally { window.Close(); }
+        });
+
+    [Fact]
     public Task ÅbningFraGrafenSkifterTilEditorOgBevarerUgemtTekst() =>
         HeadlessTestApplication.RunAsync(async () =>
         {

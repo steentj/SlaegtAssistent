@@ -32,15 +32,17 @@ public sealed partial class ResearchViewModel : ViewModelBase
     private readonly Func<AppSettings> _getSettings;
     private readonly Action<string> _openPerson;
     private readonly ResearchLogStore _log = new();
-    private readonly OllamaResearchClient _client = new();
+    private readonly OllamaResearchClient _client;
     private ResearchContext? _lastContext;
     private ResearchSuggestion? _suggestion;
 
-    internal ResearchViewModel(Func<ResearchContext?> getContext, Func<AppSettings> getSettings, Action<string> openPerson)
+    internal ResearchViewModel(Func<ResearchContext?> getContext, Func<AppSettings> getSettings, Action<string> openPerson,
+        OllamaResearchClient client)
     {
         _getContext = getContext;
         _getSettings = getSettings;
         _openPerson = openPerson;
+        _client = client;
     }
 
     public IReadOnlyList<string> Goals { get; } =
@@ -77,7 +79,7 @@ public sealed partial class ResearchViewModel : ViewModelBase
         if (current == _lastContext) return;
         var workspaceChanged = current?.Workspace != _lastContext?.Workspace;
         _lastContext = current;
-        Target = current is null ? "Vælg en person i det importerede slægtstræ."
+        Target = current is null ? "Vælg en person fra det importerede slægtstræ i personlisten eller under Graf."
             : $"Udgangspunkt: {current.Index.Find(current.PersonId)?.Name}";
         InvalidateSuggestion();
         if (!workspaceChanged) return;

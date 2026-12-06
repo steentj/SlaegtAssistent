@@ -11,6 +11,8 @@
 | Modellen returnerer et ukendt id, ufuldstændig JSON, eller brugeren skifter arbejdsområde under kaldet. | Ugyldige eller forældede svar kan ikke gemmes i det aktuelle arbejdsområde. Ved en model- eller forbindelsesfejl vises den lokale C#-anbefaling for det aktuelle valg. |
 | Ollama er stoppet, eller Nimble mangler. | Brugeren kan fortsat finde og gemme en forskningsopgave. Ingen data sendes til en ekstern model. |
 | Et fund registreres, appen genstartes, og samme projekt genåbnes. | Loggen indeholder samme kilde, område, periode og udfald. Appen bruger registreringen ved næste prioritering. |
+| Slå Ollama-loggen til, åbn den via Hjælp, og bed om et forskningsforslag med begge modeller. | Hvert modeltag vises over anmodningens JSON. Det tilhørende JSON-svar står umiddelbart under den. Begge vises med indrykning og læsbare danske bogstaver, også når de kommer som Unicode-escape-sekvenser. |
+| Et modelkald får et HTTP-fejlsvar, eller logningen slås fra. | Fejlsvarets krop og status vises. Når logningen er slået fra, tilføjes ingen nye kald. |
 
 ## Sammenligning af modelvalg
 

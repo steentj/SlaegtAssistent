@@ -482,6 +482,7 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
             ResearchLanguageModel = updatedSettings.ResearchLanguageModel,
             ResearchDecisionModel = updatedSettings.ResearchDecisionModel,
             UseResearchDecisionModel = updatedSettings.UseResearchDecisionModel,
+            LogOllamaCalls = updatedSettings.LogOllamaCalls,
         };
         var changesWorkspace = !AreSameWorkspace(
             previousSettings.DefaultMarkdownOutputFolder,
@@ -1247,6 +1248,7 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
 
         _personGraph?.Select(value?.RecordId);
         _familyTreeView?.SelectVisible(value?.RecordId);
+        _research?.RefreshContext();
 
         if (value is null)
         {
@@ -1557,6 +1559,7 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
             ResearchLanguageModel = _researchLanguageModel,
             ResearchDecisionModel = _researchDecisionModel,
             UseResearchDecisionModel = _useResearchDecisionModel,
+            LogOllamaCalls = OllamaLog.IsEnabled,
         };
     }
 

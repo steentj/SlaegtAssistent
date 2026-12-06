@@ -107,19 +107,20 @@ public partial class MainWindowViewModel
     }
 
     [ObservableProperty] private int documentTabIndex = 1;
-    public bool IsBiographyTab => DocumentTabIndex != 0;
+    public bool IsBiographyTab => DocumentTabIndex is 1 or 2;
     public bool IsGraphTab => DocumentTabIndex == 0;
+    private bool IsResearchTab => DocumentTabIndex == 3;
 
     partial void OnDocumentTabIndexChanged(int value)
     {
         OnPropertyChanged(nameof(IsBiographyTab));
         OnPropertyChanged(nameof(IsGraphTab));
-        if (value == 0) QueueGraphRefresh();
+        if (IsGraphTab || IsResearchTab) QueueGraphRefresh();
     }
 
     private async void QueueGraphRefresh()
     {
-        if (DocumentTabIndex != 0 || IsImporting) return;
+        if (IsImporting || !(IsGraphTab || IsResearchTab)) return;
         _graphCancellation?.Cancel();
         _graphRevision++;
         _graphDebounce?.Cancel();
@@ -214,7 +215,7 @@ public partial class MainWindowViewModel
                 FamilyTreeView.SetTree(_treeIndex, PersonGraph.ProbandId);
             }
             _research?.RefreshContext();
-            if (!IsPersonNetwork) return;
+            if (!IsGraphTab || !IsPersonNetwork) return;
             var graph = new WorkspaceGraphSource(_markdownFileStore).CreateSnapshot(_allPeople.ToArray(), _editors, tree);
             var executable = Path.Combine(AppContext.BaseDirectory, "tools", OperatingSystem.IsWindows() ? "sfdp.exe" : "sfdp");
 #if DEBUG

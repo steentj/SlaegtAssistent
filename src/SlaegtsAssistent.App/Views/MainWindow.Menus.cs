@@ -14,6 +14,7 @@ namespace SlaegtsAssistent.App.Views;
 public partial class MainWindow
 {
     private Control? _lastTextEditor;
+    private OllamaDebugLogWindow? _ollamaLogWindow;
 
     private void InitializeMenus(MainWindowViewModel model)
     {
@@ -55,6 +56,7 @@ public partial class MainWindow
             ("Markdown-hjælp", model.ShowMarkdownCheatSheetCommand, null),
             ("Hjælp til skabeloner", model.ShowTemplateCheatSheetCommand, null),
             ("Introduktion til GEDCOM", model.ShowGedcomHelpCommand, null),
+            ("Ollama-log…", new RelayCommand(() => ShowOllamaLog(model)), null),
         };
 
         if (mac)
@@ -93,6 +95,20 @@ public partial class MainWindow
             foreach (var (_, command, gesture) in file)
                 if (gesture is not null) KeyBindings.Add(new KeyBinding { Gesture = gesture, Command = command });
         }
+    }
+
+    private void ShowOllamaLog(MainWindowViewModel model)
+    {
+        if (_ollamaLogWindow is not null)
+        {
+            _ollamaLogWindow.Activate();
+            return;
+        }
+
+        var window = new OllamaDebugLogWindow(model.OllamaLog);
+        _ollamaLogWindow = window;
+        window.Closed += (_, _) => _ollamaLogWindow = null;
+        window.Show(this);
     }
 
     private void AddWindowGroup(string title, (string Label, ICommand Command, KeyGesture? Gesture)[] entries)

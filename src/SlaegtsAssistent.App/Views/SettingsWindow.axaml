@@ -82,6 +82,7 @@
                       IsChecked="{Binding UseResearchDecisionModel, Mode=TwoWay}" />
             <TextBox Text="{Binding ResearchDecisionModel, Mode=TwoWay}"
                      IsEnabled="{Binding UseResearchDecisionModel}" automation:AutomationProperties.Name="Beslutningsmodellens Ollama-tag" />
+            <CheckBox Content="Log Ollama-kald" IsChecked="{Binding LogOllamaCalls, Mode=TwoWay}" />
         </StackPanel>
     </Grid>
         </ScrollViewer>

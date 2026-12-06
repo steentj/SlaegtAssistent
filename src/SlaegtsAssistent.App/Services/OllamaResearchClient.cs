@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using System.Threading.Tasks;
 using SlaegtsAssistent.Core.Research;
@@ -41,10 +42,19 @@ internal sealed class OllamaResearchClient
         "uncertainty":{"type":"string"}},"required":["firstStep","verify","uncertainty"],"additionalProperties":false}
         """).RootElement.Clone();
 
+    private readonly OllamaDebugLog _debugLog;
+    private readonly HttpClient _http;
+
+    public OllamaResearchClient(OllamaDebugLog debugLog, HttpClient? http = null)
+    {
+        _debugLog = debugLog;
+        _http = http ?? Http;
+    }
+
     public async Task<ResearchSuggestion?> SuggestAsync(IReadOnlyList<ResearchTask> tasks, string goal,
         string gemma, string? decisionModel, IReadOnlyList<ResearchAttempt> attempts, CancellationToken token)
     {
-        using var tagsResponse = await Http.GetAsync("api/tags", token);
+        using var tagsResponse = await _http.GetAsync("api/tags", token);
         tagsResponse.EnsureSuccessStatusCode();
         using var tags = await ReadJsonAsync(tagsResponse, token);
         var generator = FindLocalModel(tags.RootElement, gemma);
@@ -75,7 +85,7 @@ internal sealed class OllamaResearchClient
         return new ResearchSuggestion(task, source, guidance);
     }
 
-    private static async Task<int?> ChooseAsync(string model, string instructions, string[] descriptions, CancellationToken token)
+    private async Task<int?> ChooseAsync(string model, string instructions, string[] descriptions, CancellationToken token)
     {
         var criteria = new Dictionary<string, string>();
         for (var index = 0; index < descriptions.Length; index++)
@@ -86,10 +96,8 @@ internal sealed class OllamaResearchClient
         {
             ["valg"] = new("choice", instructions, criteria),
         });
-        using var response = await Http.PostAsJsonAsync("v1/systemone", request,
+        using var result = await CallModelAsync(model, "v1/systemone", request,
             ResearchJsonContext.Default.ResearchDecisionRequest, token);
-        response.EnsureSuccessStatusCode();
-        using var result = await ReadJsonAsync(response, token);
         var choice = result.RootElement.GetProperty("answers").GetProperty("valg").GetProperty("choice").GetString();
         if (choice == Insufficient) return null;
         if (choice is not null && criteria.ContainsKey(choice) && int.TryParse(choice.AsSpan(1), out var indexValue))
@@ -97,7 +105,7 @@ internal sealed class OllamaResearchClient
         throw new InvalidDataException("Beslutningsmodellen returnerede et ukendt kandidat-id.");
     }
 
-    private static async Task<ResearchGuidance> GuideAsync(string model, ResearchTask task, ResearchSource source,
+    private async Task<ResearchGuidance> GuideAsync(string model, ResearchTask task, ResearchSource source,
         IReadOnlyList<ResearchAttempt> attempts, CancellationToken token)
     {
         var request = new ResearchChatRequest(model, false, false, 0, new(0, 4096, 480), GuidanceSchema,
@@ -109,14 +117,44 @@ internal sealed class OllamaResearchClient
                     """),
                 new("user", $"{Describe(task, attempts)}\nValgt kilde: {DescribeSource(source)}"),
             ]);
-        using var response = await Http.PostAsJsonAsync("api/chat", request, ResearchJsonContext.Default.ResearchChatRequest, token);
-        response.EnsureSuccessStatusCode();
-        using var result = await ReadJsonAsync(response, token);
+        using var result = await CallModelAsync(model, "api/chat", request, ResearchJsonContext.Default.ResearchChatRequest, token);
         var content = result.RootElement.GetProperty("message").GetProperty("content").GetString();
         var guidance = JsonSerializer.Deserialize(content ?? "null", ResearchJsonContext.Default.ResearchGuidance);
         if (guidance is null || !IsShort(guidance.FirstStep) || !IsShort(guidance.Verify) || !IsShort(guidance.Uncertainty))
             throw new InvalidDataException("Sprogmodellen returnerede en ufuldstændig vejledning.");
         return guidance;
+    }
+
+    private async Task<JsonDocument> CallModelAsync<T>(string model, string endpoint, T request,
+        JsonTypeInfo<T> typeInfo, CancellationToken token)
+    {
+        using var content = JsonContent.Create(request, typeInfo);
+        var startedAt = DateTimeOffset.Now;
+        var requestBody = _debugLog.IsEnabled ? await content.ReadAsStringAsync(token) : null;
+        string? responseBody = null;
+        int? statusCode = null;
+        string? error = null;
+        try
+        {
+            using var response = await _http.PostAsync(endpoint, content, token);
+            statusCode = (int)response.StatusCode;
+            if (requestBody is not null)
+                responseBody = await response.Content.ReadAsStringAsync(token);
+            response.EnsureSuccessStatusCode();
+            return await ReadJsonAsync(response, token);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or IOException or JsonException)
+        {
+            error = exception is OperationCanceledException
+                ? "Kaldet blev afbrudt eller overskred tidsgrænsen."
+                : exception.Message;
+            throw;
+        }
+        finally
+        {
+            if (requestBody is not null)
+                _debugLog.Add(new(startedAt, model, "/" + endpoint, requestBody, responseBody, statusCode, error));
+        }
     }
 
     private static bool IsShort(string? value) => !string.IsNullOrWhiteSpace(value) && value.Length <= 1200;

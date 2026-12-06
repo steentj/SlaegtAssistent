@@ -27,7 +27,8 @@ public sealed class ResearchViewModelTests
                 """);
             var tree = new GedcomLoader().Load(gedcom);
             var context = new ResearchContext(workspace, tree, new FamilyTreeIndex(tree), "@I1@");
-            ResearchViewModel Create() => new(() => context, () => new AppSettings { ResearchLanguageModel = "" }, _ => { });
+            ResearchViewModel Create() => new(() => context, () => new AppSettings { ResearchLanguageModel = "" },
+                _ => { }, new OllamaResearchClient(new OllamaDebugLog()));
 
             var first = Create();
             first.RefreshContext();

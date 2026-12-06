@@ -18,5 +18,7 @@ public sealed class AppSettings
 
     public bool UseResearchDecisionModel { get; set; }
 
+    public bool LogOllamaCalls { get; set; }
+
     public ThemePreference Theme { get; set; } = ThemePreference.System;
 }

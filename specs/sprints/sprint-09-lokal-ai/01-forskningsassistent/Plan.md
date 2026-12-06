@@ -1,6 +1,6 @@
 # Forslag til lokal forskningsassistent
 
-Tilføj **Hvad skal jeg forske i nu?** ved slægtstræet. Første version skal hjælpe forskeren fra registrerede oplysninger til ét konkret opslag. Forskningsassistenten foreslås som en selvstændig funktion i sprint 9 ved siden af den planlagte biografiassistent. Lokale PDF-opslag kan udvide kildegrundlaget i sprint 10. Se [krav](Requirements.md), [validering](Validation.md) og [roadmap](../../../Roadmap.md).
+Tilføj **Forskning** som en selvstændig fane ved siden af Graf, Editor og Forhåndsvisning. Første version skal hjælpe forskeren fra registrerede oplysninger til ét konkret opslag. Forskningsassistenten foreslås som en selvstændig funktion i sprint 9 ved siden af den planlagte biografiassistent. Lokale PDF-opslag kan udvide kildegrundlaget i sprint 10. Se [krav](Requirements.md), [validering](Validation.md) og [roadmap](../../../Roadmap.md).
 
 ## 1. Find opgaver og mulige kilder
 
@@ -19,6 +19,12 @@ Tilføj **Hvad skal jeg forske i nu?** ved slægtstræet. Første version skal h
 
 ## 3. Vis og gem opgaven
 
-- Tilføj et forskningspanel ved slægtstræet. Brug den valgte person som startpunkt, og lad brugeren vælge omfang og mål. Vis anbefalingen med kildegrundlag og usikkerhed. Ved skift af projekt eller data skal et eventuelt igangværende svar forkastes.
+- Vis forskningspanelet på fanen **Forskning**. Brug den valgte person som startpunkt, og lad brugeren vælge omfang og mål. Vis anbefalingen med kildegrundlag og usikkerhed. Ved skift af projekt eller data skal et eventuelt igangværende svar forkastes.
 - Gem accepterede opgaver og udfald i en versionsmærket JSON-fil i arbejdsområdet med den eksisterende mekanisme til atomisk filskrivning. Registrér eksempelvis *Fundet*, *Ingen fund i den undersøgte periode* eller *Kilden kunne ikke tilgås*. Send kun relevante logposter med ved en ny prioritering.
 - Gennemfør arbejdsgangen med C# og Gemma først. Afprøv derefter Nimble med samme kandidater og samme mål som sammenligningen. Gør valget af de to modeller konfigurerbart.
+
+## 4. Vis Ollamas modelkald
+
+- Tilføj **Log Ollama-kald** i indstillingerne for den lokale forskningsassistent. Gem valget sammen med de øvrige indstillinger.
+- Registrér modeltag, tidspunkt, HTTP-sti, anmodning og svar i den lokale sessionslog. Brug de faktiske HTTP-kroppe for begge modelkald. Hentning af listen over installerede modeller indgår ikke.
+- Åbn loggen fra **Hjælp → Ollama-log…** i et separat vindue, som opdateres, når et kald afsluttes. Vis svaret umiddelbart under anmodningen. Vis HTTP-status eller transportfejl sammen med det pågældende kald.
