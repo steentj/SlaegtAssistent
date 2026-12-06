@@ -22,10 +22,10 @@ public sealed partial class ResearchViewModel : ViewModelBase
 {
     private static readonly string[] GoalInstructions =
     [
-        "Vælg en opgave der realistisk kan identificere en ukendt forælder.",
+        "Vælg den opgave hvor et konkret opslag bedst kan identificere en ukendt forælder eller afklare modstrid om et forældreskab.",
         "Vælg den opgave hvor et konkret opslag bedst kan skelne mellem modstridende registreringer.",
         "Vælg den opgave hvor et konkret opslag bedst kan udfylde en ukendt livsdato.",
-        "Vælg en opgave der kan give brugbare nye oplysninger med mindst mulig søgeindsats.",
+        "Vælg en opgave der kan give brugbare nye oplysninger med mindst mulig søgeindsats. Vælg den nærmeste generation, hvis opslagene ellers er lige konkrete.",
     ];
 
     private readonly Func<ResearchContext?> _getContext;
@@ -56,6 +56,7 @@ public sealed partial class ResearchViewModel : ViewModelBase
     [ObservableProperty] private string status = "";
     [ObservableProperty] private string target = "";
     [ObservableProperty] private string heading = "";
+    [ObservableProperty] private string priorityReason = "";
     [ObservableProperty] private string sourceLabel = "";
     [ObservableProperty] private string nextStep = "";
     [ObservableProperty] private string check = "";
@@ -122,8 +123,9 @@ public sealed partial class ResearchViewModel : ViewModelBase
         try
         {
             var attempts = await Task.Run(() => _log.Read(context.Workspace), token);
+            var researchGoal = (ResearchGoal)goal;
             var tasks = await Task.Run(() => ResearchPlanner.CreateTasks(context.Tree, context.Index, context.PersonId,
-                includeAncestors, (ResearchGoal)goal, attempts, token), token);
+                includeAncestors, researchGoal, attempts, token), token);
             token.ThrowIfCancellationRequested();
             if (_getContext() != context) return;
             PublishHistory(context, attempts);
@@ -142,17 +144,27 @@ public sealed partial class ResearchViewModel : ViewModelBase
                 {
                     using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
                     timeout.CancelAfter(TimeSpan.FromMinutes(2));
-                    var result = await _client.SuggestAsync(tasks, GoalInstructions[goal], settings.ResearchLanguageModel,
-                        settings.UseResearchDecisionModel ? settings.ResearchDecisionModel ?? "" : null, attempts, timeout.Token);
+                    var candidates = ResearchPlanner.SelectCandidates(tasks, researchGoal);
+                    var result = await _client.SuggestAsync(candidates, GoalInstructions[goal], settings.ResearchLanguageModel,
+                        settings.UseResearchDecisionModel ? settings.ResearchDecisionModel ?? "" : null, attempts, timeout.Token,
+                        requireConcreteSource: researchGoal == ResearchGoal.Ancestors && suggestion.Task.ConcernsParentage &&
+                            suggestion.Task.HasConcreteSource);
                     if (result is null)
                     {
                         if (_getContext() != context || token.IsCancellationRequested) return;
-                        Status = "Beslutningsmodellen vurderer, at oplysningerne er utilstrækkelige. Kontrollér først sted, periode og de kendte kilder.";
-                        return;
+                        if (researchGoal != ResearchGoal.Ancestors || !suggestion.Task.ConcernsParentage)
+                        {
+                            Status = "Beslutningsmodellen vurderer, at oplysningerne er utilstrækkelige. Kontrollér først sted, periode og de kendte kilder.";
+                            return;
+                        }
+                        status = "Beslutningsmodellen fandt ikke et oplagt opslag. Viser den prioriterede aneopgave og første afklaring.";
                     }
-                    suggestion = result;
-                    var modelStatus = settings.UseResearchDecisionModel ? "Lokale modeller" : "C#-prioritering med lokal vejledning";
-                    status = $"{modelStatus}. Gennemgå vejledningen før opslag.";
+                    else
+                    {
+                        suggestion = result;
+                        var modelStatus = settings.UseResearchDecisionModel ? "Lokale modeller" : "C#-prioritering med lokal vejledning";
+                        status = $"{modelStatus}. Gennemgå vejledningen før opslag.";
+                    }
                 }
                 catch (Exception exception) when (!token.IsCancellationRequested &&
                     exception is HttpRequestException or IOException or InvalidDataException or JsonException or KeyNotFoundException or
@@ -166,7 +178,7 @@ public sealed partial class ResearchViewModel : ViewModelBase
 
             token.ThrowIfCancellationRequested();
             if (_getContext() != context) return;
-            PublishSuggestion(suggestion);
+            PublishSuggestion(suggestion, researchGoal, tasks);
             Status = status;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -180,16 +192,21 @@ public sealed partial class ResearchViewModel : ViewModelBase
         }
     }
 
-    private void PublishSuggestion(ResearchSuggestion suggestion)
+    private void PublishSuggestion(ResearchSuggestion suggestion, ResearchGoal goal, IReadOnlyList<ResearchTask> rankedTasks)
     {
         _suggestion = suggestion;
         var task = suggestion.Task;
         var source = suggestion.Source;
         Heading = $"{task.PersonName} · {task.Question}";
+        PriorityReason = goal == ResearchGoal.Ancestors && task.ConcernsParentage
+            ? ExplainPriority(task, rankedTasks)
+            : "";
         Evidence = string.Join(Environment.NewLine, task.Evidence);
         SourceLabel = source is null ? "Ingen kildekandidat valgt" : $"{source.Description} · Dækning skal kontrolleres";
         NextStep = source switch
         {
+            _ when task.ConcernsParentage && task.HadConcreteSource && !task.HasConcreteSource =>
+                "Se de tidligere opslag i forskningsloggen, og undersøg en alternativ kilde.",
             null => "Kontrollér personens sted, periode og de allerede registrerede kilder.",
             { Place: null } => "Afklar først personens sogn eller bopæl.",
             { Years: null } => "Afklar først, hvilken periode opslaget skal dække.",
@@ -207,6 +224,28 @@ public sealed partial class ResearchViewModel : ViewModelBase
         HasSuggestion = true;
         OpenPersonCommand.NotifyCanExecuteChanged();
         RecordAttemptCommand.NotifyCanExecuteChanged();
+    }
+
+    private static string ExplainPriority(ResearchTask task, IReadOnlyList<ResearchTask> rankedTasks)
+    {
+        var target = task.Generation switch
+        {
+            1 => "en forælder til udgangspunktet",
+            2 => "en bedsteforælder til udgangspunktet",
+            3 => "en oldeforælder til udgangspunktet",
+            4 => "en tipoldeforælder til udgangspunktet",
+            _ => $"en ane {task.Generation} generationer fra udgangspunktet",
+        };
+        var reason = $"Prioriteret for at afklare {target}.";
+        var blocked = rankedTasks.Where(candidate => candidate.ConcernsParentage &&
+                candidate.Generation < task.Generation && !candidate.HasConcreteSource)
+            .MinBy(candidate => (candidate.Generation, !candidate.HadConcreteSource));
+        if (blocked is null) return reason;
+
+        var obstacle = blocked.HadConcreteSource
+            ? "de afgrænsede opslag er udtømte ifølge forskningsloggen"
+            : "der mangler sted eller periode for et afgrænset opslag";
+        return $"{reason} Opgaven om forældrene til {blocked.PersonName} må vente, fordi {obstacle}.";
     }
 
     private bool CanOpenPerson() => _suggestion is not null;

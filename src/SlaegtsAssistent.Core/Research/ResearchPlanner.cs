@@ -44,7 +44,14 @@ public sealed record ResearchAttempt(string PersonId, ResearchSource Source, Res
     string? Reference, DateTimeOffset RecordedAt);
 
 public sealed record ResearchTask(string PersonId, string PersonName, ResearchTaskKind Kind, string Question,
-    IReadOnlyList<string> Evidence, IReadOnlyList<ResearchSource> Sources);
+    IReadOnlyList<string> Evidence, IReadOnlyList<ResearchSource> Sources)
+{
+    public int Generation { get; init; }
+    public bool IsParentageConflict { get; init; }
+    public bool HadConcreteSource { get; init; }
+    public bool ConcernsParentage => Kind == ResearchTaskKind.Parents || IsParentageConflict;
+    public bool HasConcreteSource => Sources.Any(source => source is { Place: not null, Years: not null });
+}
 
 public static partial class ResearchPlanner
 {
@@ -53,38 +60,51 @@ public static partial class ResearchPlanner
         CancellationToken cancellationToken = default)
     {
         var tasks = new List<ResearchTask>();
-        var pending = new Queue<string>();
+        var pending = new Queue<(string Id, int Generation)>();
         var visited = new HashSet<string>(StringComparer.Ordinal);
-        pending.Enqueue(rootId);
-        while (pending.TryDequeue(out var id))
+        pending.Enqueue((rootId, 0));
+        while (pending.TryDequeue(out var entry))
         {
             cancellationToken.ThrowIfCancellationRequested();
+            var (id, generation) = entry;
             if (!visited.Add(id) || tree.FindPerson(id) is not { } person) continue;
             var parents = index.Parents(id);
-            AddTasks(tree, person, parents, attempts, tasks);
+            AddTasks(tree, person, generation, parents, attempts, tasks);
             if (!includeAncestors) continue;
-            if (parents.Father is { } father) pending.Enqueue(father.Id);
-            if (parents.Mother is { } mother) pending.Enqueue(mother.Id);
+            if (parents.Father is { } father) pending.Enqueue((father.Id, generation + 1));
+            if (parents.Mother is { } mother) pending.Enqueue((mother.Id, generation + 1));
         }
 
         return tasks.OrderBy(task => Priority(task, goal))
-            .ThenByDescending(task => task.Sources.Any(source => source is { Place: not null, Years: not null }))
+            .ThenBy(task => goal == ResearchGoal.Ancestors && task.ConcernsParentage ? task.Generation : 0)
+            .ThenByDescending(task => task.HasConcreteSource)
             .ThenByDescending(task => task.Sources.Count > 0)
+            .ThenBy(task => goal == ResearchGoal.Quick ? task.Generation : 0)
             .ThenBy(task => task.PersonId, StringComparer.Ordinal)
             .ThenBy(task => task.Kind)
             .ToArray();
     }
 
+    public static IReadOnlyList<ResearchTask> SelectCandidates(IReadOnlyList<ResearchTask> rankedTasks, ResearchGoal goal)
+    {
+        if (goal != ResearchGoal.Ancestors || rankedTasks.FirstOrDefault() is not { ConcernsParentage: true } first)
+            return rankedTasks;
+
+        return rankedTasks.Where(task => task.ConcernsParentage && task.Generation == first.Generation &&
+            task.HasConcreteSource == first.HasConcreteSource).ToArray();
+    }
+
     private static int Priority(ResearchTask task, ResearchGoal goal) => goal switch
     {
-        ResearchGoal.Ancestors when task.Kind == ResearchTaskKind.Parents => 0,
+        ResearchGoal.Ancestors when task.ConcernsParentage => task.HasConcreteSource ? 0 : 1,
+        ResearchGoal.Ancestors => 2,
         ResearchGoal.Conflicts when task.Kind == ResearchTaskKind.Conflict => 0,
         ResearchGoal.LifeDates when task.Kind is ResearchTaskKind.Birth or ResearchTaskKind.Death => 0,
-        ResearchGoal.Quick when task.Sources.Any(source => source is { Place: not null, Years: not null }) => 0,
+        ResearchGoal.Quick when task.HasConcreteSource => 0,
         _ => 1,
     };
 
-    private static void AddTasks(FamilyTree tree, Person person, FamilyTreeParents parents, IReadOnlyList<ResearchAttempt> attempts,
+    private static void AddTasks(FamilyTree tree, Person person, int generation, FamilyTreeParents parents, IReadOnlyList<ResearchAttempt> attempts,
         List<ResearchTask> tasks)
     {
         var name = FamilyTreeIndex.FormatName(person);
@@ -101,12 +121,18 @@ public static partial class ResearchPlanner
         ResearchSource Census() => new(ResearchSourceKind.Census, birthPlace, birth?.Shift(0, 15));
         ResearchSource Burial(ResearchYears? years) => new(ResearchSourceKind.Burial, deathPlace, years);
 
-        void Add(ResearchTaskKind kind, string question, IEnumerable<ResearchSource> sources, params string[] findings)
+        void Add(ResearchTaskKind kind, string question, IReadOnlyList<ResearchSource> sources,
+            bool isParentageConflict = false, params string[] findings)
         {
             var candidates = sources.SelectMany(source => ApplyHistory(person.RecordId, source, attempts))
                 .OrderByDescending(source => source is { Place: not null, Years: not null })
                 .ToArray();
-            tasks.Add(new ResearchTask(person.RecordId, name, kind, question, [.. evidence, .. findings], candidates));
+            tasks.Add(new ResearchTask(person.RecordId, name, kind, question, [.. evidence, .. findings], candidates)
+            {
+                Generation = kind == ResearchTaskKind.Parents || isParentageConflict ? generation + 1 : generation,
+                IsParentageConflict = isParentageConflict,
+                HadConcreteSource = sources.Any(source => source is { Place: not null, Years: not null }),
+            });
         }
 
         foreach (var source in person.Events.Where(item => item.Tag is "BIRT" or "DEAT")
@@ -122,7 +148,7 @@ public static partial class ResearchPlanner
             var marriage = person.FamilyEvents.FirstOrDefault(item => item.Tag == "MARR");
             ResearchSource[] sources =
                 [Baptism(birth?.Shift(0, 2)), Census(), new(ResearchSourceKind.Marriage, Clean(marriage?.Place), ParseYears(marriage?.Date))];
-            Add(ResearchTaskKind.Parents, "Hvem var personens biologiske forældre?", sources, relationship);
+            Add(ResearchTaskKind.Parents, "Hvem var personens biologiske forældre?", sources, findings: [relationship]);
 
             var birthFamilies = person.ChildhoodFamilyLinks
                 .Where(link => string.Equals(link.Pedigree, "birth", StringComparison.OrdinalIgnoreCase) && link.AdoptedBy is null)
@@ -136,7 +162,7 @@ public static partial class ResearchPlanner
             var distinct = candidates.OfType<Person>().DistinctBy(parent => parent.RecordId).ToArray();
             if (distinct.Length < 2) return;
             Add(ResearchTaskKind.Conflict, $"Hvilken registrering af personens biologiske {role} understøttes af kilderne?",
-                sources, distinct.Take(8).Select(parent =>
+                sources, isParentageConflict: true, findings: distinct.Take(8).Select(parent =>
                     $"GEDCOM · angivet som biologisk {role}: {FamilyTreeIndex.FormatName(parent)} ({parent.RecordId})").ToArray());
         }
 
@@ -164,7 +190,7 @@ public static partial class ResearchPlanner
             var findings = dates.Select(item => $"GEDCOM · modstridende {(isBirth ? "fødselsdato" : "dødsdato")}: {item.Date}")
                 .Distinct().Take(8).ToArray();
             Add(ResearchTaskKind.Conflict, isBirth ? "Hvilken fødselsdato understøttes af kilderne?" : "Hvilken dødsdato understøttes af kilderne?",
-                [isBirth ? Baptism(period.Shift(0, 2)) : Burial(period.Shift(0, 1))], findings);
+                [isBirth ? Baptism(period.Shift(0, 2)) : Burial(period.Shift(0, 1))], findings: findings);
         }
     }
 

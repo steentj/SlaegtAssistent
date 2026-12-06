@@ -47,7 +47,7 @@ public sealed class GraphWorkspaceUiTests
         finally { window.Close(); }
     });
     [Fact]
-    public Task GrafensGenvejeVirkerIArbejdsbordetsFanekontrol() => HeadlessTestApplication.RunAsync(() =>
+    public Task GrafensGenvejeVirkerIArbejdsbordetsFanekontrol() => HeadlessTestApplication.RunAsync(async () =>
     {
         var vm = new MainWindowViewModel();
         var window = new MainWindow { DataContext = vm, Width = 1280, Height = 800 };
@@ -59,6 +59,21 @@ public sealed class GraphWorkspaceUiTests
             vm.GraphViewIndex = 1;
             window.Show();
             Dispatcher.UIThread.RunJobs();
+            var initialized = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            void DetectInitialLayout(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+            {
+                if (args.PropertyName == nameof(PersonGraphViewModel.Layout) && vm.PersonGraph.Layout is not null)
+                    initialized.TrySetResult();
+            }
+
+            vm.PersonGraph.PropertyChanged += DetectInitialLayout;
+            try
+            {
+                if (vm.PersonGraph.Layout is null)
+                    await initialized.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            }
+            finally { vm.PersonGraph.PropertyChanged -= DetectInitialLayout; }
+
             vm.PersonGraph.SetGraph(new PersonGraphBuilder().Build([new("A", "Anna", null, null, null)], []),
                 new PersonGraphLayout(new GraphBounds(100, 100), new Dictionary<string, GraphPoint> { ["A"] = new(50, 50) }));
             var graph = window.FindControl<PersonGraphControl>("GraphControl")!;
@@ -82,6 +97,5 @@ public sealed class GraphWorkspaceUiTests
             graph.GetVisibleWorldBounds().Origin.X.Should().BeApproximately(before.Origin.X + 40 / (graph.Bounds.Width / before.Bounds.Width), 0.001);
         }
         finally { window.Close(); }
-        return Task.CompletedTask;
     });
 }

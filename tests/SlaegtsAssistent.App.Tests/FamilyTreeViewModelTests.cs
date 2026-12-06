@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using FluentAssertions;
 using SlaegtsAssistent.App.ViewModels;
 using SlaegtsAssistent.Core.FamilyTrees;
@@ -5,6 +6,7 @@ using SlaegtsAssistent.Core.Gedcom;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using SlaegtsAssistent.App.Services;
 using SlaegtsAssistent.App.Views;
 
 namespace SlaegtsAssistent.App.Tests;
@@ -12,9 +14,10 @@ namespace SlaegtsAssistent.App.Tests;
 public class FamilyTreeViewModelTests
 {
     [Fact]
-    public Task TreeView_ExpandsSuccessiveGenerations() => HeadlessTestApplication.RunAsync(() =>
+    public Task TreeView_ExpandsSuccessiveGenerations() => HeadlessTestApplication.RunAsync(async () =>
     {
-        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".ged");
+        var workspace = Directory.CreateTempSubdirectory().FullName;
+        var path = Path.Combine(workspace, "familie.ged");
         File.WriteAllText(path, """
             0 HEAD
             0 @I1@ INDI
@@ -41,15 +44,32 @@ public class FamilyTreeViewModelTests
             1 CHIL @I4@
             0 TRLR
             """);
-        var vm = new MainWindowViewModel();
-        var window = new MainWindow { DataContext = vm, Height = 1200 };
-        var webView = window.FindControl<NativeWebView>("PreviewWebView")!;
-        ((Panel)webView.Parent!).Children.Remove(webView);
+        MainWindow? window = null;
         try
         {
-            vm.DocumentTabIndex = 0;
+            new FileSystemGedcomSnapshotStore().Save(workspace, path, new GedcomLoader().Load(path));
+            new GraphSettingsStore(new AtomicFileWriter()).Save(workspace, "@I1@");
+            var vm = new MainWindowViewModel { StandardMarkdownOutputFolder = workspace };
+            window = new MainWindow { DataContext = vm, Width = 1280, Height = 1200 };
+            var webView = window.FindControl<NativeWebView>("PreviewWebView")!;
+            ((Panel)webView.Parent!).Children.Remove(webView);
             window.Show();
-            vm.FamilyTreeView.SetTree(new FamilyTreeIndex(new GedcomLoader().Load(path)), "@I1@");
+
+            var tree = vm.FamilyTreeView;
+            var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            void DetectTree(object? sender, NotifyCollectionChangedEventArgs args)
+            {
+                if (tree.Roots.Count > 0) loaded.TrySetResult();
+            }
+
+            tree.Roots.CollectionChanged += DetectTree;
+            try
+            {
+                vm.DocumentTabIndex = 0;
+                await loaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            }
+            finally { tree.Roots.CollectionChanged -= DetectTree; }
+
             var node = vm.FamilyTreeView.Roots[0].Children[0].Children[0];
             foreach (var (nextId, nextTitle) in new[]
             {
@@ -79,10 +99,9 @@ public class FamilyTreeViewModelTests
         }
         finally
         {
-            window.Close();
-            File.Delete(path);
+            window?.Close();
+            Directory.Delete(workspace, recursive: true);
         }
-        return Task.CompletedTask;
     });
 
     [Fact]

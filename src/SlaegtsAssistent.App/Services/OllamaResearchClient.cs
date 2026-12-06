@@ -52,7 +52,8 @@ internal sealed class OllamaResearchClient
     }
 
     public async Task<ResearchSuggestion?> SuggestAsync(IReadOnlyList<ResearchTask> tasks, string goal,
-        string gemma, string? decisionModel, IReadOnlyList<ResearchAttempt> attempts, CancellationToken token)
+        string gemma, string? decisionModel, IReadOnlyList<ResearchAttempt> attempts, CancellationToken token,
+        bool requireConcreteSource = false)
     {
         using var tagsResponse = await _http.GetAsync("api/tags", token);
         tagsResponse.EnsureSuccessStatusCode();
@@ -68,10 +69,11 @@ internal sealed class OllamaResearchClient
             var selected = await ChooseAsync(model, goal, descriptions, token);
             if (selected is null) return null;
             task = candidates[selected.Value];
-            source = task.Sources.FirstOrDefault();
-            if (task.Sources.Count > 1)
+            var sources = task.Sources.Where(item => !requireConcreteSource || item is { Place: not null, Years: not null })
+                .Take(10).ToArray();
+            source = sources.FirstOrDefault();
+            if (sources.Length > 1)
             {
-                var sources = task.Sources.Take(10).ToArray();
                 var chosen = await ChooseAsync(model,
                     $"Vælg første realistiske kildeopslag til opgaven. Prioritér oplysninger, der kan besvare spørgsmålet. {Describe(task, attempts)}",
                     sources.Select(DescribeSource).ToArray(), token);
@@ -163,7 +165,8 @@ internal sealed class OllamaResearchClient
     {
         var history = attempts.Where(item => item.PersonId == task.PersonId).TakeLast(4)
             .Select(item => $"{item.Source.Description}: {OutcomeLabel(item.Outcome)}");
-        return Shorten($"{task.PersonName} ({task.PersonId}). {task.Question} " +
+        return Shorten($"{task.PersonName} ({task.PersonId}). {task.Question} Opgaven gælder generation {task.Generation} " +
+            "fra forskningens udgangspunkt. " +
             $"{string.Join("; ", task.Evidence)}. Mulige kilder: {string.Join("; ", task.Sources.Take(4).Select(DescribeSource))}. " +
             $"Tidligere forsøg: {string.Join("; ", history)}", 1200);
     }

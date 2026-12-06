@@ -1,0 +1,7 @@
+# Krav til generationsprioritering
+
+1. Afstanden beregnes fra det viste forskningsudgangspunkt. En person i generation to, hvis forældre søges, giver en opgave i generation tre. Hvis samme person nås ad flere veje, bruges den korteste.
+2. Under **Find flere aner** har manglende aner og modstrid om forældres identitet samme generationsprioritet. En afgrænset kildekandidat for en oldeforælder har forrang for en afgrænset kildekandidat for en tipoldeforælder. Afgrænsning kræver både sted og periode. Dækningen skal fortsat kontrolleres.
+3. Hvis der ikke er en afgrænset kildekandidat til den nærmeste aneopgave, kan en fjernere aneopgave med en afgrænset kilde komme først. Forslaget viser den nærmere opgave og årsagen. Hvis ingen aneopgave har en afgrænset kildekandidat, vises den nærmeste opgave med et trin til at afklare de manglende oplysninger eller finde en alternativ kilde.
+4. Nimble må under **Find flere aner** vælge mellem de kandidater, som ligger i den prioriterede generation og opfylder den samme afgrænsning. Når en opgave prioriteres på grund af en afgrænset kilde, vælges der mellem dens afgrænsede kilder. Hvis Nimble melder utilstrækkelige oplysninger til at vælge en opgave, bevarer appen den prioriterede C#-opgave og viser det nødvendige afklaringstrin.
+5. Under **Find noget med mindst mulig indsats** er generationsafstand en fordel mellem ellers lige konkrete opslag. Målene om livsdatoer og modstridende oplysninger beholder deres prioritering.

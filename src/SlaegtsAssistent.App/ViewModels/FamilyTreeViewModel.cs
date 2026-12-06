@@ -30,6 +30,7 @@ public partial class FamilyTreeNodeViewModel : ViewModelBase
     public string Details { get; }
     public string? PersonId { get; }
     public ObservableCollection<FamilyTreeNodeViewModel> Children { get; } = [];
+    internal bool HasLoadedChildren => _loaded;
     [ObservableProperty] private bool isExpanded;
 
     partial void OnIsExpandedChanged(bool value)
@@ -124,7 +125,7 @@ public partial class FamilyTreeViewModel : ViewModelBase
     private static void CaptureState(FamilyTreeNodeViewModel node, string key, Dictionary<string, bool> state, bool descendants)
     {
         state[key] = node.IsExpanded;
-        if (!descendants) return;
+        if (!descendants || !node.HasLoadedChildren) return;
         for (var i = 0; i < node.Children.Count; i++)
         {
             var child = node.Children[i];

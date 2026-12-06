@@ -18,6 +18,7 @@
             <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             <StackPanel IsVisible="{Binding HasSuggestion}" Spacing="6">
                 <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding PriorityReason}" TextWrapping="Wrap" IsVisible="{Binding !!PriorityReason}" />
                 <TextBlock Text="{Binding SourceLabel}" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding NextStep}" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding Check}" TextWrapping="Wrap" />
