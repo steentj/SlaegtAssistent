@@ -282,6 +282,7 @@ public partial class MainWindowViewModel
         if (SelectedPerson is not null) OpenGraphPerson(SelectedPerson.RecordId);
     }
 
+    [RelayCommand]
     private void OpenGraphPerson(string recordId)
     {
         if (IsImporting) return;
@@ -290,9 +291,13 @@ public partial class MainWindowViewModel
         {
             PersonGraph.Status = "Personens dokument kan ikke åbnes. Det mangler eller er ikke entydigt.";
             FamilyTreeView.Status = PersonGraph.Status;
+            if (IsGraphTab && GraphViewIndex == 2) FamilyTreeDiagramView.Status = PersonGraph.Status;
             return;
         }
         if (OpenPersonDocument(new PersonDocumentLink(recordId, matches[0].DisplayName, matches[0].MarkdownFilePath)))
+        {
+            if (IsGraphTab && GraphViewIndex == 2) FamilyTreeDiagramView.Status = string.Empty;
             DocumentTabIndex = 1;
+        }
     }
 }

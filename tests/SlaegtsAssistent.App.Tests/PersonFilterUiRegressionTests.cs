@@ -1,4 +1,7 @@
+using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Interactivity;
 using Avalonia.Input;
 using System.IO.Compression;
@@ -239,6 +242,98 @@ public sealed class PersonFilterUiRegressionTests
         });
 
     [Fact]
+    public Task GrafiskSlægtstræViserVærktøjstipOgÅbnerDokumentVedDobbeltklik() =>
+        HeadlessTestApplication.RunAsync(async () =>
+        {
+            using var workspace = await CreateWorkspaceAsync(gedcom: """
+                0 HEAD
+                1 SOUR SlaegtsAssistentTests
+                1 GEDC
+                2 VERS 5.5.1
+                1 CHAR UTF-8
+                0 @I1@ INDI
+                1 NAME Anna /Jensen/
+                0 @I2@ INDI
+                1 NAME Bo /Jensen/
+                1 BIRT
+                2 PLAC Næstved
+                1 DEAT
+                2 PLAC Odense
+                1 CENS
+                2 DATE 1 FEB 1901
+                2 PLAC Vejle
+                1 CENS
+                2 DATE 1911
+                0 @F1@ FAM
+                1 HUSB @I2@
+                1 CHIL @I1@
+                1 MARR
+                2 DATE 3 APR 1900
+                2 PLAC Ringsted
+                0 @F2@ FAM
+                1 HUSB @I2@
+                1 MARR
+                2 DATE ABT 1915
+                2 PLAC Sorø
+                0 TRLR
+                """);
+            var vm = workspace.ViewModel;
+            vm.SelectedPerson = vm.People.Single(person => person.RecordId == "@I1@");
+            vm.DocumentTabIndex = 0;
+            vm.GraphViewIndex = 2;
+            var window = ShowWindow(vm);
+            try
+            {
+                window.Width = 1280;
+                window.Height = 800;
+                window.Show();
+                await vm.RefreshGraphCommand.ExecuteAsync(null);
+                vm.PersonGraph.ProbandId = "@I1@";
+                window.UpdateLayout();
+                var view = window.GetVisualDescendants().OfType<FamilyTreeDiagramView>().Single();
+                var canvas = (Canvas)view.Content!;
+                var root = Bubble("Anna Jensen");
+                var toggle = ((Grid)root.Child!).Children.OfType<Button>().Single();
+                Click(toggle.TranslatePoint(new Rect(toggle.Bounds.Size).Center, window)!.Value);
+                vm.DocumentTabIndex.Should().Be(0);
+                vm.FamilyTreeDiagramView.Diagram!.Nodes.Should().ContainSingle();
+                ((Grid)Bubble("Anna Jensen").Child!).Children.OfType<Button>().Single()
+                    .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                window.UpdateLayout();
+
+                var father = Bubble("Bo Jensen");
+                ((TextBlock)ToolTip.GetTip(father)!).Text.Should().Be(
+                    "Fødselssted: Næstved\nDødssted: Odense\nVielser\n• 1900 – Ringsted\n• ca. 1915 – Sorø\nFolketællinger\n• 1901 – Vejle\n• 1911 – Ukendt");
+                ((TextBlock)ToolTip.GetTip(Bubble("Anna Jensen"))!).Text.Should().Be(
+                    "Fødselssted: Ukendt\nDødssted: Ukendt\nVielser: Ukendt\nFolketællinger: Ukendt");
+                ToolTip.GetShowDelay(father).Should().Be(500);
+                var point = father.TranslatePoint(new Point(18, father.Bounds.Height / 2), window)!.Value;
+                window.MouseMove(point, RawInputModifiers.None);
+                ToolTip.GetIsOpen(father).Should().BeFalse();
+                for (var i = 0; i < 50 && !ToolTip.GetIsOpen(father); i++)
+                    await Task.Delay(20);
+                ToolTip.GetIsOpen(father).Should().BeTrue();
+
+                Click(point);
+                vm.DocumentTabIndex.Should().Be(0);
+                Click(point);
+                vm.DocumentTabIndex.Should().Be(1);
+                vm.SelectedPerson!.RecordId.Should().Be("@I2@");
+                vm.PersonGraph.ProbandId.Should().Be("@I1@");
+
+                Border Bubble(string name) => canvas.Children.OfType<Border>().Single(border =>
+                    AutomationProperties.GetName(border)!.StartsWith(name + " (", StringComparison.Ordinal));
+
+                void Click(Point position)
+                {
+                    window.MouseDown(position, MouseButton.Left, RawInputModifiers.None);
+                    window.MouseUp(position, MouseButton.Left, RawInputModifiers.None);
+                }
+            }
+            finally { window.Close(); }
+        });
+
+    [Fact]
     public Task EksportsnapshotBrugerAabenUgemtEditorUdenAtGemmeAendringer() =>
         HeadlessTestApplication.RunAsync(async () =>
         {
@@ -461,12 +556,12 @@ public sealed class PersonFilterUiRegressionTests
 
     private static void Flush() => Avalonia.Threading.Dispatcher.UIThread.RunJobs();
 
-    private static async Task<Workspace> CreateWorkspaceAsync(bool withMedia = false)
+    private static async Task<Workspace> CreateWorkspaceAsync(bool withMedia = false, string? gedcom = null)
     {
         var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         var gedcomPath = Path.Combine(root, "test.ged");
-        File.WriteAllLines(gedcomPath,
+        File.WriteAllText(gedcomPath, gedcom ?? string.Join('\n',
         [
             "0 HEAD",
             "1 SOUR SlaegtsAssistentTests",
@@ -479,7 +574,7 @@ public sealed class PersonFilterUiRegressionTests
             "1 NAME Anna /Jensen/",
             "1 SEX F",
             "0 TRLR",
-        ]);
+        ]));
 
         if (withMedia)
         {

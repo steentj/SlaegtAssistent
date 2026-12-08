@@ -6,9 +6,11 @@
 - Kontrollér afrundede bobler, mindre søskendebobler med mellemrum, kønsfarver, sorte linjer med afrundede hjørner og læsbar tekst. Gør visningsfladen mindre end træet, og kontrollér rulning på begge akser.
 - Kontrollér, at den grafiske fane følger ændringer af den fælles proband, at den tidligere træfane og netværksfanen stadig er tilgængelige, og at visningen ryddes ved skift af arbejdsmappe.
 - Fold flere familiegrene ud i samme generation. Kontrollér i begge retninger, at grenene har adskilte spor, også når deres linjer krydser.
+- Kontrollér forsinkelsen og teksten i værktøjstippet med GEDCOM-data, der indeholder flere vielser og folketællinger samt manglende felter. Kontrollér med museklik, at et enkeltklik og grenknappen bevarer grafvisningen, og at dobbeltklik på boblen åbner den rigtige persons dokument.
 - Kør `dotnet build` og `dotnet test`.
 
 ## Gennemført validering
 
 Datoformat, grenknapper, bevaret udfoldning, søskendeafstand og rulning er kontrolleret med automatiske test. Begge visningsretninger er også kontrolleret visuelt i Avalonias testmiljø.
 Separate spor og synlige mellemrum ved kryds er testet i begge visningsretninger. Den lodrette visning er også kontrolleret visuelt med begge forældres grene udfoldet.
+En test med museinput i Avalonias testmiljø kontrollerer værktøjstippets forsinkelse og GEDCOM-oplysninger samt forskellen på enkeltklik, grenknap og dobbeltklik. Dobbeltklik åbner biografifanen med den rigtige person og bevarer den valgte proband.

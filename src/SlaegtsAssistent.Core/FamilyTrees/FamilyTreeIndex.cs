@@ -8,7 +8,10 @@ namespace SlaegtsAssistent.Core.FamilyTrees;
 public sealed record FamilyTreePerson(string Id, string Name, string BirthDate, string BirthPlace, string DeathDate, string DeathPlace)
 {
     public string? Sex { get; init; }
+    public IReadOnlyList<FamilyTreeEvent> Marriages { get; init; } = [];
+    public IReadOnlyList<FamilyTreeEvent> CensusEntries { get; init; } = [];
 }
+public sealed record FamilyTreeEvent(string Year, string Place);
 public sealed record FamilyTreeChild(FamilyTreePerson Person, string? Relation);
 public sealed record FamilyTreeParents(bool HasCandidates, FamilyTreePerson? Father, FamilyTreePerson? Mother, string? Explanation);
 
@@ -23,7 +26,14 @@ public sealed class FamilyTreeIndex
         ArgumentNullException.ThrowIfNull(tree);
         _people = tree.People.ToDictionary(person => person.RecordId, person => new FamilyTreePerson(
             person.RecordId, FormatName(person), Value(person.BirthDate), Value(person.BirthPlace),
-            Value(person.DeathDate), Value(person.DeathPlace)) { Sex = person.Sex }, StringComparer.Ordinal);
+            Value(person.DeathDate), Value(person.DeathPlace))
+        {
+            Sex = person.Sex,
+            Marriages = person.FamilyEvents.Where(item => item.Tag == "MARR")
+                .Select(item => new FamilyTreeEvent(FormatYear(item.Date), Value(item.Place))).ToArray(),
+            CensusEntries = person.Census
+                .Select(item => new FamilyTreeEvent(FormatYear(item.Date), Value(item.Place))).ToArray()
+        }, StringComparer.Ordinal);
         var candidates = new Dictionary<string, List<Candidate>>(StringComparer.Ordinal);
         foreach (var family in tree.Families)
         {

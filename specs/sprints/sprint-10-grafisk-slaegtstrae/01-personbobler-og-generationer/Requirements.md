@@ -8,3 +8,5 @@
 - Træet åbner med probandens nærmeste slægtninge. Hver boble med en gren har en knap med **+** for at folde grenen ud og **−** for at folde den ind. En indfoldet gren husker sine udfoldede undergrene. Bobler uden grene har ingen knap.
 - Visningen kan rulles vandret og lodret, når træet er større end fladen. Ved skift af retning vises probanden. Ved udfoldning holdes den valgte boble så vidt muligt på sin skærmposition.
 - Træet bruger lokale GEDCOM-data. Cirkler i slægtslinjer afslutter den pågældende gren.
+- Når markøren hviler over en personboble i 500 ms, vises fødselssted, dødssted, registrerede vielser og personens registrerede folketællinger. Vielser og folketællinger vises med år og sted. Manglende oplysninger vises som **Ukendt**.
+- Dobbeltklik på personboblen åbner personens dokument i biografifanen. Grenknappen styrer fortsat udfoldning med sit eget klik.

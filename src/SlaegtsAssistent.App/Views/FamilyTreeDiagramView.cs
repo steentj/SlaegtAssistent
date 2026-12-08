@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using SlaegtsAssistent.Core.FamilyTrees;
 
 namespace SlaegtsAssistent.App.Views;
@@ -34,6 +35,9 @@ public sealed class FamilyTreeDiagramView : ScrollViewer
     public static readonly StyledProperty<ICommand?> ToggleCommandProperty =
         AvaloniaProperty.Register<FamilyTreeDiagramView, ICommand?>(nameof(ToggleCommand));
 
+    public static readonly StyledProperty<ICommand?> OpenPersonCommandProperty =
+        AvaloniaProperty.Register<FamilyTreeDiagramView, ICommand?>(nameof(OpenPersonCommand));
+
     public FamilyTreeDiagramView()
     {
         Content = _canvas;
@@ -58,6 +62,12 @@ public sealed class FamilyTreeDiagramView : ScrollViewer
     {
         get => GetValue(ToggleCommandProperty);
         set => SetValue(ToggleCommandProperty, value);
+    }
+
+    public ICommand? OpenPersonCommand
+    {
+        get => GetValue(OpenPersonCommandProperty);
+        set => SetValue(OpenPersonCommandProperty, value);
     }
 
     protected override Type StyleKeyOverride => typeof(ScrollViewer);
@@ -211,7 +221,6 @@ public sealed class FamilyTreeDiagramView : ScrollViewer
                 VerticalAlignment = VerticalAlignment.Center
             };
             AutomationProperties.SetName(button, $"{action} for {node.Person.Name}");
-            ToolTip.SetTip(button, action);
             button.Click += (_, _) =>
             {
                 if (ToggleCommand?.CanExecute(node) != true) return;
@@ -229,7 +238,40 @@ public sealed class FamilyTreeDiagramView : ScrollViewer
             bubble.Child = text;
         }
         AutomationProperties.SetName(bubble, label);
+        ToolTip.SetTip(bubble, CreatePersonTip(node.Person));
+        ToolTip.SetShowDelay(bubble, 500);
+        ToolTip.SetBetweenShowDelay(bubble, -1);
+        bubble.DoubleTapped += (_, args) =>
+        {
+            if (args.Source is Visual source && source.FindAncestorOfType<Button>(includeSelf: true) is not null) return;
+            if (OpenPersonCommand?.CanExecute(node.Person.Id) != true) return;
+            args.Handled = true;
+            OpenPersonCommand.Execute(node.Person.Id);
+        };
         return bubble;
+    }
+
+    private static TextBlock CreatePersonTip(FamilyTreePerson person)
+    {
+        var lines = new List<string>
+        {
+            $"Fødselssted: {person.BirthPlace}",
+            $"Dødssted: {person.DeathPlace}"
+        };
+        AddEvents("Vielser", person.Marriages);
+        AddEvents("Folketællinger", person.CensusEntries);
+        return new TextBlock { Text = string.Join("\n", lines), MaxWidth = 380, TextWrapping = TextWrapping.Wrap };
+
+        void AddEvents(string title, IReadOnlyList<FamilyTreeEvent> events)
+        {
+            if (events.Count == 0)
+            {
+                lines.Add($"{title}: Ukendt");
+                return;
+            }
+            lines.Add(title);
+            lines.AddRange(events.Select(item => $"• {item.Year} – {item.Place}"));
+        }
     }
 
     private void CenterProband(object? sender, EventArgs args)

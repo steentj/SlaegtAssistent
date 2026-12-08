@@ -270,6 +270,7 @@
                                   <views:FamilyTreeDiagramView Grid.Row="1"
                                                                Diagram="{Binding FamilyTreeDiagramView.Diagram}"
                                                                ToggleCommand="{Binding FamilyTreeDiagramView.ToggleCommand}"
+                                                               OpenPersonCommand="{Binding OpenGraphPersonCommand}"
                                                                IsHorizontal="{Binding FamilyTreeDiagramView.IsHorizontal}"
                                                                HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                                                                Background="#FCFCFD" AutomationProperties.Name="Grafisk slægtstræ" />
