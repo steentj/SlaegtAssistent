@@ -29,8 +29,7 @@ public partial class MainWindowViewModel
             _treeSource is null || _treeIndex is null)
             return null;
 
-        var root = _treeIndex.Find(FamilyTreeView.SelectedNode?.PersonId) ??
-            _treeIndex.Find(SelectedPerson?.RecordId) ?? _treeIndex.Find(FamilyTreeView.ProbandId);
+        var root = _treeIndex.Find(SelectedPerson?.RecordId) ?? _treeIndex.Find(PersonGraph.ProbandId);
         return root is null ? null : new ResearchContext(workspace, _treeSource, _treeIndex, root.Id);
     }
 

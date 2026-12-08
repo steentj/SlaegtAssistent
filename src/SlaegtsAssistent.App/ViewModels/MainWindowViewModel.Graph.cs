@@ -21,29 +21,16 @@ public partial class MainWindowViewModel
     private string? _graphWorkspace;
     private string? _graphLayoutKey;
     private SlaegtsAssistent.Core.Graph.PersonGraphLayout? _graphLayout;
-    private FamilyTreeViewModel? _familyTreeView;
     private SlaegtsAssistent.Core.Domain.FamilyTree? _treeSource;
     private FamilyTreeIndex? _treeIndex;
 
-    public FamilyTreeViewModel FamilyTreeView => _familyTreeView ??= CreateFamilyTreeView();
     public FamilyTreeDiagramViewModel FamilyTreeDiagramView { get; } = new();
-
-    private FamilyTreeViewModel CreateFamilyTreeView()
-    {
-        var view = new FamilyTreeViewModel(SelectTreePerson, OpenGraphPerson, SetTreeProband);
-        view.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName is nameof(FamilyTreeViewModel.SelectedNode) or nameof(FamilyTreeViewModel.ProbandText))
-                _research?.RefreshContext();
-        };
-        return view;
-    }
 
     public FamilyTreeExportViewModel? CreateFamilyTreeExportViewModel()
     {
         var proband = PersonGraph.ProbandId;
         return _treeIndex is not null && _treeIndex.Find(proband) is not null
-            ? new FamilyTreeExportViewModel(_treeIndex, proband!, FamilyTreeView.DirectionIndex)
+            ? new FamilyTreeExportViewModel(_treeIndex, proband!, 0)
             : null;
     }
 
@@ -56,38 +43,11 @@ public partial class MainWindowViewModel
         if (value == 1) QueueGraphRefresh();
     }
 
-    private void SelectTreePerson(string id)
-    {
-        var person = _allPeople.Where(item => item.RecordId == id).ToArray();
-        if (person.Length != 1) return;
-        if (!People.Contains(person[0])) PersonFilterText = string.Empty;
-        SelectedPerson = person[0];
-    }
-
-    private void SetTreeProband(string id)
-    {
-        PersonGraph.ProbandId = id;
-    }
-
     [RelayCommand]
     private void UseSelectedPersonAsDiagramProband()
     {
-        if (SelectedPerson?.RecordId is { } id && _treeIndex?.Find(id) is not null) SetTreeProband(id);
+        if (SelectedPerson?.RecordId is { } id && _treeIndex?.Find(id) is not null) PersonGraph.ProbandId = id;
         else FamilyTreeDiagramView.Status = "Vælg en person fra GEDCOM-filen som proband.";
-    }
-
-    private void SetFamilyTreeViews(string? probandId)
-    {
-        FamilyTreeView.SetTree(_treeIndex, probandId);
-        FamilyTreeDiagramView.SetTree(_treeIndex, probandId);
-    }
-
-    [RelayCommand]
-    private void UseFamilyTreeProband()
-    {
-        var id = FamilyTreeView.SelectedNode?.PersonId ?? SelectedPerson?.RecordId;
-        if (id is not null && _treeIndex?.Find(id) is not null) SetTreeProband(id);
-        else FamilyTreeView.Status = "Vælg en person fra GEDCOM-filen som proband.";
     }
 
     private void ClearGraphWorkspace()
@@ -96,13 +56,12 @@ public partial class MainWindowViewModel
         _graphDebounce?.Cancel();
         _graphRevision++;
         _treeSource = null;
-        _displayedTreeSource = null;
         _treeIndex = null;
         _graphWorkspace = null;
         _research?.RefreshContext();
         _graphLayout = null;
         _graphLayoutKey = null;
-        SetFamilyTreeViews(null);
+        FamilyTreeDiagramView.SetTree(null, null);
         _settingGraph = true;
         try { PersonGraph.SetGraph(new SlaegtsAssistent.Core.Graph.PersonGraphBuilder().Build([], []), null); }
         finally { _settingGraph = false; }
@@ -162,7 +121,8 @@ public partial class MainWindowViewModel
         }
         if (args.PropertyName != nameof(PersonGraphViewModel.ProbandId) ||
             _personGraph.ProbandId is null) return;
-        SetFamilyTreeViews(_personGraph.ProbandId);
+        FamilyTreeDiagramView.SetTree(_treeIndex, _personGraph.ProbandId);
+        _research?.RefreshContext();
         if (string.IsNullOrWhiteSpace(StandardMarkdownOutputFolder)) return;
         try { new GraphSettingsStore(new AtomicFileWriter()).Save(StandardMarkdownOutputFolder, _personGraph.ProbandId); }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -185,8 +145,7 @@ public partial class MainWindowViewModel
             _graphLayout = null;
             _treeSource = null;
             _treeIndex = null;
-            _displayedTreeSource = null;
-            SetFamilyTreeViews(null);
+            FamilyTreeDiagramView.SetTree(null, null);
             _settingGraph = true;
             PersonGraph.SetGraph(new SlaegtsAssistent.Core.Graph.PersonGraphBuilder().Build([], []), null);
             _settingGraph = false;
@@ -207,7 +166,7 @@ public partial class MainWindowViewModel
             string? savedProband = null;
             try { savedProband = new GraphSettingsStore(new AtomicFileWriter()).Load(workspace); }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-            { FamilyTreeView.Status = $"Grafens indstillinger kunne ikke læses: {exception.Message}"; }
+            { FamilyTreeDiagramView.Status = $"Grafens indstillinger kunne ikke læses: {exception.Message}"; }
             if (!ReferenceEquals(tree, _treeSource))
             {
                 _treeSource = tree;
@@ -223,11 +182,7 @@ public partial class MainWindowViewModel
                     .ThenBy(person => person.Id, StringComparer.Ordinal).FirstOrDefault()?.Id;
             if (PersonGraph.ProbandId != preferred)
                 PersonGraph.ProbandId = preferred;
-            if (FamilyTreeView.ProbandId != PersonGraph.ProbandId || !ReferenceEquals(tree, _displayedTreeSource))
-            {
-                _displayedTreeSource = tree;
-                SetFamilyTreeViews(PersonGraph.ProbandId);
-            }
+            FamilyTreeDiagramView.SetTree(_treeIndex, PersonGraph.ProbandId);
             _research?.RefreshContext();
             if (!IsGraphTab || !IsPersonNetwork) return;
             var graph = new WorkspaceGraphSource(_markdownFileStore).CreateSnapshot(_allPeople.ToArray(), _editors, tree);
@@ -268,13 +223,10 @@ public partial class MainWindowViewModel
             if (revision == _graphRevision)
             {
                 PersonGraph.Status = $"Grafen kunne ikke indlæses: {exception.Message}";
-                FamilyTreeView.Status = PersonGraph.Status;
                 FamilyTreeDiagramView.Status = PersonGraph.Status;
             }
         }
     }
-
-    private SlaegtsAssistent.Core.Domain.FamilyTree? _displayedTreeSource;
 
     [RelayCommand]
     private void OpenSelectedBiography()
@@ -290,13 +242,12 @@ public partial class MainWindowViewModel
         if (matches.Length != 1 || matches[0].HasDocumentDiagnostic || matches[0].SyncStatus == SlaegtsAssistent.Core.Biography.BiographySyncStatus.Tvetydig || !File.Exists(matches[0].MarkdownFilePath))
         {
             PersonGraph.Status = "Personens dokument kan ikke åbnes. Det mangler eller er ikke entydigt.";
-            FamilyTreeView.Status = PersonGraph.Status;
-            if (IsGraphTab && GraphViewIndex == 2) FamilyTreeDiagramView.Status = PersonGraph.Status;
+            if (IsGraphTab && !IsPersonNetwork) FamilyTreeDiagramView.Status = PersonGraph.Status;
             return;
         }
         if (OpenPersonDocument(new PersonDocumentLink(recordId, matches[0].DisplayName, matches[0].MarkdownFilePath)))
         {
-            if (IsGraphTab && GraphViewIndex == 2) FamilyTreeDiagramView.Status = string.Empty;
+            if (IsGraphTab && !IsPersonNetwork) FamilyTreeDiagramView.Status = string.Empty;
             DocumentTabIndex = 1;
         }
     }

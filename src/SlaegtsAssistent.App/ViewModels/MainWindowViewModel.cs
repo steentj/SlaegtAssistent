@@ -1267,7 +1267,6 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
         }
 
         _personGraph?.Select(value?.RecordId);
-        _familyTreeView?.SelectVisible(value?.RecordId);
         _research?.RefreshContext();
 
         if (value is null)

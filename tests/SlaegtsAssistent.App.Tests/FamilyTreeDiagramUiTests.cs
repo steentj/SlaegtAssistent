@@ -70,7 +70,7 @@ public sealed class FamilyTreeDiagramUiTests
                 new FileSystemGedcomSnapshotStore().Save(workspace, path, tree);
                 new GraphSettingsStore(new AtomicFileWriter()).Save(workspace, "@I1@");
 
-                var vm = new MainWindowViewModel { StandardMarkdownOutputFolder = workspace, GraphViewIndex = 2 };
+                var vm = new MainWindowViewModel { StandardMarkdownOutputFolder = workspace };
                 window = new MainWindow { DataContext = vm, Width = 1050, Height = 680 };
                 var webView = window.FindControl<NativeWebView>("PreviewWebView")!;
                 ((Panel)webView.Parent!).Children.Remove(webView);
@@ -79,9 +79,12 @@ public sealed class FamilyTreeDiagramUiTests
                 await vm.RefreshGraphCommand.ExecuteAsync(null);
                 UpdateLayout();
 
-                var tab = window.GetVisualDescendants().OfType<TabControl>().Single(control => control.SelectedIndex == 2);
-                tab.Items.Cast<TabItem>().Select(item => item.Header).Should().Equal("Slægtstræ", "Personnetværk", "Grafisk slægtstræ");
+                var tab = (TabControl)window.FindControl<TabItem>("GraphTab")!.Content!;
+                tab.Items.Cast<TabItem>().Select(item => item.Header).Should().Equal("Slægtstræ", "Personnetværk");
+                tab.SelectedIndex.Should().Be(0);
                 var view = tab.GetVisualDescendants().OfType<FamilyTreeDiagramView>().Single();
+                CheckExportDialog("Eksportér slægtstræ…", "Eksportér slægtstræ");
+                CheckExportDialog("Udskriv…", "Udskriv slægtstræ");
                 var canvas = (Canvas)view.Content!;
                 var model = vm.FamilyTreeDiagramView;
                 var diagram = model.Diagram!;
@@ -144,7 +147,7 @@ public sealed class FamilyTreeDiagramUiTests
 
                 vm.PersonGraph.ProbandId = "@I3@";
                 model.Diagram!.Nodes[0].Person.Name.Should().Be("Mor");
-                vm.FamilyTreeView.ProbandId.Should().Be("@I3@");
+                model.ProbandText.Should().Be("Proband: Mor");
                 vm.StandardMarkdownOutputFolder = string.Empty;
                 await vm.RefreshGraphCommand.ExecuteAsync(null);
                 model.Diagram!.Nodes.Should().BeEmpty();
@@ -154,6 +157,26 @@ public sealed class FamilyTreeDiagramUiTests
                     window.UpdateLayout();
                     Dispatcher.UIThread.RunJobs();
                     window.UpdateLayout();
+                }
+
+                void CheckExportDialog(string buttonText, string title)
+                {
+                    var button = tab.GetVisualDescendants().OfType<Button>().Single(control => Equals(control.Content, buttonText));
+                    button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    var dialog = window.OwnedWindows.OfType<FamilyTreeExportWindow>().Should().ContainSingle().Which;
+                    try
+                    {
+                        dialog.Title.Should().Be(title);
+                        var export = (FamilyTreeExportViewModel)dialog.DataContext!;
+                        export.Plan!.Root.Id.Should().Be("@I1@");
+                        export.ShowAncestors.Should().BeTrue();
+                        export.ShowDescendants.Should().BeTrue();
+                    }
+                    finally
+                    {
+                        dialog.Close();
+                        UpdateLayout();
+                    }
                 }
 
                 void ClickToggle(string name, string symbol)

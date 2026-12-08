@@ -311,18 +311,10 @@ public partial class MainWindow : Window
         var export = model.CreateFamilyTreeExportViewModel();
         if (export is null)
         {
-            model.FamilyTreeView.Status = "Vælg en person fra GEDCOM-filen som proband.";
+            model.FamilyTreeDiagramView.Status = "Vælg en person fra GEDCOM-filen som proband.";
             return;
         }
         await new FamilyTreeExportWindow(export, print).ShowDialog(this);
-    }
-
-    private void FamilyTreeKeyDown(object? sender, Avalonia.Input.KeyEventArgs e)
-    {
-        if (e.Key != Avalonia.Input.Key.Enter || DataContext is not MainWindowViewModel viewModel) return;
-        if (!viewModel.FamilyTreeView.OpenBiographyCommand.CanExecute(null)) return;
-        viewModel.FamilyTreeView.OpenBiographyCommand.Execute(null);
-        e.Handled = true;
     }
 
     private async void StartImportClick(object? sender, RoutedEventArgs e)

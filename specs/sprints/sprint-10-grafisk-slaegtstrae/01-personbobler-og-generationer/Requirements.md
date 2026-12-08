@@ -1,6 +1,7 @@
 # Krav til grafisk slægtstræ
 
-- Under **Graf** findes en ny fane **Grafisk slægtstræ** sammen med de eksisterende faner **Slægtstræ** og **Personnetværk**. Den grafiske fane bruger arbejdsbordets fælles proband. En person markeret i personlisten kan vælges som ny proband fra fanen.
+- Under **Graf** ligger fanerne **Slægtstræ** og **Personnetværk**. Fanen **Slægtstræ** viser træet grafisk og bruger arbejdsbordets fælles proband. En person markeret i personlisten kan vælges som ny proband fra fanen.
+- Eksport og udskrivning åbnes fra **Slægtstræ**. Valget mellem forfædre og efterkommere foretages i dialogen.
 - Hver person vises i et afrundet rektangel med teksten `<navn> (<født dato> - <død dato>)`. Komplette datoer vises med to cifre for dag og måned og fire cifre for år, f.eks. `03.02.1942`. En manglende, ufuldstændig eller usikker dato vises som `?`.
 - Boblerne er meget lyseblå for mænd, meget lyserøde for kvinder og meget lysegrå ved ukendt køn. Forbindelserne tegnes med sorte, ubrudte vandrette og lodrette streger med afrundede hjørner. Forbindelser inden for samme familiegren kan mødes. Selvstændige grene har hvert sit spor, og et lille mellemrum ved kryds viser, at grenene er adskilt.
 - Probandens hel- og halvsøskende vises i mindre bobler med mindre skrift på probandens generation og forbindes til de fælles forældre, der kan identificeres i GEDCOM.

@@ -15,6 +15,8 @@ public partial class FamilyTreeDiagramViewModel : ViewModelBase
     [ObservableProperty] private bool isHorizontal;
     [ObservableProperty] private string status = "Indlæs en GEDCOM-fil for at vise slægtstræet.";
 
+    public string ProbandText => _index?.Find(_probandId) is { } person ? $"Proband: {person.Name}" : "Ingen proband valgt";
+
     public bool IsVertical
     {
         get => !IsHorizontal;
@@ -34,6 +36,7 @@ public partial class FamilyTreeDiagramViewModel : ViewModelBase
         _index = index;
         _probandId = probandId;
         Refresh();
+        OnPropertyChanged(nameof(ProbandText));
     }
 
     [RelayCommand]

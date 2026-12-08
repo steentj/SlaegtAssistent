@@ -280,7 +280,6 @@ public sealed class PersonFilterUiRegressionTests
             var vm = workspace.ViewModel;
             vm.SelectedPerson = vm.People.Single(person => person.RecordId == "@I1@");
             vm.DocumentTabIndex = 0;
-            vm.GraphViewIndex = 2;
             var window = ShowWindow(vm);
             try
             {
