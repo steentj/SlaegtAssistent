@@ -17,6 +17,9 @@ public sealed record FamilyTreeParents(bool HasCandidates, FamilyTreePerson? Fat
 
 public sealed class FamilyTreeIndex
 {
+    internal const string RootDescendantNumber = "1";
+    private static readonly string[] CompleteDateFormats = ["d MMM yyyy", "dd MMM yyyy", "dd.MM.yyyy"];
+    private static readonly string[] BirthOrderDateFormats = [.. CompleteDateFormats, "MMM yyyy", "yyyy"];
     private readonly Dictionary<string, FamilyTreePerson> _people;
     private readonly Dictionary<string, FamilyTreeParents> _parents = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<FamilyTreeChild>> _children = new(StringComparer.Ordinal);
@@ -72,9 +75,8 @@ public sealed class FamilyTreeIndex
             var explanation = hasCandidates && (father is null || mother is null) ? "En forældreplads er ukendt eller uafklaret." : null;
             _parents[id] = new FamilyTreeParents(hasCandidates, Find(father), Find(mother), explanation);
         }
-        var comparer = StringComparer.Create(CultureInfo.GetCultureInfo("da-DK"), false);
-        foreach (var list in _children.Values)
-            list.Sort((a, b) => { var result = comparer.Compare(a.Person.Name, b.Person.Name); return result != 0 ? result : StringComparer.Ordinal.Compare(a.Person.Id, b.Person.Id); });
+        foreach (var id in _children.Keys.ToArray())
+            _children[id] = _children[id].OrderBy(child => BirthOrder(child.Person.BirthDate)).ToList();
     }
 
     public IReadOnlyCollection<FamilyTreePerson> People => _people.Values;
@@ -82,6 +84,25 @@ public sealed class FamilyTreeIndex
     public FamilyTreeParents Parents(string id) => _parents.GetValueOrDefault(id) ?? new(false, null, null, null);
     public IReadOnlyList<FamilyTreeChild> Children(string id) => _children.TryGetValue(id, out var children) ? children : [];
     public IReadOnlyList<FamilyTreePerson> Partners(string id) => _partners.TryGetValue(id, out var partners) ? partners : [];
+
+    internal IEnumerable<(FamilyTreePerson? Person, BigInteger Number)> NumberedParents(string id, BigInteger childNumber)
+    {
+        var parents = Parents(id);
+        if (!parents.HasCandidates) return [];
+        return [(parents.Father, childNumber * 2), (parents.Mother, childNumber * 2 + 1)];
+    }
+
+    internal IEnumerable<(FamilyTreePerson Person, string? Number)> NumberedChildren(string id, string? parentNumber)
+    {
+        var children = Children(id);
+        for (var index = 0; index < children.Count; index++)
+        {
+            var ordinal = index + 1;
+            var segment = ordinal.ToString(CultureInfo.InvariantCulture);
+            var number = parentNumber is null ? null : parentNumber + "." + (ordinal <= 9 ? segment : $"({segment})");
+            yield return (children[index].Person, number);
+        }
+    }
 
     private void AddPartner(FamilyTreePerson person, FamilyTreePerson partner)
     {
@@ -126,6 +147,27 @@ public sealed class FamilyTreeIndex
         if (string.IsNullOrWhiteSpace(date)) return "Ukendt";
         var match = Regex.Match(date.Trim(), @"^(?:(ABT|CAL|EST)\s+)?(?:(?:[0-9]{1,2}\s+)?(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\s+)?([0-9]{1,4})$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         return match.Success ? (match.Groups[1].Success ? "ca. " : "") + match.Groups[2].Value : "Ukendt";
+    }
+
+    internal static DateOnly? ParseCompleteDate(string value) => ParseDate(value, CompleteDateFormats);
+
+    private static int BirthOrder(string value)
+    {
+        if (value.Length > 4 && value[3] == ' ' && value[..3].ToUpperInvariant() is "ABT" or "CAL" or "EST")
+            value = value[4..].TrimStart();
+        return ParseDate(value, BirthOrderDateFormats)?.DayNumber ?? int.MaxValue;
+    }
+
+    private static DateOnly? ParseDate(string value, string[] formats)
+    {
+        var yearStart = value.LastIndexOfAny([' ', '.']) + 1;
+        var year = value.AsSpan(yearStart);
+        if (year.Length is < 1 or > 5 || !int.TryParse(year, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+            || number is < 1 or > 9999)
+            return null;
+
+        var normalized = value[..yearStart] + number.ToString("D4", CultureInfo.InvariantCulture);
+        return DateOnly.TryParseExact(normalized, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
     }
 
     private static string Value(string? value) => string.IsNullOrWhiteSpace(value) ? "Ukendt" : value.Trim();

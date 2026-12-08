@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 
 namespace SlaegtsAssistent.Core.FamilyTrees;
 
@@ -10,23 +11,15 @@ public sealed record FamilyTreeDiagramNode(FamilyTreePerson Person, int Generati
     public string Key { get; init; } = "";
     public bool CanToggle { get; init; }
     public bool IsExpanded { get; init; }
+    public string? DescendantNumber { get; init; }
+    public BigInteger? AncestorNumber { get; init; }
 
-    public string Label => $"{Person.Name} ({FormatDate(Person.BirthDate)} - {FormatDate(Person.DeathDate)})";
+    public string Label => (DescendantNumber is { } number ? number + " " :
+        AncestorNumber is { } ancestor ? "#" + ancestor.ToString(CultureInfo.InvariantCulture) + " " : "") +
+        $"{Person.Name} ({FormatDate(Person.BirthDate)} - {FormatDate(Person.DeathDate)})";
 
-    private static string FormatDate(string value)
-    {
-        var yearStart = value.LastIndexOfAny([' ', '.']) + 1;
-        var year = value.AsSpan(yearStart);
-        if (year.Length is < 1 or > 5 || !int.TryParse(year, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
-            || number is < 1 or > 9999)
-            return "?";
-
-        var normalized = value[..yearStart] + number.ToString("D4", CultureInfo.InvariantCulture);
-        return DateOnly.TryParseExact(normalized, ["d MMM yyyy", "dd MMM yyyy", "dd.MM.yyyy"],
-            CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
-            ? date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)
-            : "?";
-    }
+    private static string FormatDate(string value) =>
+        FamilyTreeIndex.ParseCompleteDate(value)?.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) ?? "?";
 }
 
 public readonly record struct FamilyTreeDiagramEdge(int Parent, int Child);
@@ -39,7 +32,10 @@ public sealed record FamilyTreeDiagram(
     {
         if (index?.Find(probandId) is not { } proband) return new([], []);
 
-        var nodes = new List<FamilyTreeDiagramNode> { new(proband, 0) };
+        var nodes = new List<FamilyTreeDiagramNode>
+        {
+            new(proband, 0) { DescendantNumber = FamilyTreeIndex.RootDescendantNumber, AncestorNumber = BigInteger.One }
+        };
         var partners = index.Partners(proband.Id);
         nodes.AddRange(partners.Select(partner => new FamilyTreeDiagramNode(partner, 0)
         {
@@ -56,24 +52,28 @@ public sealed record FamilyTreeDiagram(
         while (pending.TryDequeue(out var branch))
         {
             var node = nodes[branch.Node];
-            var parents = direction != FamilyTreeDirection.Descendants && (node.Generation < 0 || branch.Node == 0)
-                ? ParentsOf(index, branch.PersonId) : [];
+            var parents = direction != FamilyTreeDirection.Descendants && node.AncestorNumber is { } ancestorNumber
+                ? index.NumberedParents(branch.PersonId, ancestorNumber)
+                    .Where(parent => parent.Person is not null).DistinctBy(parent => parent.Person!.Id)
+                    .Select(parent => new FamilyTreeDiagramNode(parent.Person!, node.Generation - 1) { AncestorNumber = parent.Number })
+                : [];
             var children = direction != FamilyTreeDirection.Ancestors && node.Generation >= 0
-                ? index.Children(branch.PersonId).Select(child => child.Person) : [];
-            var relatives = parents.Select(person => (Person: person, Direction: -1))
-                .Concat(children.Select(person => (Person: person, Direction: 1)))
+                ? index.NumberedChildren(branch.PersonId, node.DescendantNumber)
+                    .Select(child => new FamilyTreeDiagramNode(child.Person, node.Generation + 1) { DescendantNumber = child.Number })
+                : [];
+            var relatives = parents.Concat(children)
                 .Where(relative => !branch.Contains(relative.Person.Id)).ToArray();
 
             var open = relatives.Length > 0 && expanded.Contains(node.Key);
             nodes[branch.Node] = node with { CanToggle = relatives.Length > 0, IsExpanded = open };
             if (!open) continue;
 
-            foreach (var (person, step) in relatives)
+            foreach (var relative in relatives)
             {
-                var generation = node.Generation + step;
-                var position = AddNode(person, generation, branch, step < 0 ? "f" : "b");
-                edges.Add(step < 0 ? new(position, branch.Node) : new(branch.Node, position));
-                if (branch.Node == 0 && step < 0) rootParents.Add(position);
+                var isAncestor = relative.Generation < 0;
+                var position = AddNode(relative, branch, isAncestor ? "f" : "b");
+                edges.Add(isAncestor ? new(position, branch.Node) : new(branch.Node, position));
+                if (branch.Node == 0 && isAncestor) rootParents.Add(position);
             }
 
             if (branch.Node != 0) continue;
@@ -86,7 +86,7 @@ public sealed record FamilyTreeDiagram(
 
                     if (!rootGeneration.TryGetValue(child.Person.Id, out var sibling))
                     {
-                        sibling = AddNode(child.Person, 0, root, "s", isSibling: true);
+                        sibling = AddNode(new(child.Person, 0, IsSibling: true), root, "s");
                         rootGeneration.Add(child.Person.Id, sibling);
                     }
                     edges.Add(new(parent, sibling));
@@ -96,21 +96,15 @@ public sealed record FamilyTreeDiagram(
 
         return new(nodes, edges);
 
-        int AddNode(FamilyTreePerson person, int generation, Branch previous, string relation, bool isSibling = false)
+        int AddNode(FamilyTreeDiagramNode node, Branch previous, string relation)
         {
             var position = nodes.Count;
-            var key = $"{nodes[previous.Node].Key}/{relation}{person.Id.Length}:{person.Id}";
-            nodes.Add(new(person, generation, isSibling) { Key = key });
-            pending.Enqueue(new(position, person.Id, previous));
+            var id = node.Person.Id;
+            var key = $"{nodes[previous.Node].Key}/{relation}{id.Length}:{id}";
+            nodes.Add(node with { Key = key });
+            pending.Enqueue(new(position, id, previous));
             return position;
         }
-    }
-
-    private static IEnumerable<FamilyTreePerson> ParentsOf(FamilyTreeIndex index, string personId)
-    {
-        var parents = index.Parents(personId);
-        if (parents.Father is { } father) yield return father;
-        if (parents.Mother is { } mother && mother.Id != parents.Father?.Id) yield return mother;
     }
 
     private sealed record Branch(int Node, string PersonId, Branch? Previous)

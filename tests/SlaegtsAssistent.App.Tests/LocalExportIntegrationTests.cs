@@ -93,7 +93,7 @@ public sealed class LocalExportIntegrationTests
                     generations.Should().HaveCount(3);
                     generations[0].Value.Should().Contain("Forælder Æble");
                     generations[1].Value.Should().Contain("Søren Æble").And.Contain("Partner Æble");
-                    generations[2].Value.Should().Contain("Barn Æble");
+                    generations[2].Value.Should().Contain("#1.1 Barn Æble");
                 }
             }
         }

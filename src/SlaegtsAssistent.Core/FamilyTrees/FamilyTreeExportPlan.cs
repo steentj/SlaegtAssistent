@@ -8,9 +8,11 @@ public enum FamilyTreeExportLayout { Detailed, Compact, Vertical }
 public sealed record FamilyTreeExportCell(
     FamilyTreePerson? Person, IReadOnlyList<BigInteger> AncestorNumbers, bool IsPartner = false)
 {
+    public string? DescendantNumber { get; init; }
+
     public IReadOnlyList<string> Format(FamilyTreeExportLayout layout)
     {
-        var number = AncestorNumbers.Count == 0
+        var number = DescendantNumber is { } descendantNumber ? "#" + descendantNumber : AncestorNumbers.Count == 0
             ? "#Ukendt"
             : string.Join(", ", AncestorNumbers.Select(value => "#" + value.ToString(CultureInfo.InvariantCulture)));
         var name = Person?.Name ?? "Ukendt";
@@ -59,12 +61,12 @@ public sealed class FamilyTreeExportPlanner
             ?? throw new ArgumentException("Anenummeret findes ikke i hovedtræet.", nameof(ancestorNumber));
         var path = new HashSet<string>(StringComparer.Ordinal) { root.Id };
         var ancestors = new List<Occurrence> { new(root, BigInteger.One, path) };
-        var descendants = new List<Occurrence> { new(root, null, path, 0) };
+        var descendants = new List<Occurrence> { new(root, null, path, DescendantNumber: FamilyTreeIndex.RootDescendantNumber) };
         var descendantSlots = 1;
         var rows = new List<FamilyTreeExportRow>
         {
             new(0, "Rodperson",
-                [new FamilyTreeExportCell(root, [BigInteger.One]),
+                [new FamilyTreeExportCell(root, [BigInteger.One]) { DescendantNumber = FamilyTreeIndex.RootDescendantNumber },
                  .. _index.Partners(root.Id).Select(partner => new FamilyTreeExportCell(partner, [], IsPartner: true))])
         };
 
@@ -74,10 +76,8 @@ public sealed class FamilyTreeExportPlanner
             foreach (var entry in ancestors)
             {
                 if (entry.Person is null) continue;
-                var parents = _index.Parents(entry.Person.Id);
-                if (!parents.HasCandidates) continue;
-                AddAncestor(next, parents.Father, entry.Number!.Value * 2, entry.Path);
-                AddAncestor(next, parents.Mother, entry.Number.Value * 2 + 1, entry.Path);
+                foreach (var (parent, number) in _index.NumberedParents(entry.Person.Id, entry.Number!.Value))
+                    AddAncestor(next, parent, number, entry.Path);
             }
             if (next.Count == 0) break;
             rows.Add(new FamilyTreeExportRow(-generation, AncestorLabel(generation), AncestorCells(next)));
@@ -87,7 +87,7 @@ public sealed class FamilyTreeExportPlanner
         for (var generation = 1; generation <= descendantDepth; generation++)
         {
             var families = descendants.Select(entry => (Parent: entry,
-                Children: entry.Person is null ? [] : _index.Children(entry.Person.Id)
+                Children: entry.Person is null ? [] : _index.NumberedChildren(entry.Person.Id, entry.DescendantNumber)
                     .Where(child => !entry.Path.Contains(child.Person.Id)).ToArray())).ToArray();
             var columnsPerParent = families.Max(family => family.Children.Length);
             if (columnsPerParent == 0) break;
@@ -103,10 +103,11 @@ public sealed class FamilyTreeExportPlanner
                     var childPath = new HashSet<string>(entry.Path, StringComparer.Ordinal) { child.Person.Id };
                     var firstPosition = entry.Position * columnsPerParent;
                     var offset = (columnsPerParent - children.Length) / 2;
-                    next.Add(new Occurrence(child.Person, null, childPath, firstPosition + offset + index));
+                    next.Add(new Occurrence(child.Person, null, childPath, firstPosition + offset + index, child.Number));
                 }
             }
-            var cells = next.Select(entry => new FamilyTreeExportCell(entry.Person, Array.Empty<BigInteger>())).ToArray();
+            var cells = next.Select(entry => new FamilyTreeExportCell(entry.Person, [])
+                { DescendantNumber = entry.DescendantNumber }).ToArray();
             rows.Add(new FamilyTreeExportRow(generation, DescendantLabel(generation), cells)
             {
                 GridSlots = descendantSlots,
@@ -149,5 +150,6 @@ public sealed class FamilyTreeExportPlanner
         _ => $"Efterkommere, {generation}. generation"
     };
 
-    private sealed record Occurrence(FamilyTreePerson? Person, BigInteger? Number, HashSet<string> Path, int Position = 0);
+    private sealed record Occurrence(FamilyTreePerson? Person, BigInteger? Number, HashSet<string> Path, int Position = 0,
+        string? DescendantNumber = null);
 }

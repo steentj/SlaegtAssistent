@@ -8,6 +8,9 @@
 - I lodret visning står efterkommere til venstre for probanden og forfædre til højre. I vandret visning placeres forfædre over og efterkommere under probanden. Skift mellem visninger bevarer de udfoldede grene.
 - Vælg **Begge**, **Forfædre** eller **Efterkommere**. Probanden og alle kendte partnere fra GEDCOM-familier vises i alle tre indstillinger, også når probandens grene er foldet ind.
 - Probanden forbindes med en lige streg til den nærmeste partner på hver side. Stregen er lodret i **Lodret** visning og vandret i **Vandret** visning. Yderligere partnere forbindes via et spor uden om boblerne.
+- Probanden får nummeret `1`. I hver efterkommerlinje føjes barnets nummer i fødselsrækkefølgen til forælderens nummer, f.eks. `1.2.1`. Fra barn nummer 10 skrives leddet med parentes, f.eks. `1.(10)`. Ved ens fødselsdatering bruges GEDCOM-rækkefølgen. Børn uden en brugbar fødselsdatering placeres sidst i GEDCOM-rækkefølge.
+- Nummeret vises foran navnet på rodpersonen og efterkommerne i trævisningen, ved udskrift og i eksporten. Numrene følger slægtslinjen og bevares ved indfoldning og retningsskift. Hvis en anden person vælges som rod for eksporten, starter nummereringen ved den person.
+- Forfædre har samme anenumre i trævisningen som ved udskrift, f.eks. `#2` for probandens far, `#3` for mor og `#4` for farfar. En ane, der optræder i flere grene, får nummeret for hver plads.
 - Træet åbner med probandens nærmeste slægtninge. Hver boble med en gren har en knap med **+** for at folde grenen ud og **−** for at folde den ind. En indfoldet gren husker sine udfoldede undergrene. Bobler uden grene har ingen knap.
 - Visningen kan rulles vandret og lodret, når træet er større end fladen. Ved skift af retning vises probanden. Ved udfoldning holdes den valgte boble så vidt muligt på sin skærmposition.
 - Træet bruger lokale GEDCOM-data. Cirkler i slægtslinjer afslutter den pågældende gren.

@@ -117,6 +117,7 @@ public class FamilyTreeExportPlanTests
                 .Create("@I1@", "1", 0, 5);
             plan.Rows.Select(row => row.Generation).Should().Equal(0, 1, 2);
             plan.Rows[2].Cells.Select(cell => cell.Person!.Id).Should().Equal("@I4@", "@I4@");
+            plan.Rows[2].Cells.Select(cell => cell.DescendantNumber).Should().Equal("1.1.1", "1.2.1");
             plan.Rows[1].GridSlots.Should().Be(2);
             plan.Rows[1].GridPositions.Should().Equal(0, 1);
             plan.Rows[2].GridSlots.Should().Be(2);
@@ -143,6 +144,7 @@ public class FamilyTreeExportPlanTests
             plan.Rows[0].Cells[1].IsPartner.Should().BeTrue();
             plan.Rows[0].Cells[1].Person!.Id.Should().Be("@I3@");
             plan.Rows[1].Cells.Should().ContainSingle().Which.Person!.Id.Should().Be("@I1@");
+            plan.Rows[1].Cells[0].DescendantNumber.Should().Be("1.1");
         }
         finally { File.Delete(path); }
     }
@@ -153,11 +155,19 @@ public class FamilyTreeExportPlanTests
         var path = Fixture();
         try
         {
-            var planner = new FamilyTreeExportPlanner(new FamilyTreeIndex(new GedcomLoader().Load(path)));
+            var index = new FamilyTreeIndex(new GedcomLoader().Load(path));
+            var planner = new FamilyTreeExportPlanner(index);
             var plan = planner.Create("@I1@", "1", 2, 0);
             plan.Rows[2].Cells.Should().HaveCount(4);
             plan.Rows[2].Cells[0].AncestorNumbers.Should().Equal(4);
             plan.Rows[2].Cells[2].AncestorNumbers.Should().Equal(6);
+            var firstGeneration = FamilyTreeDiagram.Build(index, "@I1@", new HashSet<string> { "" }, FamilyTreeDirection.Ancestors);
+            var expanded = firstGeneration.Nodes.Select(node => node.Key).ToHashSet();
+            var diagram = FamilyTreeDiagram.Build(index, "@I1@", expanded, FamilyTreeDirection.Ancestors);
+            var numberedAncestors = plan.Rows.Where(row => row.Generation < 0).SelectMany(row => row.Cells)
+                .Where(cell => cell.Person is not null).Select(cell => (cell.Person!.Id, (BigInteger?)cell.AncestorNumbers.Single()));
+            diagram.Nodes.Where(node => node.Generation < 0).Select(node => (node.Person.Id, node.AncestorNumber))
+                .Should().BeEquivalentTo(numberedAncestors);
             Action invalidDepth = () => planner.Create("@I1@", "1", 3, 3);
             invalidDepth.Should().Throw<ArgumentOutOfRangeException>();
             Action invalidRoot = () => planner.Create("@I1@", "5", 1, 0);

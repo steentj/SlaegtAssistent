@@ -321,7 +321,7 @@ public sealed class PersonFilterUiRegressionTests
                 vm.PersonGraph.ProbandId.Should().Be("@I1@");
 
                 Border Bubble(string name) => canvas.Children.OfType<Border>().Single(border =>
-                    AutomationProperties.GetName(border)!.StartsWith(name + " (", StringComparison.Ordinal));
+                    AutomationProperties.GetName(border)!.Contains(name + " (", StringComparison.Ordinal));
 
                 void Click(Point position)
                 {

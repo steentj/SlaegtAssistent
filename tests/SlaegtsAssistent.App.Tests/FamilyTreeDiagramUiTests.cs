@@ -107,6 +107,11 @@ public sealed class FamilyTreeDiagramUiTests
                 var root = Bubble("Proband");
                 var father = Bubble("Far");
                 var sibling = Bubble("Søster");
+                Text(root).Text.Should().StartWith("1 Proband (");
+                Text(father).Text.Should().StartWith("#2 Far (");
+                Text(Bubble("Mor")).Text.Should().StartWith("#3 Mor (");
+                Text(Bubble("Barn")).Text.Should().StartWith("1.1 Barn (");
+                Text(sibling).Text.Should().StartWith("Søster (");
                 Canvas.GetLeft(father).Should().BeGreaterThan(Canvas.GetLeft(root));
                 Canvas.GetLeft(Bubble("Barn")).Should().BeLessThan(Canvas.GetLeft(root));
                 Canvas.GetLeft(Bubble("Partner")).Should().Be(Canvas.GetLeft(root));
@@ -128,6 +133,7 @@ public sealed class FamilyTreeDiagramUiTests
 
                 ClickToggle("Far", "+");
                 model.Diagram!.Nodes.Select(node => node.Person.Name).Should().Contain("Bedstefar").And.NotContain("Barnebarn");
+                Text(Bubble("Bedstefar")).Text.Should().StartWith("#4 Bedstefar (");
                 Canvas.GetLeft(Bubble("Bedstefar")).Should().BeGreaterThan(Canvas.GetLeft(Bubble("Far")));
                 ClickToggle("Barn", "+");
                 model.Diagram!.Nodes.Select(node => node.Generation).Distinct().Should().BeEquivalentTo([-2, -1, 0, 1, 2]);
@@ -136,6 +142,7 @@ public sealed class FamilyTreeDiagramUiTests
                 model.Diagram!.Nodes.Select(node => node.Person.Name).Should().Equal("Proband", "Partner", "Tidligere partner");
                 ClickToggle("Proband", "+");
                 model.Diagram!.Nodes.Select(node => node.Person.Name).Should().Contain(["Bedstefar", "Barnebarn"]);
+                Text(Bubble("Barnebarn")).Text.Should().StartWith("1.1.1 Barnebarn (");
                 ClickToggle("Far", "−");
                 model.Diagram!.Nodes.Select(node => node.Person.Name).Should().Contain("Barnebarn").And.NotContain("Bedstefar");
                 ClickToggle("Far", "+");
@@ -154,6 +161,7 @@ public sealed class FamilyTreeDiagramUiTests
                 direction.SelectedIndex = 0;
                 UpdateLayout();
                 model.Diagram!.Nodes.Select(node => node.Person.Name).Should().Contain(["Bedstefar", "Barnebarn"]);
+                Text(Bubble("Barnebarn")).Text.Should().StartWith("1.1.1 Barnebarn (");
 
                 var radios = tab.GetVisualDescendants().OfType<RadioButton>().ToArray();
                 var horizontal = radios.Single(button => Equals(button.Content, "Vandret"));
@@ -243,7 +251,7 @@ public sealed class FamilyTreeDiagramUiTests
                 }
 
                 Border Bubble(string name) => canvas.Children.OfType<Border>().Single(border =>
-                    Text(border).Text!.StartsWith(name + " (", StringComparison.Ordinal));
+                    Text(border).Text!.Contains(name + " (", StringComparison.Ordinal));
 
                 static TextBlock Text(Border bubble) => bubble.Child is Grid grid
                     ? grid.Children.OfType<TextBlock>().Single()
