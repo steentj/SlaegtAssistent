@@ -1,0 +1,14 @@
+# Validering af grafisk slægtstræ
+
+- Kontrollér komplette datoer, manglende datoer, årstal uden dag og måned samt en ugyldig og en usikker dato.
+- Brug et træ med forældre, bedsteforældre, en helsøskende, en halvsøskende, børn og børnebørn. Kontrollér placering og forbindelser i begge visningsretninger. Medtag en cirkel i slægtsdata for at kontrollere afgrænsningen.
+- Fold en forælder og et barn ud hver for sig med **+**. Fold probanden ind med **−** og ud igen, og kontrollér, at de to grene husker deres tilstand. Skift mellem lodret og vandret.
+- Kontrollér afrundede bobler, mindre søskendebobler med mellemrum, kønsfarver, sorte linjer med afrundede hjørner og læsbar tekst. Gør visningsfladen mindre end træet, og kontrollér rulning på begge akser.
+- Kontrollér, at den grafiske fane følger ændringer af den fælles proband, at den tidligere træfane og netværksfanen stadig er tilgængelige, og at visningen ryddes ved skift af arbejdsmappe.
+- Fold flere familiegrene ud i samme generation. Kontrollér i begge retninger, at grenene har adskilte spor, også når deres linjer krydser.
+- Kør `dotnet build` og `dotnet test`.
+
+## Gennemført validering
+
+Datoformat, grenknapper, bevaret udfoldning, søskendeafstand og rulning er kontrolleret med automatiske test. Begge visningsretninger er også kontrolleret visuelt i Avalonias testmiljø.
+Separate spor og synlige mellemrum ved kryds er testet i begge visningsretninger. Den lodrette visning er også kontrolleret visuelt med begge forældres grene udfoldet.

@@ -258,6 +258,24 @@
                                 </StackPanel>
                             </Grid>
                               </TabItem>
+                              <TabItem Header="Grafisk slægtstræ">
+                                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" IsEnabled="{Binding !IsImporting}">
+                                  <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                    <RadioButton Content="Lodret" GroupName="FamilyTreeDiagramDirection"
+                                                 IsChecked="{Binding FamilyTreeDiagramView.IsVertical, Mode=TwoWay}" />
+                                    <RadioButton Content="Vandret" GroupName="FamilyTreeDiagramDirection"
+                                                 IsChecked="{Binding FamilyTreeDiagramView.IsHorizontal, Mode=TwoWay}" />
+                                    <Button Content="Brug valgt person som proband" Command="{Binding UseSelectedPersonAsDiagramProbandCommand}" />
+                                  </WrapPanel>
+                                  <views:FamilyTreeDiagramView Grid.Row="1"
+                                                               Diagram="{Binding FamilyTreeDiagramView.Diagram}"
+                                                               ToggleCommand="{Binding FamilyTreeDiagramView.ToggleCommand}"
+                                                               IsHorizontal="{Binding FamilyTreeDiagramView.IsHorizontal}"
+                                                               HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                                               Background="#FCFCFD" AutomationProperties.Name="Grafisk slægtstræ" />
+                                  <TextBlock Grid.Row="2" Text="{Binding FamilyTreeDiagramView.Status}" TextWrapping="Wrap" />
+                                </Grid>
+                              </TabItem>
                             </TabControl>
                         </TabItem>
                         <TabItem Header="Editor">

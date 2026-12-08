@@ -1,0 +1,193 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using FluentAssertions;
+using SlaegtsAssistent.App.Services;
+using SlaegtsAssistent.App.ViewModels;
+using SlaegtsAssistent.App.Views;
+using SlaegtsAssistent.Core.Gedcom;
+
+namespace SlaegtsAssistent.App.Tests;
+
+public sealed class FamilyTreeDiagramUiTests
+{
+    [Fact]
+    public Task GrafiskTræFølgerProbandOgSkifterRetningMedSammeGenerationsdybde() =>
+        HeadlessTestApplication.RunAsync(async () =>
+        {
+            var workspace = Directory.CreateTempSubdirectory().FullName;
+            var path = Path.Combine(workspace, "familie.ged");
+            File.WriteAllText(path, """
+                0 HEAD
+                0 @I1@ INDI
+                1 NAME Proband
+                0 @I2@ INDI
+                1 NAME Far
+                1 SEX M
+                0 @I3@ INDI
+                1 NAME Mor
+                1 SEX F
+                0 @I4@ INDI
+                1 NAME Søster
+                1 SEX F
+                0 @I5@ INDI
+                1 NAME Halvsøster
+                0 @I6@ INDI
+                1 NAME Bedstefar
+                0 @I7@ INDI
+                1 NAME Barn
+                0 @I8@ INDI
+                1 NAME Barnebarn
+                0 @F1@ FAM
+                1 HUSB @I2@
+                1 WIFE @I3@
+                1 CHIL @I1@
+                1 CHIL @I4@
+                0 @F2@ FAM
+                1 HUSB @I2@
+                1 CHIL @I5@
+                0 @F3@ FAM
+                1 HUSB @I6@
+                1 CHIL @I2@
+                0 @F4@ FAM
+                1 HUSB @I1@
+                1 CHIL @I7@
+                0 @F5@ FAM
+                1 HUSB @I7@
+                1 CHIL @I8@
+                0 @F6@ FAM
+                1 HUSB @I8@
+                1 CHIL @I7@
+                0 TRLR
+                """);
+            MainWindow? window = null;
+            try
+            {
+                var tree = new GedcomLoader().Load(path);
+                new FileSystemGedcomSnapshotStore().Save(workspace, path, tree);
+                new GraphSettingsStore(new AtomicFileWriter()).Save(workspace, "@I1@");
+
+                var vm = new MainWindowViewModel { StandardMarkdownOutputFolder = workspace, GraphViewIndex = 2 };
+                window = new MainWindow { DataContext = vm, Width = 1050, Height = 680 };
+                var webView = window.FindControl<NativeWebView>("PreviewWebView")!;
+                ((Panel)webView.Parent!).Children.Remove(webView);
+                window.Show();
+                vm.DocumentTabIndex = 0;
+                await vm.RefreshGraphCommand.ExecuteAsync(null);
+                UpdateLayout();
+
+                var tab = window.GetVisualDescendants().OfType<TabControl>().Single(control => control.SelectedIndex == 2);
+                tab.Items.Cast<TabItem>().Select(item => item.Header).Should().Equal("Slægtstræ", "Personnetværk", "Grafisk slægtstræ");
+                var view = tab.GetVisualDescendants().OfType<FamilyTreeDiagramView>().Single();
+                var canvas = (Canvas)view.Content!;
+                var model = vm.FamilyTreeDiagramView;
+                var diagram = model.Diagram!;
+                diagram.Nodes.Select(node => node.Person.Name).Should().Contain(["Far", "Mor", "Søster", "Halvsøster", "Barn"]);
+                var siblingEdges = diagram.Edges.Where(edge => diagram.Nodes[edge.Child].IsSibling)
+                    .Select(edge => (diagram.Nodes[edge.Parent].Person.Name, diagram.Nodes[edge.Child].Person.Name));
+                siblingEdges.Should().BeEquivalentTo([("Far", "Søster"), ("Mor", "Søster"), ("Far", "Halvsøster")]);
+
+                var root = Bubble("Proband");
+                var father = Bubble("Far");
+                var sibling = Bubble("Søster");
+                Canvas.GetLeft(father).Should().BeGreaterThan(Canvas.GetLeft(root));
+                Canvas.GetTop(father).Should().BeLessThan(Canvas.GetTop(root));
+                Canvas.GetTop(Bubble("Barn")).Should().BeGreaterThan(Canvas.GetTop(root));
+                sibling.Bounds.Width.Should().BeLessThan(root.Bounds.Width);
+                Text(sibling).FontSize.Should().BeLessThan(Text(root).FontSize);
+                CheckSpacing();
+                ((ISolidColorBrush)father.Background!).Color.Should().Be(Color.Parse("#EAF4FF"));
+                ((ISolidColorBrush)sibling.Background!).Color.Should().Be(Color.Parse("#FFF0F1"));
+                ((ISolidColorBrush)root.Background!).Color.Should().Be(Color.Parse("#F2F3F4"));
+                root.CornerRadius.TopLeft.Should().BeGreaterThan(0);
+                var lines = canvas.Children.OfType<Avalonia.Controls.Shapes.Path>().Single();
+                lines.Stroke.Should().Be(Brushes.Black);
+                lines.StrokeDashArray.Should().BeNullOrEmpty();
+                lines.RenderedGeometry!.Bounds.Should().Be(lines.Data!.Bounds);
+
+                ClickToggle("Far", "+");
+                model.Diagram!.Nodes.Select(node => node.Person.Name).Should().Contain("Bedstefar").And.NotContain("Barnebarn");
+                Canvas.GetLeft(Bubble("Bedstefar")).Should().BeGreaterThan(Canvas.GetLeft(Bubble("Far")));
+                ClickToggle("Barn", "+");
+                model.Diagram!.Nodes.Select(node => node.Generation).Distinct().Should().BeEquivalentTo([-2, -1, 0, 1, 2]);
+                Bubble("Barnebarn").Child.Should().BeOfType<TextBlock>();
+                ClickToggle("Proband", "−");
+                model.Diagram!.Nodes.Should().ContainSingle();
+                ClickToggle("Proband", "+");
+                model.Diagram!.Nodes.Select(node => node.Person.Name).Should().Contain(["Bedstefar", "Barnebarn"]);
+                ClickToggle("Far", "−");
+                model.Diagram!.Nodes.Select(node => node.Person.Name).Should().Contain("Barnebarn").And.NotContain("Bedstefar");
+                ClickToggle("Far", "+");
+
+                var radios = tab.GetVisualDescendants().OfType<RadioButton>().ToArray();
+                var horizontal = radios.Single(button => Equals(button.Content, "Vandret"));
+                horizontal.IsChecked = true;
+                UpdateLayout();
+                view.IsHorizontal.Should().BeTrue();
+                Canvas.GetTop(Bubble("Far")).Should().BeLessThan(Canvas.GetTop(Bubble("Proband")));
+                Canvas.GetTop(Bubble("Barnebarn")).Should().BeGreaterThan(Canvas.GetTop(Bubble("Proband")));
+                CheckSpacing();
+                view.Extent.Height.Should().BeGreaterThan(view.Viewport.Height);
+                view.Offset = new Vector(0, view.Extent.Height);
+                view.Offset.Y.Should().BeGreaterThan(0);
+
+                radios.Single(button => Equals(button.Content, "Lodret")).IsChecked = true;
+                UpdateLayout();
+                view.IsHorizontal.Should().BeFalse();
+                view.Extent.Width.Should().BeGreaterThan(view.Viewport.Width);
+                view.Offset.X.Should().Be(0);
+                view.Offset = new Vector(view.Extent.Width, 0);
+                view.Offset.X.Should().BeGreaterThan(0);
+
+                vm.PersonGraph.ProbandId = "@I3@";
+                model.Diagram!.Nodes[0].Person.Name.Should().Be("Mor");
+                vm.FamilyTreeView.ProbandId.Should().Be("@I3@");
+                vm.StandardMarkdownOutputFolder = string.Empty;
+                await vm.RefreshGraphCommand.ExecuteAsync(null);
+                model.Diagram!.Nodes.Should().BeEmpty();
+
+                void UpdateLayout()
+                {
+                    window.UpdateLayout();
+                    Dispatcher.UIThread.RunJobs();
+                    window.UpdateLayout();
+                }
+
+                void ClickToggle(string name, string symbol)
+                {
+                    var toggle = ((Grid)Bubble(name).Child!).Children.OfType<Button>().Single();
+                    toggle.Content.Should().Be(symbol);
+                    toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    UpdateLayout();
+                    ((Grid)Bubble(name).Child!).Children.OfType<Button>().Single().IsFocused.Should().BeTrue();
+                }
+
+                void CheckSpacing()
+                {
+                    var people = new[] { Bubble("Proband"), Bubble("Søster"), Bubble("Halvsøster") }
+                        .Select(bubble => new Rect(new Point(Canvas.GetLeft(bubble), Canvas.GetTop(bubble)), bubble.Bounds.Size))
+                        .OrderBy(bounds => view.IsHorizontal ? bounds.X : bounds.Y).ToArray();
+                    for (var i = 1; i < people.Length; i++)
+                    {
+                        var gap = view.IsHorizontal ? people[i].Left - people[i - 1].Right : people[i].Top - people[i - 1].Bottom;
+                        gap.Should().BeGreaterThan(20);
+                    }
+                }
+
+                Border Bubble(string name) => canvas.Children.OfType<Border>().Single(border =>
+                    Text(border).Text!.StartsWith(name + " (", StringComparison.Ordinal));
+
+                static TextBlock Text(Border bubble) => bubble.Child is Grid grid
+                    ? grid.Children.OfType<TextBlock>().Single()
+                    : (TextBlock)bubble.Child!;
+            }
+            finally
+            {
+                window?.Close();
+                Directory.Delete(workspace, recursive: true);
+            }
+        });
+}

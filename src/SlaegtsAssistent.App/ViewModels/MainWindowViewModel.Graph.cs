@@ -26,6 +26,7 @@ public partial class MainWindowViewModel
     private FamilyTreeIndex? _treeIndex;
 
     public FamilyTreeViewModel FamilyTreeView => _familyTreeView ??= CreateFamilyTreeView();
+    public FamilyTreeDiagramViewModel FamilyTreeDiagramView { get; } = new();
 
     private FamilyTreeViewModel CreateFamilyTreeView()
     {
@@ -69,6 +70,19 @@ public partial class MainWindowViewModel
     }
 
     [RelayCommand]
+    private void UseSelectedPersonAsDiagramProband()
+    {
+        if (SelectedPerson?.RecordId is { } id && _treeIndex?.Find(id) is not null) SetTreeProband(id);
+        else FamilyTreeDiagramView.Status = "Vælg en person fra GEDCOM-filen som proband.";
+    }
+
+    private void SetFamilyTreeViews(string? probandId)
+    {
+        FamilyTreeView.SetTree(_treeIndex, probandId);
+        FamilyTreeDiagramView.SetTree(_treeIndex, probandId);
+    }
+
+    [RelayCommand]
     private void UseFamilyTreeProband()
     {
         var id = FamilyTreeView.SelectedNode?.PersonId ?? SelectedPerson?.RecordId;
@@ -88,7 +102,7 @@ public partial class MainWindowViewModel
         _research?.RefreshContext();
         _graphLayout = null;
         _graphLayoutKey = null;
-        FamilyTreeView.SetTree(null, null);
+        SetFamilyTreeViews(null);
         _settingGraph = true;
         try { PersonGraph.SetGraph(new SlaegtsAssistent.Core.Graph.PersonGraphBuilder().Build([], []), null); }
         finally { _settingGraph = false; }
@@ -148,7 +162,7 @@ public partial class MainWindowViewModel
         }
         if (args.PropertyName != nameof(PersonGraphViewModel.ProbandId) ||
             _personGraph.ProbandId is null) return;
-        FamilyTreeView.SetTree(_treeIndex, _personGraph.ProbandId);
+        SetFamilyTreeViews(_personGraph.ProbandId);
         if (string.IsNullOrWhiteSpace(StandardMarkdownOutputFolder)) return;
         try { new GraphSettingsStore(new AtomicFileWriter()).Save(StandardMarkdownOutputFolder, _personGraph.ProbandId); }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -172,7 +186,7 @@ public partial class MainWindowViewModel
             _treeSource = null;
             _treeIndex = null;
             _displayedTreeSource = null;
-            FamilyTreeView.SetTree(null, null);
+            SetFamilyTreeViews(null);
             _settingGraph = true;
             PersonGraph.SetGraph(new SlaegtsAssistent.Core.Graph.PersonGraphBuilder().Build([], []), null);
             _settingGraph = false;
@@ -212,7 +226,7 @@ public partial class MainWindowViewModel
             if (FamilyTreeView.ProbandId != PersonGraph.ProbandId || !ReferenceEquals(tree, _displayedTreeSource))
             {
                 _displayedTreeSource = tree;
-                FamilyTreeView.SetTree(_treeIndex, PersonGraph.ProbandId);
+                SetFamilyTreeViews(PersonGraph.ProbandId);
             }
             _research?.RefreshContext();
             if (!IsGraphTab || !IsPersonNetwork) return;
@@ -255,6 +269,7 @@ public partial class MainWindowViewModel
             {
                 PersonGraph.Status = $"Grafen kunne ikke indlæses: {exception.Message}";
                 FamilyTreeView.Status = PersonGraph.Status;
+                FamilyTreeDiagramView.Status = PersonGraph.Status;
             }
         }
     }

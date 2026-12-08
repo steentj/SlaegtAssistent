@@ -1,0 +1,6 @@
+# Plan for grafisk slægtstræ
+
+1. Genbrug GEDCOM-indekset og den fælles proband til at opbygge et udsnit med forfædre, efterkommere og søskende. Formatér levedatoer særskilt til den grafiske visning.
+2. Tilføj fanen **Grafisk slægtstræ** under **Graf**, ved siden af **Slægtstræ** og **Personnetværk**. Tegn personbobler og forbindelser med Avalonia, og tilføj valg af visningsretning, udfoldning pr. person og rulning i begge retninger.
+3. Kontrollér datoer, familierelationer og udfoldning med automatiske test. Kontrollér også fanen og dens betjening i Avalonia.
+4. Giv hver selvstændig familiegren sit eget spor mellem generationerne, og markér kryds mellem grene med et lille mellemrum.
