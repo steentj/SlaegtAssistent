@@ -11,9 +11,12 @@ internal sealed class FamilyTreeConnections
 {
     private const double TrackSpacing = 24;
     private const double CrossingGap = 3;
+    internal const double MinimumGap = 64;
     private readonly Dictionary<int, Group[]> _corridors;
+    private readonly int[] _directPartners;
+    internal bool NeedsPartnerSpace { get; }
 
-    internal FamilyTreeConnections(FamilyTreeDiagram diagram, bool growsRight)
+    internal FamilyTreeConnections(FamilyTreeDiagram diagram, bool horizontalAxis)
     {
         var ancestors = diagram.Edges.Where(edge => diagram.Nodes[edge.Parent].Generation < 0)
             .GroupBy(edge => edge.Child)
@@ -25,16 +28,27 @@ internal sealed class FamilyTreeConnections
             .GroupBy(edge => edge.Parent)
             .Select(edges => new Group(InnerColumn(edges.Key), 1, [edges.Key], edges.Select(edge => edge.Child).ToArray()));
 
-        _corridors = ancestors.Concat(descendants)
-            .GroupBy(group => Math.Min(group.InnerColumn, group.OuterColumn(growsRight)))
+        var groups = ancestors.Concat(descendants).ToList();
+        var partners = Enumerable.Range(0, diagram.Nodes.Count).Where(node => diagram.Nodes[node].IsPartner).ToArray();
+        _directPartners = partners.Take(2).ToArray();
+        if (partners.Length > 2)
+        {
+            groups.Add(new Group(0, -1, [0, .. partners.Skip(2)], []));
+            NeedsPartnerSpace = !diagram.Nodes.Any(node => node.Generation < 0);
+        }
+
+        _corridors = groups
+            .GroupBy(group => Math.Min(group.InnerColumn, group.OuterColumn(horizontalAxis)))
             .ToDictionary(corridor => corridor.Key, corridor => corridor.ToArray());
 
-        int InnerColumn(int node) => growsRight ? Math.Abs(diagram.Nodes[node].Generation) : diagram.Nodes[node].Generation;
+        int InnerColumn(int node) => Column(diagram.Nodes[node].Generation, horizontalAxis);
     }
 
-    internal double Gap(int lowerColumn) => Math.Max(64, (_corridors[lowerColumn].Length + 1) * TrackSpacing);
+    internal static int Column(int generation, bool horizontalAxis) => horizontalAxis ? -generation : generation;
 
-    internal IReadOnlyList<Route> RouteCorridor(int column, double near, double far, bool growsRight, IReadOnlyList<Rect> bounds)
+    internal double Gap(int lowerColumn) => Math.Max(MinimumGap, (_corridors[lowerColumn].Length + 1) * TrackSpacing);
+
+    internal IReadOnlyList<Route> RouteCorridor(int column, double near, double far, bool horizontalAxis, IReadOnlyList<Rect> bounds)
     {
         var groups = _corridors[column];
         var usedPorts = new List<double>();
@@ -44,7 +58,7 @@ internal sealed class FamilyTreeConnections
             var group = groups[index];
             var track = near + (far - near) * (index + 1) / (groups.Length + 1);
             var legs = new List<Leg>();
-            var outerAfterInner = group.OuterColumn(growsRight) > group.InnerColumn;
+            var outerAfterInner = group.OuterColumn(horizontalAxis) > group.InnerColumn;
             AddLegs(group.Inner, outerAfterInner);
             AddLegs(group.Outer, !outerAfterInner);
             routes.Add(new(track, legs));
@@ -54,9 +68,9 @@ internal sealed class FamilyTreeConnections
                 foreach (var node in nodes)
                 {
                     var rect = bounds[node];
-                    var axis = growsRight ? (useFarEdge ? rect.Right : rect.Left) : (useFarEdge ? rect.Bottom : rect.Top);
-                    var center = growsRight ? rect.Center.Y : rect.Center.X;
-                    var halfBreadth = (growsRight ? rect.Height : rect.Width) / 2;
+                    var axis = horizontalAxis ? (useFarEdge ? rect.Right : rect.Left) : (useFarEdge ? rect.Bottom : rect.Top);
+                    var center = horizontalAxis ? rect.Center.Y : rect.Center.X;
+                    var halfBreadth = (horizontalAxis ? rect.Height : rect.Width) / 2;
                     var cross = center;
                     for (var offset = 0.0; offset <= halfBreadth - 5; offset += 6)
                     {
@@ -80,16 +94,28 @@ internal sealed class FamilyTreeConnections
     }
 
     internal StreamGeometry Draw(IReadOnlyDictionary<int, double> positions, IReadOnlyDictionary<int, double> thicknesses,
-        IReadOnlyList<Rect> bounds, bool growsRight, Vector translation)
+        IReadOnlyList<Rect> bounds, bool horizontalAxis, Vector translation)
     {
         var geometry = new StreamGeometry();
         using var context = geometry.Open();
 
+        foreach (var partner in _directPartners)
+        {
+            var root = bounds[0];
+            var other = bounds[partner];
+            if (horizontalAxis)
+                DrawTrack(root.Center.X, Math.Min(root.Bottom, other.Bottom), Math.Max(root.Top, other.Top));
+            else
+                DrawTrack(root.Center.Y, Math.Min(root.Right, other.Right), Math.Max(root.Left, other.Left));
+        }
+
         foreach (var column in _corridors.Keys)
         {
-            var near = positions[column] + thicknesses[column] / 2;
-            var far = positions[column + 1] - thicknesses[column + 1] / 2;
-            var routes = RouteCorridor(column, near, far, growsRight, bounds);
+            var near = positions.TryGetValue(column, out var lower)
+                ? lower + thicknesses[column] / 2 : positions[0] - thicknesses[0] / 2 - MinimumGap;
+            var far = positions.TryGetValue(column + 1, out var upper)
+                ? upper - thicknesses[column + 1] / 2 : positions[0] + thicknesses[0] / 2 + MinimumGap;
+            var routes = RouteCorridor(column, near, far, horizontalAxis, bounds);
             foreach (var route in routes)
             {
                 var crossings = routes.Where(other => other != route)
@@ -127,7 +153,7 @@ internal sealed class FamilyTreeConnections
         }
         return geometry;
 
-        Point At(double axis, double cross) => (growsRight ? new Point(axis, cross) : new Point(cross, axis)) + translation;
+        Point At(double axis, double cross) => (horizontalAxis ? new Point(axis, cross) : new Point(cross, axis)) + translation;
 
         void DrawTrack(double track, double start, double end)
         {
@@ -143,7 +169,7 @@ internal sealed class FamilyTreeConnections
 
     private sealed record Group(int InnerColumn, int Direction, int[] Inner, int[] Outer)
     {
-        public int OuterColumn(bool growsRight) => InnerColumn + (growsRight ? 1 : Direction);
+        public int OuterColumn(bool horizontalAxis) => InnerColumn + Column(Direction, horizontalAxis);
     }
 
     internal sealed record Route(double Track, IReadOnlyList<Leg> Legs);

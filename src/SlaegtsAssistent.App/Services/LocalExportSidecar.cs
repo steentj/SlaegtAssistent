@@ -179,7 +179,7 @@ public sealed class LocalExportSidecar(ILocalProcessRunner runner, string execut
         cancellationToken.ThrowIfCancellationRequested();
         var document = new FamilyTreeExportDocument(
             "",
-            plan.Rows.Select(row => new FamilyTreeExportDocumentRow(row.Label,
+            plan.Rows.OrderBy(row => row.Generation).Select(row => new FamilyTreeExportDocumentRow(row.Label,
                 row.Cells.Select(cell => cell.Format(row.Layout).ToArray()).ToArray(),
                 row.Generation < 0 ? 1 << -row.Generation : row.GridSlots ?? row.Cells.Count,
                 row.Generation < 0 ? row.Cells.Select(cell => (int)(cell.AncestorNumbers[0] - (BigInteger.One << -row.Generation))).ToArray() : row.GridPositions?.ToArray())).ToArray());

@@ -30,7 +30,7 @@ public partial class MainWindowViewModel
     {
         var proband = PersonGraph.ProbandId;
         return _treeIndex is not null && _treeIndex.Find(proband) is not null
-            ? new FamilyTreeExportViewModel(_treeIndex, proband!, 0)
+            ? new FamilyTreeExportViewModel(_treeIndex, proband!, FamilyTreeDiagramView.DirectionIndex)
             : null;
     }
 

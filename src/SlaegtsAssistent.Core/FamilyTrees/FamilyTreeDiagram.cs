@@ -2,8 +2,11 @@ using System.Globalization;
 
 namespace SlaegtsAssistent.Core.FamilyTrees;
 
+public enum FamilyTreeDirection { Both, Ancestors, Descendants }
+
 public sealed record FamilyTreeDiagramNode(FamilyTreePerson Person, int Generation, bool IsSibling = false)
 {
+    public bool IsPartner { get; init; }
     public string Key { get; init; } = "";
     public bool CanToggle { get; init; }
     public bool IsExpanded { get; init; }
@@ -31,23 +34,32 @@ public readonly record struct FamilyTreeDiagramEdge(int Parent, int Child);
 public sealed record FamilyTreeDiagram(
     IReadOnlyList<FamilyTreeDiagramNode> Nodes, IReadOnlyList<FamilyTreeDiagramEdge> Edges)
 {
-    public static FamilyTreeDiagram Build(FamilyTreeIndex? index, string? probandId, IReadOnlySet<string> expanded)
+    public static FamilyTreeDiagram Build(FamilyTreeIndex? index, string? probandId, IReadOnlySet<string> expanded,
+        FamilyTreeDirection direction = FamilyTreeDirection.Both)
     {
         if (index?.Find(probandId) is not { } proband) return new([], []);
 
         var nodes = new List<FamilyTreeDiagramNode> { new(proband, 0) };
+        var partners = index.Partners(proband.Id);
+        nodes.AddRange(partners.Select(partner => new FamilyTreeDiagramNode(partner, 0)
+        {
+            IsPartner = true,
+            Key = $"/p{partner.Id.Length}:{partner.Id}"
+        }));
         var edges = new List<FamilyTreeDiagramEdge>();
         var root = new Branch(0, proband.Id, null);
         var pending = new Queue<Branch>();
         var rootParents = new List<int>();
-        var siblings = new Dictionary<string, int>(StringComparer.Ordinal);
+        var rootGeneration = Enumerable.Range(1, partners.Count).ToDictionary(node => nodes[node].Person.Id, StringComparer.Ordinal);
 
         pending.Enqueue(root);
         while (pending.TryDequeue(out var branch))
         {
             var node = nodes[branch.Node];
-            var parents = node.Generation < 0 || branch.Node == 0 ? ParentsOf(index, branch.PersonId) : [];
-            var children = node.Generation >= 0 ? index.Children(branch.PersonId).Select(child => child.Person) : [];
+            var parents = direction != FamilyTreeDirection.Descendants && (node.Generation < 0 || branch.Node == 0)
+                ? ParentsOf(index, branch.PersonId) : [];
+            var children = direction != FamilyTreeDirection.Ancestors && node.Generation >= 0
+                ? index.Children(branch.PersonId).Select(child => child.Person) : [];
             var relatives = parents.Select(person => (Person: person, Direction: -1))
                 .Concat(children.Select(person => (Person: person, Direction: 1)))
                 .Where(relative => !branch.Contains(relative.Person.Id)).ToArray();
@@ -56,12 +68,12 @@ public sealed record FamilyTreeDiagram(
             nodes[branch.Node] = node with { CanToggle = relatives.Length > 0, IsExpanded = open };
             if (!open) continue;
 
-            foreach (var (person, direction) in relatives)
+            foreach (var (person, step) in relatives)
             {
-                var generation = node.Generation + direction;
-                var position = AddNode(person, generation, branch, direction < 0 ? "f" : "b");
-                edges.Add(direction < 0 ? new(position, branch.Node) : new(branch.Node, position));
-                if (branch.Node == 0 && direction < 0) rootParents.Add(position);
+                var generation = node.Generation + step;
+                var position = AddNode(person, generation, branch, step < 0 ? "f" : "b");
+                edges.Add(step < 0 ? new(position, branch.Node) : new(branch.Node, position));
+                if (branch.Node == 0 && step < 0) rootParents.Add(position);
             }
 
             if (branch.Node != 0) continue;
@@ -72,10 +84,10 @@ public sealed record FamilyTreeDiagram(
                     if (child.Person.Id == proband.Id || rootParents.Any(item => nodes[item].Person.Id == child.Person.Id))
                         continue;
 
-                    if (!siblings.TryGetValue(child.Person.Id, out var sibling))
+                    if (!rootGeneration.TryGetValue(child.Person.Id, out var sibling))
                     {
                         sibling = AddNode(child.Person, 0, root, "s", isSibling: true);
-                        siblings.Add(child.Person.Id, sibling);
+                        rootGeneration.Add(child.Person.Id, sibling);
                     }
                     edges.Add(new(parent, sibling));
                 }

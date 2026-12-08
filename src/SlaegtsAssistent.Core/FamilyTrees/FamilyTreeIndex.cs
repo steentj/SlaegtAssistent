@@ -20,6 +20,7 @@ public sealed class FamilyTreeIndex
     private readonly Dictionary<string, FamilyTreePerson> _people;
     private readonly Dictionary<string, FamilyTreeParents> _parents = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<FamilyTreeChild>> _children = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<FamilyTreePerson>> _partners = new(StringComparer.Ordinal);
 
     public FamilyTreeIndex(FamilyTree tree)
     {
@@ -37,6 +38,11 @@ public sealed class FamilyTreeIndex
         var candidates = new Dictionary<string, List<Candidate>>(StringComparer.Ordinal);
         foreach (var family in tree.Families)
         {
+            if (Find(family.Husband?.RecordId) is { } husband && Find(family.Wife?.RecordId) is { } wife && husband.Id != wife.Id)
+            {
+                AddPartner(husband, wife);
+                AddPartner(wife, husband);
+            }
             foreach (var child in family.Children)
             {
                 var links = child.ChildhoodFamilyLinks.Where(link => link.FamilyId == family.RecordId).ToArray();
@@ -75,6 +81,13 @@ public sealed class FamilyTreeIndex
     public FamilyTreePerson? Find(string? id) => id is not null && _people.TryGetValue(id, out var person) ? person : null;
     public FamilyTreeParents Parents(string id) => _parents.GetValueOrDefault(id) ?? new(false, null, null, null);
     public IReadOnlyList<FamilyTreeChild> Children(string id) => _children.TryGetValue(id, out var children) ? children : [];
+    public IReadOnlyList<FamilyTreePerson> Partners(string id) => _partners.TryGetValue(id, out var partners) ? partners : [];
+
+    private void AddPartner(FamilyTreePerson person, FamilyTreePerson partner)
+    {
+        if (!_partners.TryGetValue(person.Id, out var partners)) _partners[person.Id] = partners = [];
+        if (!partners.Any(other => other.Id == partner.Id)) partners.Add(partner);
+    }
 
     public FamilyTreePerson? FindAncestor(string rootId, string input)
     {

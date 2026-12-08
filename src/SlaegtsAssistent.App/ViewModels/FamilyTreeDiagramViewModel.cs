@@ -13,6 +13,7 @@ public partial class FamilyTreeDiagramViewModel : ViewModelBase
 
     [ObservableProperty] private FamilyTreeDiagram? diagram;
     [ObservableProperty] private bool isHorizontal;
+    [ObservableProperty] private int directionIndex;
     [ObservableProperty] private string status = "Indlæs en GEDCOM-fil for at vise slægtstræet.";
 
     public string ProbandText => _index?.Find(_probandId) is { } person ? $"Proband: {person.Name}" : "Ingen proband valgt";
@@ -24,6 +25,7 @@ public partial class FamilyTreeDiagramViewModel : ViewModelBase
     }
 
     partial void OnIsHorizontalChanged(bool value) => OnPropertyChanged(nameof(IsVertical));
+    partial void OnDirectionIndexChanged(int value) => Refresh();
 
     public void SetTree(FamilyTreeIndex? index, string? probandId)
     {
@@ -49,7 +51,7 @@ public partial class FamilyTreeDiagramViewModel : ViewModelBase
 
     private void Refresh()
     {
-        Diagram = FamilyTreeDiagram.Build(_index, _probandId, _expanded);
+        Diagram = FamilyTreeDiagram.Build(_index, _probandId, _expanded, (FamilyTreeDirection)DirectionIndex);
         Status = Diagram.Nodes.Count > 0 ? "" : _index is null || _index.People.Count == 0
             ? "Indlæs en GEDCOM-fil for at vise slægtstræet."
             : "Vælg en person fra GEDCOM-filen som proband.";

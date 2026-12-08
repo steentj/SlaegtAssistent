@@ -190,6 +190,12 @@
                                                  IsChecked="{Binding FamilyTreeDiagramView.IsVertical, Mode=TwoWay}" />
                                     <RadioButton Content="Vandret" GroupName="FamilyTreeDiagramDirection"
                                                  IsChecked="{Binding FamilyTreeDiagramView.IsHorizontal, Mode=TwoWay}" />
+                                    <ComboBox SelectedIndex="{Binding FamilyTreeDiagramView.DirectionIndex, Mode=TwoWay}"
+                                              AutomationProperties.Name="Vis slægtninge">
+                                      <ComboBoxItem Content="Begge" />
+                                      <ComboBoxItem Content="Forfædre" />
+                                      <ComboBoxItem Content="Efterkommere" />
+                                    </ComboBox>
                                     <Button Content="Brug valgt person som proband" Command="{Binding UseSelectedPersonAsDiagramProbandCommand}" />
                                     <Button Content="Eksportér slægtstræ…" Click="ShowFamilyTreeExport" />
                                     <Button Content="Udskriv…" Click="ShowFamilyTreePrint" />

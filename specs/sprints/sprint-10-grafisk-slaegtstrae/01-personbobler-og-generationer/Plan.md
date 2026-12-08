@@ -6,3 +6,4 @@
 4. Giv hver selvstændig familiegren sit eget spor mellem generationerne, og markér kryds mellem grene med et lille mellemrum.
 5. Hent vielser og folketællinger fra GEDCOM-indekset, og vis dem sammen med fødselssted og dødssted i et forsinket værktøjstip. Brug grafens dokumentnavigation ved dobbeltklik.
 6. Erstat den oprindelige trævisning med den grafiske under navnet **Slægtstræ**. Flyt knapperne til eksport og udskrivning med over.
+7. Vis probandens partnere i samme generation som probanden. Tilføj valg af slægtsretning, og placer efterkommere og forfædre på hver sin side i lodret visning og på eksportsiden.

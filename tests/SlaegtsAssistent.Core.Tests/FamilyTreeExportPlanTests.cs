@@ -139,7 +139,9 @@ public class FamilyTreeExportPlanTests
             plan.Rows[2].Cells[0].AncestorNumbers.Should().Equal(2);
             plan.Rows[2].Cells[1].Person.Should().BeNull();
             plan.Rows[2].Cells[1].AncestorNumbers.Should().Equal(3);
-            plan.Rows[0].Cells.Should().ContainSingle().Which.AncestorNumbers.Should().Equal(1);
+            plan.Rows[0].Cells[0].AncestorNumbers.Should().Equal(1);
+            plan.Rows[0].Cells[1].IsPartner.Should().BeTrue();
+            plan.Rows[0].Cells[1].Person!.Id.Should().Be("@I3@");
             plan.Rows[1].Cells.Should().ContainSingle().Which.Person!.Id.Should().Be("@I1@");
         }
         finally { File.Delete(path); }

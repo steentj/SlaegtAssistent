@@ -6,7 +6,7 @@ namespace SlaegtsAssistent.Core.FamilyTrees;
 public enum FamilyTreeExportLayout { Detailed, Compact, Vertical }
 
 public sealed record FamilyTreeExportCell(
-    FamilyTreePerson? Person, IReadOnlyList<BigInteger> AncestorNumbers)
+    FamilyTreePerson? Person, IReadOnlyList<BigInteger> AncestorNumbers, bool IsPartner = false)
 {
     public IReadOnlyList<string> Format(FamilyTreeExportLayout layout)
     {
@@ -14,7 +14,7 @@ public sealed record FamilyTreeExportCell(
             ? "#Ukendt"
             : string.Join(", ", AncestorNumbers.Select(value => "#" + value.ToString(CultureInfo.InvariantCulture)));
         var name = Person?.Name ?? "Ukendt";
-        var heading = $"{number} {name}";
+        var heading = IsPartner ? $"Partner: {name}" : $"{number} {name}";
         if (layout != FamilyTreeExportLayout.Detailed)
         {
             var birth = FamilyTreeIndex.FormatYear(Person?.BirthDate);
@@ -63,7 +63,9 @@ public sealed class FamilyTreeExportPlanner
         var descendantSlots = 1;
         var rows = new List<FamilyTreeExportRow>
         {
-            new(0, "Rodperson", [new FamilyTreeExportCell(root, [BigInteger.One])])
+            new(0, "Rodperson",
+                [new FamilyTreeExportCell(root, [BigInteger.One]),
+                 .. _index.Partners(root.Id).Select(partner => new FamilyTreeExportCell(partner, [], IsPartner: true))])
         };
 
         for (var generation = 1; generation <= ancestorDepth; generation++)

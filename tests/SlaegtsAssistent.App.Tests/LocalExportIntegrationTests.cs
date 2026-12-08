@@ -15,7 +15,7 @@ namespace SlaegtsAssistent.App.Tests;
 public sealed class LocalExportIntegrationTests
 {
     [BundledExportIntegrationFact]
-    public async Task SlaegtstraeDocxHarRodFoerstOgPladsTilManglendeAner()
+    public async Task SlaegtstraeDocxHarAnerOverRodOgPladsTilManglendeAner()
     {
         var fixture = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".ged");
         var gedcom = new StringBuilder("0 HEAD\n");
@@ -37,10 +37,10 @@ public sealed class LocalExportIntegrationTests
             var document = XDocument.Load(input);
             XNamespace word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
             var tables = document.Descendants(word + "tbl").ToArray();
-            tables.Select(table => table.Descendants(word + "tc").Count()).Should().Equal(1, 2, 4, 8, 16, 32);
+            tables.Select(table => table.Descendants(word + "tc").Count()).Should().Equal(32, 16, 8, 4, 2, 1);
             document.ToString().Should().NotContain("Rodperson nr.");
-            tables[0].Value.Should().Contain("#1 A");
-            tables[5].Value.Should().Contain("#63 A");
+            tables[0].Value.Should().Contain("#63 A");
+            tables[5].Value.Should().Contain("#1 A");
         }
         finally { File.Delete(fixture); }
     }
@@ -53,12 +53,25 @@ public sealed class LocalExportIntegrationTests
             0 HEAD
             0 @I1@ INDI
             1 NAME Søren /Æble/
+            0 @I2@ INDI
+            1 NAME Forælder /Æble/
+            0 @I3@ INDI
+            1 NAME Partner /Æble/
+            0 @I4@ INDI
+            1 NAME Barn /Æble/
+            0 @F1@ FAM
+            1 HUSB @I2@
+            1 CHIL @I1@
+            0 @F2@ FAM
+            1 HUSB @I1@
+            1 WIFE @I3@
+            1 CHIL @I4@
             0 TRLR
             """);
         try
         {
             var tree = new GedcomLoader().Load(fixture);
-            var plan = new FamilyTreeExportPlanner(new FamilyTreeIndex(tree)).Create("@I1@", "1", 0, 0);
+            var plan = new FamilyTreeExportPlanner(new FamilyTreeIndex(tree)).Create("@I1@", "1", 1, 1);
             var sidecar = new LocalExportSidecar(new LocalProcessRunner(),
                 Environment.GetEnvironmentVariable("SLAEGTSASSISTENT_TEST_EXPORT_BUNDLE")!, null,
                 Environment.GetEnvironmentVariable("SLAEGTSASSISTENT_TEST_EXPORT_LIBRARIES"),
@@ -68,7 +81,20 @@ public sealed class LocalExportIntegrationTests
                 var bytes = await sidecar.RenderFamilyTreeAsync(plan, format, "A4", CancellationToken.None);
                 bytes.Should().NotBeEmpty();
                 if (format == "pdf") bytes.Should().StartWith("%PDF-"u8.ToArray());
-                else bytes.Should().StartWith("PK"u8.ToArray());
+                else
+                {
+                    using var archive = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read);
+                    using var input = archive.GetEntry(format == "docx" ? "word/document.xml" : "content.xml")!.Open();
+                    var document = XDocument.Load(input);
+                    XName table = format == "docx"
+                        ? XName.Get("tbl", "http://schemas.openxmlformats.org/wordprocessingml/2006/main")
+                        : XName.Get("table", "urn:oasis:names:tc:opendocument:xmlns:table:1.0");
+                    var generations = document.Descendants(table).ToArray();
+                    generations.Should().HaveCount(3);
+                    generations[0].Value.Should().Contain("Forælder Æble");
+                    generations[1].Value.Should().Contain("Søren Æble").And.Contain("Partner Æble");
+                    generations[2].Value.Should().Contain("Barn Æble");
+                }
             }
         }
         finally { File.Delete(fixture); }

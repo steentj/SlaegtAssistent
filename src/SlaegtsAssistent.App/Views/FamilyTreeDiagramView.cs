@@ -23,6 +23,7 @@ public sealed class FamilyTreeDiagramView : ScrollViewer
     private static readonly IBrush Outline = new SolidColorBrush(Color.Parse("#64748B"));
     private readonly Canvas _canvas = new() { Width = 0, Height = 0 };
     private bool _centerPending;
+    private Point _probandCenter;
     private (string Key, Point Position, Vector Offset)? _anchor;
     private (Vector Offset, Button Button)? _pendingAnchor;
 
@@ -87,17 +88,17 @@ public sealed class FamilyTreeDiagramView : ScrollViewer
         _pendingAnchor = null;
         if (Diagram is not { Nodes.Count: > 0 } diagram) return;
 
-        var growsRight = !IsHorizontal;
-        var connections = new FamilyTreeConnections(diagram, growsRight);
-        HorizontalContentAlignment = growsRight ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        var horizontalAxis = !IsHorizontal;
+        var connections = new FamilyTreeConnections(diagram, horizontalAxis);
+        HorizontalContentAlignment = horizontalAxis ? HorizontalAlignment.Left : HorizontalAlignment.Center;
         var bubbles = diagram.Nodes.Select(CreateBubble).ToArray();
         foreach (var bubble in bubbles) bubble.Measure(Size.Infinity);
 
         var generations = Enumerable.Range(0, diagram.Nodes.Count).GroupBy(node => diagram.Nodes[node].Generation)
             .ToDictionary(group => group.Key, group => group.ToArray());
         var bounds = new Rect[bubbles.Length];
-        double Length(int node) => growsRight ? bubbles[node].DesiredSize.Width : bubbles[node].DesiredSize.Height;
-        double Breadth(int node) => growsRight ? bubbles[node].DesiredSize.Height : bubbles[node].DesiredSize.Width;
+        double Length(int node) => horizontalAxis ? bubbles[node].DesiredSize.Width : bubbles[node].DesiredSize.Height;
+        double Breadth(int node) => horizontalAxis ? bubbles[node].DesiredSize.Height : bubbles[node].DesiredSize.Width;
         var thicknesses = Enumerable.Range(0, diagram.Nodes.Count).GroupBy(Column)
             .ToDictionary(group => group.Key, group => group.Max(Length));
         var positions = new Dictionary<int, double> { [0] = 0 };
@@ -111,30 +112,35 @@ public sealed class FamilyTreeDiagramView : ScrollViewer
         var siblingParents = diagram.Edges.Where(edge => diagram.Nodes[edge.Child].IsSibling).ToLookup(edge => edge.Child);
 
         Place(0, 0, 0);
-        var siblingOffsets = new[] { Breadth(0) / 2, Breadth(0) / 2 };
-        foreach (var node in generations[0].Skip(1).OrderBy(node => siblingParents[node].Count()))
+        var crossOffsets = new[] { Breadth(0) / 2, Breadth(0) / 2 };
+        var partnerSide = 1;
+        foreach (var node in generations[0].Where(node => diagram.Nodes[node].IsPartner))
+        {
+            PlaceBesideProband(node, partnerSide);
+            partnerSide = 1 - partnerSide;
+        }
+        foreach (var node in generations[0].Where(node => diagram.Nodes[node].IsSibling).OrderBy(node => siblingParents[node].Count()))
         {
             var parents = siblingParents[node].ToArray();
             var side = parents.Length == 1 && rootParents.Length == 2
                 ? Array.IndexOf(rootParents, parents[0].Parent)
-                : siblingOffsets[0] <= siblingOffsets[1] ? 0 : 1;
-            var breadth = Breadth(node);
-            var position = siblingOffsets[side] + PersonGap + breadth / 2;
-            Place(node, 0, side == 0 ? -position : position);
-            siblingOffsets[side] += PersonGap + breadth;
+                : crossOffsets[0] <= crossOffsets[1] ? 0 : 1;
+            PlaceBesideProband(node, side);
         }
 
         PlaceGenerations(-1);
         PlaceGenerations(1);
 
-        var left = (growsRight ? -bounds.Min(rect => rect.Left) : bounds.Max(rect => Math.Max(-rect.Left, rect.Right))) + MarginSize;
-        var right = growsRight ? bounds.Max(rect => rect.Right) + MarginSize : left;
-        var halfHeight = bounds.Max(rect => Math.Max(-rect.Top, rect.Bottom)) + MarginSize;
+        var left = (horizontalAxis ? -bounds.Min(rect => rect.Left) : bounds.Max(rect => Math.Max(-rect.Left, rect.Right))) + MarginSize;
+        var partnerSpace = connections.NeedsPartnerSpace ? FamilyTreeConnections.MinimumGap : 0;
+        var right = horizontalAxis ? bounds.Max(rect => rect.Right) + MarginSize + partnerSpace : left;
+        var halfHeight = bounds.Max(rect => Math.Max(-rect.Top, rect.Bottom)) + MarginSize + (horizontalAxis ? 0 : partnerSpace);
         _canvas.Width = left + right;
         _canvas.Height = halfHeight * 2;
         var translation = new Vector(left, halfHeight);
+        _probandCenter = bounds[0].Center + translation;
 
-        var lines = connections.Draw(positions, thicknesses, bounds, growsRight, translation);
+        var lines = connections.Draw(positions, thicknesses, bounds, horizontalAxis, translation);
         _canvas.Children.Add(new Path
         {
             Data = lines, Stroke = Brushes.Black, StrokeThickness = 1.25, IsHitTestVisible = false
@@ -152,8 +158,8 @@ public sealed class FamilyTreeDiagramView : ScrollViewer
         }
         _centerPending = true;
 
-        int Column(int node) => growsRight ? Math.Abs(diagram.Nodes[node].Generation) : diagram.Nodes[node].Generation;
-        Point At(double axis, double cross) => growsRight ? new(axis, cross) : new(cross, axis);
+        int Column(int node) => FamilyTreeConnections.Column(diagram.Nodes[node].Generation, horizontalAxis);
+        Point At(double axis, double cross) => horizontalAxis ? new(axis, cross) : new(cross, axis);
 
         void Place(int node, double generationAxis, double crossAxis)
         {
@@ -162,14 +168,20 @@ public sealed class FamilyTreeDiagramView : ScrollViewer
             bounds[node] = new Rect(center.X - size.Width / 2, center.Y - size.Height / 2, size.Width, size.Height);
         }
 
+        void PlaceBesideProband(int node, int side)
+        {
+            var breadth = Breadth(node);
+            var position = crossOffsets[side] + PersonGap + breadth / 2;
+            Place(node, 0, side == 0 ? -position : position);
+            crossOffsets[side] += PersonGap + breadth;
+        }
+
         void PlaceGenerations(int direction)
         {
             for (var generation = direction; generations.TryGetValue(generation, out var nodes); generation += direction)
             {
                 var breadth = nodes.Sum(Breadth) + (nodes.Length - 1) * PersonGap;
-                var crossAxis = growsRight
-                    ? direction < 0 ? -breadth - PersonGap : PersonGap
-                    : -breadth / 2;
+                var crossAxis = -breadth / 2;
                 foreach (var node in nodes)
                 {
                     var size = Breadth(node);
@@ -189,7 +201,7 @@ public sealed class FamilyTreeDiagramView : ScrollViewer
             Padding = node.IsSibling ? new Thickness(8, 5) : new Thickness(12, 9),
             CornerRadius = new CornerRadius(10),
             BorderBrush = Outline,
-            BorderThickness = new Thickness(node.Generation == 0 && !node.IsSibling ? 2 : 1),
+            BorderThickness = new Thickness(node.Generation == 0 && !node.IsSibling && !node.IsPartner ? 2 : 1),
             Background = node.Person.Sex?.Trim().ToUpperInvariant() switch
             {
                 "M" => MaleFill,
@@ -288,8 +300,8 @@ public sealed class FamilyTreeDiagramView : ScrollViewer
         }
         else
         {
-            Offset = new Vector(IsHorizontal ? Math.Max(0, (_canvas.Width - Viewport.Width) / 2) : 0,
-                Math.Max(0, (_canvas.Height - Viewport.Height) / 2));
+            Offset = new Vector(Math.Max(0, _probandCenter.X - Viewport.Width / 2),
+                Math.Max(0, _probandCenter.Y - Viewport.Height / 2));
         }
     }
 }

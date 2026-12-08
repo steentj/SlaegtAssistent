@@ -41,6 +41,10 @@ public sealed class FamilyTreeDiagramUiTests
                 1 NAME Barn
                 0 @I8@ INDI
                 1 NAME Barnebarn
+                0 @I9@ INDI
+                1 NAME Partner
+                0 @I10@ INDI
+                1 NAME Tidligere partner
                 0 @F1@ FAM
                 1 HUSB @I2@
                 1 WIFE @I3@
@@ -54,6 +58,7 @@ public sealed class FamilyTreeDiagramUiTests
                 1 CHIL @I2@
                 0 @F4@ FAM
                 1 HUSB @I1@
+                1 WIFE @I9@
                 1 CHIL @I7@
                 0 @F5@ FAM
                 1 HUSB @I7@
@@ -61,6 +66,12 @@ public sealed class FamilyTreeDiagramUiTests
                 0 @F6@ FAM
                 1 HUSB @I8@
                 1 CHIL @I7@
+                0 @F7@ FAM
+                1 HUSB @I1@
+                1 WIFE @I10@
+                0 @F8@ FAM
+                1 HUSB @I1@
+                1 WIFE @I9@
                 0 TRLR
                 """);
             MainWindow? window = null;
@@ -97,8 +108,12 @@ public sealed class FamilyTreeDiagramUiTests
                 var father = Bubble("Far");
                 var sibling = Bubble("Søster");
                 Canvas.GetLeft(father).Should().BeGreaterThan(Canvas.GetLeft(root));
-                Canvas.GetTop(father).Should().BeLessThan(Canvas.GetTop(root));
-                Canvas.GetTop(Bubble("Barn")).Should().BeGreaterThan(Canvas.GetTop(root));
+                Canvas.GetLeft(Bubble("Barn")).Should().BeLessThan(Canvas.GetLeft(root));
+                Canvas.GetLeft(Bubble("Partner")).Should().Be(Canvas.GetLeft(root));
+                Canvas.GetLeft(Bubble("Tidligere partner")).Should().Be(Canvas.GetLeft(root));
+                Canvas.GetTop(Bubble("Partner")).Should().BeGreaterThan(Canvas.GetTop(root));
+                Canvas.GetTop(Bubble("Tidligere partner")).Should().BeLessThan(Canvas.GetTop(root));
+                CheckPartners();
                 sibling.Bounds.Width.Should().BeLessThan(root.Bounds.Width);
                 Text(sibling).FontSize.Should().BeLessThan(Text(root).FontSize);
                 CheckSpacing();
@@ -118,12 +133,27 @@ public sealed class FamilyTreeDiagramUiTests
                 model.Diagram!.Nodes.Select(node => node.Generation).Distinct().Should().BeEquivalentTo([-2, -1, 0, 1, 2]);
                 Bubble("Barnebarn").Child.Should().BeOfType<TextBlock>();
                 ClickToggle("Proband", "−");
-                model.Diagram!.Nodes.Should().ContainSingle();
+                model.Diagram!.Nodes.Select(node => node.Person.Name).Should().Equal("Proband", "Partner", "Tidligere partner");
                 ClickToggle("Proband", "+");
                 model.Diagram!.Nodes.Select(node => node.Person.Name).Should().Contain(["Bedstefar", "Barnebarn"]);
                 ClickToggle("Far", "−");
                 model.Diagram!.Nodes.Select(node => node.Person.Name).Should().Contain("Barnebarn").And.NotContain("Bedstefar");
                 ClickToggle("Far", "+");
+
+                var direction = tab.GetVisualDescendants().OfType<ComboBox>().Single();
+                direction.SelectedIndex = 1;
+                UpdateLayout();
+                CheckPartners();
+                model.Diagram!.Nodes.Select(node => node.Generation).Should().OnlyContain(generation => generation <= 0);
+                CheckExportDialog("Eksportér slægtstræ…", "Eksportér slægtstræ", showDescendants: false);
+                direction.SelectedIndex = 2;
+                UpdateLayout();
+                CheckPartners();
+                model.Diagram!.Nodes.Select(node => node.Generation).Should().OnlyContain(generation => generation >= 0);
+                CheckExportDialog("Udskriv…", "Udskriv slægtstræ", showAncestors: false);
+                direction.SelectedIndex = 0;
+                UpdateLayout();
+                model.Diagram!.Nodes.Select(node => node.Person.Name).Should().Contain(["Bedstefar", "Barnebarn"]);
 
                 var radios = tab.GetVisualDescendants().OfType<RadioButton>().ToArray();
                 var horizontal = radios.Single(button => Equals(button.Content, "Vandret"));
@@ -132,6 +162,10 @@ public sealed class FamilyTreeDiagramUiTests
                 view.IsHorizontal.Should().BeTrue();
                 Canvas.GetTop(Bubble("Far")).Should().BeLessThan(Canvas.GetTop(Bubble("Proband")));
                 Canvas.GetTop(Bubble("Barnebarn")).Should().BeGreaterThan(Canvas.GetTop(Bubble("Proband")));
+                (Canvas.GetTop(Bubble("Partner")) + Bubble("Partner").Bounds.Height / 2)
+                    .Should().Be(Canvas.GetTop(Bubble("Proband")) + Bubble("Proband").Bounds.Height / 2);
+                Canvas.GetLeft(Bubble("Partner")).Should().BeGreaterThan(Canvas.GetLeft(Bubble("Proband")));
+                Canvas.GetLeft(Bubble("Tidligere partner")).Should().BeLessThan(Canvas.GetLeft(Bubble("Proband")));
                 CheckSpacing();
                 view.Extent.Height.Should().BeGreaterThan(view.Viewport.Height);
                 view.Offset = new Vector(0, view.Extent.Height);
@@ -141,7 +175,7 @@ public sealed class FamilyTreeDiagramUiTests
                 UpdateLayout();
                 view.IsHorizontal.Should().BeFalse();
                 view.Extent.Width.Should().BeGreaterThan(view.Viewport.Width);
-                view.Offset.X.Should().Be(0);
+                view.Offset.X.Should().BeGreaterThan(0);
                 view.Offset = new Vector(view.Extent.Width, 0);
                 view.Offset.X.Should().BeGreaterThan(0);
 
@@ -159,7 +193,13 @@ public sealed class FamilyTreeDiagramUiTests
                     window.UpdateLayout();
                 }
 
-                void CheckExportDialog(string buttonText, string title)
+                void CheckPartners()
+                {
+                    model.Diagram!.Nodes.Where(node => node.IsPartner).Select(node => node.Person.Name)
+                        .Should().Equal("Partner", "Tidligere partner");
+                }
+
+                void CheckExportDialog(string buttonText, string title, bool showAncestors = true, bool showDescendants = true)
                 {
                     var button = tab.GetVisualDescendants().OfType<Button>().Single(control => Equals(control.Content, buttonText));
                     button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -169,8 +209,10 @@ public sealed class FamilyTreeDiagramUiTests
                         dialog.Title.Should().Be(title);
                         var export = (FamilyTreeExportViewModel)dialog.DataContext!;
                         export.Plan!.Root.Id.Should().Be("@I1@");
-                        export.ShowAncestors.Should().BeTrue();
-                        export.ShowDescendants.Should().BeTrue();
+                        export.ShowAncestors.Should().Be(showAncestors);
+                        export.ShowDescendants.Should().Be(showDescendants);
+                        export.Plan.Rows.Single(row => row.Generation == 0).Cells.Where(cell => cell.IsPartner)
+                            .Select(cell => cell.Person!.Name).Should().Equal("Partner", "Tidligere partner");
                     }
                     finally
                     {
