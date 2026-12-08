@@ -51,11 +51,10 @@ public partial class MainWindow
         };
         var help = new (string, ICommand, KeyGesture?)[]
         {
-            ("Introduktion", model.ShowIntroductionCommand, null),
+            ("Brugervejledning", model.ShowGedcomHelpCommand, null),
             ("Om", model.ShowAboutCommand, null),
             ("Markdown-hjælp", model.ShowMarkdownCheatSheetCommand, null),
             ("Hjælp til skabeloner", model.ShowTemplateCheatSheetCommand, null),
-            ("Introduktion til GEDCOM", model.ShowGedcomHelpCommand, null),
             ("Ollama-log…", new RelayCommand(() => ShowOllamaLog(model)), null),
         };
 

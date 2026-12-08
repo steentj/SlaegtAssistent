@@ -513,15 +513,6 @@ public partial class MainWindowViewModel : ViewModelBase, IVersioningHost
     }
 
     [RelayCommand]
-    private Task ShowIntroductionAsync()
-    {
-        return _userDialogService.ShowInformationAsync(
-            "Generel introduktion",
-            "Slægtsassistent hjælper dig med at indlæse GEDCOM-data, generere Markdown-biografier " +
-            "og redigere indhold lokalt på din egen computer.");
-    }
-
-    [RelayCommand]
     private Task ShowAboutAsync()
     {
         return _userDialogService.ShowInformationAsync(

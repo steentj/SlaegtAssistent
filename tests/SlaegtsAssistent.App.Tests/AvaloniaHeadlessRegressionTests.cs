@@ -191,18 +191,19 @@ public sealed class AvaloniaHeadlessRegressionTests
         });
 
     [Fact]
-    public Task GedcomHelpWindow_ShouldShowIntroductionAndLoadInfographic() =>
+    public Task HjælpevinduetKanSkifteEmneOgHarGedcomInfografik() =>
         HeadlessTestApplication.RunAsync(() =>
         {
-            var window = new GedcomHelpWindow
-            {
-                DataContext = new GedcomHelpViewModel(),
-            };
+            var model = new GedcomHelpViewModel();
+            var window = new GedcomHelpWindow { DataContext = model };
 
             var tabs = Descendants<TabItem>(window).Select(tab => tab.Header as string).ToArray();
-            tabs.Should().Contain("Introduktion og reference");
-            tabs.Should().Contain("Oversigt (infografik)");
-            window.Title.Should().Contain("GEDCOM");
+            tabs.Should().Equal("Brugervejledning", "GEDCOM i billeder");
+            window.Title.Should().Contain("Brugervejledning");
+            var topics = window.FindControl<ListBox>("TopicList")!;
+            topics.SelectedItem.Should().BeSameAs(model.Topics[0]);
+            topics.SelectedItem = model.Topics.Single(topic => topic.Title == "Opsæt lokal AI");
+            model.PreviewHtmlDocument.Should().Contain("ollama pull gemma4:12b");
 
             var infographic = Avalonia.Platform.AssetLoader.Open(
                 new Uri("avares://SlaegtsAssistent.App/Assets/Help/Guide_til_GEDCOM-filformatet.png"));

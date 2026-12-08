@@ -1,12 +1,22 @@
+using System.Collections.Generic;
+using CommunityToolkit.Mvvm.ComponentModel;
 using SlaegtsAssistent.App.Services;
 
 namespace SlaegtsAssistent.App.ViewModels;
 
-public sealed class GedcomHelpViewModel : ViewModelBase
+public sealed record HelpTopic(string Title, string Markdown);
+
+public sealed partial class GedcomHelpViewModel : ViewModelBase
 {
     private static readonly SafeMarkdownPreviewService PreviewService = new();
 
-    public const string Content = """
+    public IReadOnlyList<HelpTopic> Topics => ApplicationHelpTopics.All;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PreviewHtml), nameof(PreviewHtmlDocument))]
+    private HelpTopic? selectedTopic = ApplicationHelpTopics.All[0];
+
+    internal const string GedcomReference = """
         # GEDCOM – slægtsforskningens digitale fællessprog
 
         **GEDCOM** er en forkortelse for **GE**nealogical **D**ata **COM**munication. Det er et åbent filformat og den **de facto-standard**, der bruges til at gemme og udveksle slægtsdata mellem slægtsforskningsprogrammer og hjemmesider.
@@ -109,7 +119,9 @@ public sealed class GedcomHelpViewModel : ViewModelBase
         - GEDCOM 7.0: `https://gedcom.io/specifications/FamilySearchGEDCOMv7.html`
         """;
 
-    public string PreviewHtml => PreviewService.RenderHelp(Content).Html;
+    private string SelectedMarkdown => (SelectedTopic ?? Topics[0]).Markdown;
 
-    public string PreviewHtmlDocument => PreviewService.RenderHelp(Content).HtmlDocument;
+    public string PreviewHtml => PreviewService.RenderHelp(SelectedMarkdown).Html;
+
+    public string PreviewHtmlDocument => PreviewService.RenderHelp(SelectedMarkdown).HtmlDocument;
 }

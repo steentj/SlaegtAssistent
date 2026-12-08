@@ -8,20 +8,32 @@
         Height="720"
         MinWidth="760"
         MinHeight="420"
-        Title="Hjælp – Introduktion til GEDCOM"
+        Title="Hjælp – Brugervejledning"
         WindowStartupLocation="CenterOwner">
     <TabControl Margin="16">
-        <TabItem Header="Introduktion og reference">
-            <Border Background="{DynamicResource AppPanelBackgroundBrush}"
-                    BorderBrush="{DynamicResource AppBorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="6"
-                    Padding="8"
-                    Margin="0,12,0,0">
-                <wv:NativeWebView x:Name="PreviewWebView" />
-            </Border>
+        <TabItem Header="Brugervejledning">
+            <Grid ColumnDefinitions="190,*" ColumnSpacing="12" Margin="0,12,0,0">
+                <ListBox x:Name="TopicList"
+                         ItemsSource="{Binding Topics}"
+                         SelectedItem="{Binding SelectedTopic, Mode=TwoWay}"
+                         AutomationProperties.Name="Hjælpens emner">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:HelpTopic">
+                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <Border Grid.Column="1"
+                        Background="{DynamicResource AppPanelBackgroundBrush}"
+                        BorderBrush="{DynamicResource AppBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="8">
+                    <wv:NativeWebView x:Name="PreviewWebView" AutomationProperties.Name="Vejledning til det valgte emne" />
+                </Border>
+            </Grid>
         </TabItem>
-        <TabItem Header="Oversigt (infografik)">
+        <TabItem Header="GEDCOM i billeder">
             <Border Background="{DynamicResource AppPanelBackgroundBrush}"
                     BorderBrush="{DynamicResource AppBorderBrush}"
                     BorderThickness="1"
