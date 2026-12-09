@@ -43,7 +43,7 @@ internal static class ApplicationHelpTopics
 
             Her skriver og retter du en persons biografi. Vælg personen til venstre, og klik på **Editor**.
 
-            **Prøv det.** Tilføj en kort erindring, fx »Anna lærte sin datter at læse, før hun begyndte i skole.« Klik på **Gem alle**, når du er færdig.
+            **Prøv det.** Tilføj en kort erindring forneden under overskriften **Biografi**, fx »Anna lærte sin datter at læse, før hun begyndte i skole.« Klik på **Gem alle**, når du er færdig. Formattering sker med Markdown tags. Hvis du ikke ved hvad Markdow er, så er det beskrevet i **Hjælp → Markdown-hjælp**.
 
             Brug **Vælg eller skift topbillede…** til et billede øverst. Brug **Indsæt billede…** til et billede der, hvor markøren står.
 
@@ -65,7 +65,9 @@ internal static class ApplicationHelpTopics
         new("Forskning", """
             # Forskning
 
-            Her får du forslag til dit næste opslag i en kilde. En kilde kan fx være en kirkebog eller en folketælling.
+            Her får du forslag til dit skridt i din slægtsforskning. En kilde kan fx være en kirkebog eller en folketælling. Bemærk at det kun er forslag, brug det hvis du finder det giver værdi, men vælg selv kritisk, hvad næste skridt skal være.
+
+            De forslag du får kan være lavet udfra almindelige regler, der er kodet i systemet. Hvis du tilvælger det kan du også få hjælp af en AI assistent. Vær tålmodig med den, det tgaer lidt tid at generere forslag. Få mere at vide om AI i afsnittet **Opsæt lokal AI**.
 
             1. Vælg en person, og åbn **Forskning**.
             2. Vælg det, du vil finde ud af, fx **Udfyld manglende livsdata**. Markér **Medtag aner**, hvis du også vil undersøge personens forfædre.
@@ -82,7 +84,7 @@ internal static class ApplicationHelpTopics
 
             Klik på **Kontrollér aktiv fil** for at undersøge den fil, du arbejder med. Du kan også vælge en anden fil i kontrolvinduet.
 
-            - **Validering** viser fejl og advarsler i filen.
+            - **Validering** viser fejl og advarsler i filen. Der vil normalt være mange fejl, da de fleste slægtsforskningsprogrammer ikke er god til at overholde GEDCOM-standarden.
             - **Rådgiver** hjælper dig med at vurdere og følge op på mulige problemer.
             - **Fuldstændighed** giver et overblik over, hvor der mangler oplysninger.
 
@@ -94,7 +96,7 @@ internal static class ApplicationHelpTopics
             **Eksport** betyder, at du gemmer det valgte indhold som en fil, du kan dele eller åbne i et andet program.
 
             - **Biografier.** Vælg **Fil → Eksportér biografier…**. Markér personerne, og vælg PDF, Word (DOCX) eller OpenDocument (ODT). Vælg ét samlet dokument eller én fil pr. person. De aktuelle rettelser kommer med i eksporten. Brug **Gem alle** til også at gemme i arbejdsområdet.
-            - **Slægtstræ.** Vælg **Graf → Slægtstræ → Eksportér slægtstræ…**. Vælg slægtsretning, antal generationer og papirstørrelse. Du kan gemme som PDF, DOCX eller ODT.
+            - **Slægtstræ.** Vælg **Graf → Slægtstræ → Eksportér slægtstræ…**. Vælg slægtsretning, antal generationer og papirstørrelse. Slægtstræet kommer ud som en tabel, der er nem at overskue og bruge til notaterDu kan gemme som PDF, DOCX eller ODT.
             - **Personnetværk.** Vælg **Graf → Personnetværk → Eksportér graf…**. Du kan gemme hele grafen eller udsnittet på skærmen som PDF eller et billede (PNG eller SVG).
 
             **Prøv det.** Vælg to personer i biografieksporten, og gem som én PDF. Brug **Udskriv…** for at åbne en PDF, og vælg derefter printer i programmet, der viser PDF’en.
