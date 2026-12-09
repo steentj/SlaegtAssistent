@@ -12,7 +12,8 @@ public sealed class GedcomHelpViewModelTests
 
         viewModel.SelectedTopic!.Title.Should().Be("Kom godt i gang");
         viewModel.Topics.Select(topic => topic.Title).Should().Equal("Kom godt i gang", "Graf", "Editor",
-            "Forhåndsvisning", "Forskning", "GEDCOM-kontrol", "Eksport og udskrift", "Indstillinger", "Opsæt lokal AI", "GEDCOM-reference");
+            "Versionsstyring og sikkerhedskopiering", "Forhåndsvisning", "Forskning", "GEDCOM-kontrol",
+            "Eksport og udskrift", "Indstillinger", "Opsæt lokal AI", "GEDCOM-reference");
         foreach (var topic in viewModel.Topics)
         {
             viewModel.SelectedTopic = topic;

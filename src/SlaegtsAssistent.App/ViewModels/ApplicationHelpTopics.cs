@@ -43,7 +43,7 @@ internal static class ApplicationHelpTopics
 
             Her skriver og retter du en persons biografi. Vælg personen til venstre, og klik på **Editor**.
 
-            **Prøv det.** Tilføj en kort erindring forneden under overskriften **Biografi**, fx »Anna lærte sin datter at læse, før hun begyndte i skole.« Klik på **Gem alle**, når du er færdig. Formattering sker med Markdown tags. Hvis du ikke ved hvad Markdow er, så er det beskrevet i **Hjælp → Markdown-hjælp**.
+            **Prøv det.** Tilføj en kort erindring forneden under overskriften **Biografi**, fx »Anna lærte sin datter at læse, før hun begyndte i skole.« Klik på **Gem alle**, når du er færdig. Formattering sker med Markdown tags. Hvis du ikke ved hvad Markdown er, så er det beskrevet i **Hjælp → Markdown-hjælp**.
 
             Brug **Vælg eller skift topbillede…** til et billede øverst. Brug **Indsæt billede…** til et billede der, hvor markøren står.
 
@@ -51,7 +51,29 @@ internal static class ApplicationHelpTopics
 
             Ved ny GEDCOM-import kan du gennemgå ændringer i de oplysninger, der kommer fra slægtsfilen. Din frie tekst bevares. Ret oplysninger i dit slægtsprogram, hvis de også skal med i næste GEDCOM-fil.
 
-            Brug **Gem version…** til at gemme et trin i arbejdet. Vælg **Fil → Versionshistorik…** for at finde tidligere versioner.
+            Brug **Gem version…** til at gemme et trin i arbejdet. Se **Versionsstyring og sikkerhedskopiering** i emnelisten for at komme i gang.
+            """),
+        new("Versionsstyring og sikkerhedskopiering", """
+            # Versionsstyring og sikkerhedskopiering
+
+            En version gemmer dine biografier, som de ser ud på et bestemt tidspunkt. Hvis du fx vil omskrive Annas biografi, kan du gemme en version først. Så kan du senere se, hvad du ændrede, og gå tilbage, hvis du vil have den gamle tekst igen.
+
+            ## Gem og find tidligere versioner
+
+            1. Vælg **Fil → Versionshistorik…** første gang. Klik på **Slå versionsstyring til**, hvis knappen vises. Programmet gemmer en startversion for den aktuelle arbejdsmappe.
+            2. Brug **Gem alle**, når du vil gemme det, du arbejder på. Brug **Gem version…**, når du også vil gemme et punkt i historikken. Det gælder alle ændrede biografier i arbejdsmappen. Skriv en kort besked, fx »Før omskrivning af Annas biografi«.
+            3. Åbn **Fil → Versionshistorik…** for at finde en version efter dato og besked. Klik på **Vis ændringer** ud for versionen for at se, hvad der blev ændret, da den blev gemt.
+            4. Klik på **Rul tilbage her**, og bekræft, hvis du vil føre alle biografier i arbejdsmappen tilbage til den valgte version. Programmet gemmer eventuelle nye ændringer i en version først, så du stadig kan finde dem i historikken.
+
+            Versionsstyringen foregår på din egen computer. Slægtsassistenten bruger Git til at gemme historikken i arbejdsmappen. Historikken omfatter kun teksten i biografierne.
+
+            ## Tag en sikkerhedskopi
+
+            Hvis computeren går i stykker, eller arbejdsmappen bliver slettet, kan du miste både biografierne og historikken. En sikkerhedskopi er en ekstra kopi, du gemmer et andet sted, fx på en ekstern harddisk.
+
+            1. Klik på **Gem alle**. Find din arbejdsmappe under **Indstillinger → Standardmappe for Markdown-filer (output)**.
+            2. Kopiér hele arbejdsmappen, inklusive skjulte mapper. Så følger forskningsloggen og en eventuel versionshistorik med.
+            3. Kopiér også din GEDCOM-fil og dine billeder og andre kilder, hvis de ligger uden for arbejdsmappen. Tag jævnligt en ny kopi, og opbevar den et sikkert sted, da den kan indeholde private oplysninger om din familie.
             """),
         new("Forhåndsvisning", """
             # Forhåndsvisning
@@ -67,7 +89,7 @@ internal static class ApplicationHelpTopics
 
             Her får du forslag til dit skridt i din slægtsforskning. En kilde kan fx være en kirkebog eller en folketælling. Bemærk at det kun er forslag, brug det hvis du finder det giver værdi, men vælg selv kritisk, hvad næste skridt skal være.
 
-            De forslag du får kan være lavet udfra almindelige regler, der er kodet i systemet. Hvis du tilvælger det kan du også få hjælp af en AI assistent. Vær tålmodig med den, det tgaer lidt tid at generere forslag. Få mere at vide om AI i afsnittet **Opsæt lokal AI**.
+            De forslag du får kan være lavet udfra almindelige regler, der er kodet i systemet. Hvis du tilvælger det kan du også få hjælp af en AI assistent. Vær tålmodig med den, det tager lidt tid at generere forslag. Få mere at vide om AI i afsnittet **Opsæt lokal AI**.
 
             1. Vælg en person, og åbn **Forskning**.
             2. Vælg det, du vil finde ud af, fx **Udfyld manglende livsdata**. Markér **Medtag aner**, hvis du også vil undersøge personens forfædre.
@@ -84,11 +106,13 @@ internal static class ApplicationHelpTopics
 
             Klik på **Kontrollér aktiv fil** for at undersøge den fil, du arbejder med. Du kan også vælge en anden fil i kontrolvinduet.
 
-            - **Validering** viser fejl og advarsler i filen. Der vil normalt være mange fejl, da de fleste slægtsforskningsprogrammer ikke er god til at overholde GEDCOM-standarden.
+            - **Validering** viser fejl og advarsler i filen. Der vil normalt være mange fejl, da de fleste slægtsforskningsprogrammer ikke er gode til at overholde GEDCOM-standarden.
             - **Rådgiver** hjælper dig med at vurdere og følge op på mulige problemer.
             - **Fuldstændighed** giver et overblik over, hvor der mangler oplysninger.
 
             **Eksempel.** Hvis en person mangler en fødselsdato, kan du undersøge den i en kilde og tilføje den i dit slægtsprogram. Eksportér derefter en ny GEDCOM-fil. Kontrollen læser filen og kan gemme en rapport.
+
+            **Bemærk** at alle fejl skal rettes i dit slægtsforskningsprogram, ikke her i Slægtsassistenten.
             """),
         new("Eksport og udskrift", """
             # Eksport og udskrift
@@ -96,7 +120,7 @@ internal static class ApplicationHelpTopics
             **Eksport** betyder, at du gemmer det valgte indhold som en fil, du kan dele eller åbne i et andet program.
 
             - **Biografier.** Vælg **Fil → Eksportér biografier…**. Markér personerne, og vælg PDF, Word (DOCX) eller OpenDocument (ODT). Vælg ét samlet dokument eller én fil pr. person. De aktuelle rettelser kommer med i eksporten. Brug **Gem alle** til også at gemme i arbejdsområdet.
-            - **Slægtstræ.** Vælg **Graf → Slægtstræ → Eksportér slægtstræ…**. Vælg slægtsretning, antal generationer og papirstørrelse. Slægtstræet kommer ud som en tabel, der er nem at overskue og bruge til notaterDu kan gemme som PDF, DOCX eller ODT.
+            - **Slægtstræ.** Vælg **Graf → Slægtstræ → Eksportér slægtstræ…**. Vælg slægtsretning, antal generationer og papirstørrelse. Slægtstræet kommer ud som en tabel, der er nem at overskue og at bruge til notater. Du kan gemme som PDF, DOCX eller ODT.
             - **Personnetværk.** Vælg **Graf → Personnetværk → Eksportér graf…**. Du kan gemme hele grafen eller udsnittet på skærmen som PDF eller et billede (PNG eller SVG).
 
             **Prøv det.** Vælg to personer i biografieksporten, og gem som én PDF. Brug **Udskriv…** for at åbne en PDF, og vælg derefter printer i programmet, der viser PDF’en.
